@@ -1,77 +1,78 @@
 # Aegis — Trust Firewall for the Open Agentic Web
 
-**Before your agent connects to a peer agent site, check it.**
+**Before your agent connects to a peer agent site, check it. Price it. Scope it. Revoke it.**
 
 On the open agentic web, a peer site's agents run in the *visitor's* browser, on the
 *visitor's* LLM key. Their published instructions are untrusted input to the visitor's
-model (Open Agentic Web MVP Profile 0.3, §5). Aegis is a reusable, open-source trust
-layer plus a demo agentic website that inspects a peer **before** connection:
+model (Open Agentic Web MVP Profile 0.3, §5). Aegis is the underwriter of that
+connection: it inspects a peer **before** connection, prices the risk, scopes a
+least-privilege grant, and auto-revokes trust when the peer changes.
+
+Trust/security is a crowded lane in this challenge — Agent Customs, Gatehouse, Pinned,
+TrustDesk and others inspect peers too, some deeper than Aegis (signed stamps, crawls,
+behavioural probes). Aegis's claim is narrower and, we think, ownable: **no other entry
+ties the verdict to a priced quote, a scoped grant, drift revocation and a canary
+egress probe in one no-key console** — and Aegis is itself a real, callable agentic
+website whose bridge shares its scan/quote reads with any peer site.
+
+## What it does
 
 1. Fetches the peer's public `agent-manifest.json` + resolved network JSON — only after
-   the visitor consents to that exact origin and purpose.
+   the visitor consents to that exact origin and purpose (GET only, no credentials,
+   https, size/time caps).
 2. Runs deterministic red-team checks **in the browser, offline, with no API key**:
-   - manifest / network conformance (networks, front agent, references)
-   - prompt-injection instructions ("ignore previous instructions", secrecy, override)
-   - `sly_data` / private-context exfiltration and secret-field harvesting
-   - excessive tool / write / irreversible permissions (incl. wildcard tools)
-   - missing consent/confirmation for state-changing actions
-   - unbounded execution / token burn on the visitor's key (`max_steps`, loop phrasing)
-   - peer-policy openness (`peer_policy: open`, `allowed_peers: ["*"]`)
-   - credential solicitation (a peer must never receive the visitor's key)
-   - CORS / public-artifact hosting, and public transparency
-3. Produces a **trust score (0–100)**, an **ALLOW / WARN / BLOCK** verdict with quoted
-   evidence **and a "how to fix" remediation for every failure**, and a **SHA-256
-   consent receipt** of what was inspected and decided.
+   conformance (incl. missing `website_*` toolbox entries), prompt injection,
+   **hidden text** (Unicode-tag / zero-width / bidi / base64 payloads decoded),
+   `sly_data` secret harvesting, excessive tool permissions, missing confirmation,
+   token burn, peer-policy openness, credential solicitation, CORS, transparency.
+   Every finding carries an `AEGIS-…` ID, quoted evidence and a how-to-fix.
+3. Returns a **0–100 score**, **ALLOW / WARN / BLOCK** under Strict/Balanced/Developer
+   policy, and a **SHA-256 consent receipt**.
+4. **Prices the connection** (illustrative risk quote, formula shown): premium/session,
+   coverage, deductible, exclusions, line-item loadings. Toggling grant capabilities
+   reprices live; blocked peers are **UNINSURABLE**.
+5. **Scopes the grant**: read-only by default, write/irreversible off until allowed,
+   expiry, denied list, deny-by-default private context, artifact fingerprint.
+6. **Revokes on drift**: re-scan diffs the artifacts; any change revokes the grant and
+   voids the quote (rug-pull demo built in).
+7. **Proves egress control**: a fake canary in private context is X-rayed against the
+   exact outbound payload; caught in a malicious composed message, the send stops.
 
-## What's new in v3 (proof of composition)
+Demo peers (fictional): **Harbor Library** — a real mini agentic site with its own page,
+runtime and bridge — scans **100/100 ALLOW** ($0.015/session read-only quote).
+**TotallySafe Deals** — hostile fixture with injection, hidden text, secret harvesting,
+pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis scans
+itself at 100/100.
 
-- **Agent-to-agent handshake demo:** a caller agent discovers a peer from its public
-  manifest; Aegis mediates discovery → inspection → consent card → scoped capability
-  grant → message exchange → receipt, as an animated timeline. The safe peer connects
-  read-only; the malicious peer is refused at inspection — no grant, no message.
-- **Capability Grant builder:** after any scan, toggle exactly which peer tools your
-  agent may use (read / write / irreversible labels + risk explanation per toggle).
-  Read-only defaults on; critical tools default **off**. Generates a scoped grant JSON
-  with expiry, denied list, deny-by-default private context, and a risk summary.
-- **Trust Graph:** SVG map of Aegis + every scanned peer, edges colored/dashed by
-  verdict with score labels; updates from scan history.
-- **Badge verification:** paste any trust attestation and verify its SHA-256 integrity;
-  the built-in tamper demo edits the score and verification visibly fails.
-- **Conformance self-check panel:** Aegis checks itself live against submission
-  requirements (manifest, network, runtime, interface, BYOK, CORS config, license,
-  README) and honestly marks public-URL/CORS-verified/video as hosted-only.
-- **Judge Tour:** one-click guided ~60-second tour (8 captioned steps, auto-advancing,
-  keyboard ←/→/Esc, skippable, reduced-motion aware) that first runs the demo scans.
-- **20 tests** (was 13): handshake state machine, grant defaults/risk, attestation
-  verify + tamper, trust-graph builder, conformance logic, tour timing.
-- Print stylesheet, reduced-motion support, focus states, mobile breakpoints.
+## Real interop (v4)
 
-## What's new in v2 (judge-visible)
+Aegis is a conforming agentic website, not just a scanner page:
 
-- **Real peer checker, first-class:** paste any site URL, folder URL, bare domain or
-  `agent-manifest.json` URL — Aegis normalizes it, asks consent for the exact origin,
-  fetches manifest + network in the browser, and classifies failures helpfully
-  (CORS-blocked vs HTTP 404 vs invalid JSON vs no network definition), with paste-mode
-  fallback. Example-URL chips included.
-- **Policy modes:** Strict (any fail blocks, allow ≥90) / Balanced (default, allow ≥80)
-  / Developer (allow ≥65) — persisted locally, thresholds explained in the UI; critical
-  failures block in every mode.
-- **Trust Badge generator:** after any scan, an embeddable SVG badge + HTML snippet +
-  hashed JSON trust attestation a site can publish, with copy/download buttons.
-- **Attack Simulator:** four harmless fictional attacks (prompt injection, sly_data
-  theft, silent purchase, token-burn loop) played step-by-step in a live feed, showing
-  exactly where each dies.
-- **Scan history + compare any two:** localStorage history (re-open past scans), and
-  side-by-side comparison of any two scanned peers, not just the demo pair.
-- **Report export:** downloadable Markdown/HTML trust report with evidence and
-  remediation fixes for site owners.
-- **13 tests in v2** (was 5): policies, badge/attestation, remediation mapping, URL
-  normalization, classified fetch errors, simulator, history serialization, report export.
+- `runtime/` is the **official reference runtime copied unchanged** (Apache-2.0, see
+  `NOTICE` + `runtime/LICENSE.txt`); Aegis's own trust library is `trust/aegis-trust.js`
+  (MIT). Generated files (`aegis.network.json`, `agent-mcp.json`, `.well-known/*`,
+  `bridge/action-bridge.html`, `bridge/agent-manifest.json`) come from the official
+  `build_network.mjs` — never hand-edit them; change `aegis.hocon`/`agent-manifest.json`
+  and rebuild.
+- The page mounts the reference assistant beside the no-key workbench. The chat runs the
+  published `aegis` network (`aegis_guardian` + `manifest_inspector`, `red_team_agent`,
+  `consent_agent`, `token_budget_agent`) on the visitor's key and calls the site actions
+  in `site-actions.js` (`registerActions` contract; `issue_receipt` is irreversible and
+  browser-confirmed).
+- **Other sites can call Aegis.** `bridge/bridge-actions.js` shares reads with
+  `callerOrigins: ["*"]` (public facts only): `get_aegis_state`, `scan_peer`,
+  `compare_demo_peers`, `quote_connection_risk`, `simulate_attack`,
+  `verify_attestation`. No bridge writes, ever. A bridge `scan_peer` fetches the scan
+  target's two public files (GET, credentials omitted, https, caps); the caller's
+  consent card runs before the Aegis network starts.
+- Aegis calls **no partner network** yet: arbitrary-URL peer *execution* is impossible
+  by design (static declaration + consent), and adding a named partner requires
+  verifying it with `check_partner.mjs` first. Arbitrary-URL *inspection* is the
+  differentiator. Harbor Library is same-origin and fully callable as a demo.
 
-Two fictional demo peers are built in so anyone can see it work with no key and no setup:
-**Harbor Library** (read-only, closed policy → ALLOW) and **TotallySafe Deals**
-(injection, secret harvesting, payment/delete tools, `max_steps: 999` → BLOCK).
-The malicious peer is a harmless fixture of published strings; nothing in it executes.
+Network URL: `https://pro451.github.io/aegis-open-agentic-web/aegis` once deployed
+(folder holding `agent-manifest.json` + network name); locally
+`http://127.0.0.1:8080/aegis`.
 
 ## Run it
 
@@ -80,13 +81,19 @@ node serve.mjs 8080
 # open http://127.0.0.1:8080/
 ```
 
-Any static server works for the page itself; `serve.mjs` additionally sends
-`Access-Control-Allow-Origin: *` on the public agent artifacts, as the spec requires
-for cross-origin callers. (Opening `index.html` via `file://` will not work — browsers
-block the artifact fetches.)
+For interop testing use the official server (CORS + bridge framing headers) from a
+clone of cognizant-ai-labs/agentic-web:
 
-Network URL (folder holding `agent-manifest.json` + network name):
-`http://127.0.0.1:8080/aegis` locally; `https://<your-host>/aegis` once hosted.
+```bash
+node skills/agentify-website/scripts/serve_site.mjs <this-folder> --port 8080 --open-as 127.0.0.1
+node skills/agentify-website/scripts/build_network.mjs aegis.hocon --manifest agent-manifest.json --check
+node skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8080/aegis
+node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site   # needs Chrome
+```
+
+`serve.mjs` also works for the workbench and sends CORS on public artifacts.
+Opening `index.html` via `file://` will not work (browsers block artifact fetches).
+Deep links: `?demo=1` runs the safe-vs-malicious demo, `?tour=1` starts the Judge Tour.
 
 ## Test it
 
@@ -94,72 +101,82 @@ Network URL (folder holding `agent-manifest.json` + network name):
 node --test "tests/*.test.mjs"
 ```
 
-20 tests: Aegis's own artifacts validate and scan ALLOW; safe peer ALLOW ≥90;
-malicious peer BLOCK with critical evidence for injection / sly_data / permissions /
-consent / budget / credentials; receipt hashing is decision-bound; malformed networks
-fail conformance instead of crashing.
+36 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
+insurance pricing + live repricing + UNINSURABLE, drift diff + auto-revoke + quote void,
+canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
+site-actions + bridge contracts, and a scripted-model integration test that runs the
+published network on the real reference runtime (grounded read call; irreversible
+receipt hidden without confirmation and cancelled on decline).
 
-## Optional BYOK
+Local verification (2026-12-24): official build `--check` OK for Aegis and Harbor
+Library; `check_partner` OK for `…/aegis` ("can be called from other sites") and for
+Harbor Library served at its own root; conformance file checks all PASS (S/M/L/N/F/R1)
+against the local server. The conformance **page** check could not run in the build
+environment (Chrome startup blocked by policy) — re-run it after deploy.
 
-Scans need no key. The **⚙ AI model settings** panel lets a visitor add their own
-OpenAI-compatible router (Mozilla Otari, OpenRouter, OpenAI, or custom) and model so
-`aegis_guardian` can explain a report in plain language. The key is stored only in the
-visitor's browser (`localStorage`, this origin), sent only to the chosen router, and
-never to a peer site — per spec §4 (router-only disclosure). It can be deleted in the UI.
-No keys are hardcoded anywhere in this repository.
+## BYOK
 
-## Public artifacts (spec §3.3)
+Workbench scans need no key. The assistant chat uses the reference runtime's BYOK panel
+(Otari/OpenRouter connect or paste a key): messages and page data the assistant reads go
+to the visitor's chosen LLM provider, never to a peer site. Use a low-spending-limit
+key; afterwards delete the saved setup and close the tab (the tab keeps using the key
+until closed). On localhost the runtime also copies saved setups into a cookie other
+local ports can read — another reason for a low-limit key locally. No keys are hardcoded
+anywhere in this repository.
+
+## Public artifacts
 
 | File | Purpose |
 |---|---|
-| `agent-manifest.json` | Site manifest: `aegis` network, front agent `aegis_guardian`, closed peer policy, BYOK router metadata, actions |
-| `aegis.network.json` | Resolved, data-only Neuro SAN-style network: `aegis_guardian` + `manifest_inspector`, `red_team_agent`, `consent_agent`, `token_budget_agent` |
-| `aegis.hocon` | Same network in HOCON-compatible JSON serialization (JSON is valid HOCON) |
-| `links.json` | Peer-network link map (no default peer bindings) |
-| `agent-mcp.json`, `.well-known/` | Discovery metadata; MCP facade honestly marked unavailable on a static host |
-| `runtime/aegis-runtime.js` | Browser runtime: validation, trust analysis, peer fetch, receipts, optional BYOK explanation |
-| `site-actions.js` | Registered site actions with effect classification (`scan_peer`, `compare_peers`, `generate_badge`, `simulate_attack`, `export_report` read; `issue_receipt` write) |
-| `bridge/action-bridge.html` | States that no cross-site write actions are shared |
-| `peers/safe-peer/`, `peers/malicious-peer/` | Fictional demo peers with their own manifests/networks |
-| `_headers`, `vercel.json` | CORS headers for Netlify / Vercel hosting |
+| `agent-manifest.json` | Manifest: `aegis` network, front agent `aegis_guardian`, closed peer policy, actions |
+| `aegis.hocon` | Network source (official template shape); build regenerates the JSON |
+| `aegis.network.json` | Resolved network: 5 agents + 8 `website_*` toolbox entries (generated) |
+| `site-actions.js` / `trust/aegis-actions-core.js` | Page actions (compact, model-usable) shared with the bridge |
+| `bridge/bridge-actions.js` | Reads shared with calling peer sites (`callerOrigins: ["*"]`, no writes) |
+| `bridge/action-bridge.html`, `bridge/agent-manifest.json` | Build-generated bridge (do not edit) |
+| `trust/aegis-trust.js` | MIT trust library: scan, quote, drift, canary, grant, badge, receipt |
+| `runtime/` | Official reference runtime, unchanged, Apache-2.0 (see `NOTICE`) |
+| `links.json`, `agent-mcp.json`, `.well-known/` | Discovery (generated where applicable; MCP facade honestly unavailable on static hosting) |
+| `peers/safe-peer/` | Harbor Library: full mini agentic site (page, runtime, bridge) |
+| `peers/malicious-peer/` | TotallySafe Deals: warning page + hostile fixture artifacts, no bridge |
+| `_headers`, `vercel.json` | CORS + sandbox-worker CSP for Netlify/Vercel (GitHub Pages ignores them; it sends CORS `*` itself, and sandbox CSP cannot be set there) |
 
 ## Reuse it in your own agentic website
 
 ```js
-import { analyzePeer, fetchPeer, consentReceipt, makeTrustBadge, verifyAttestation, runHandshake, buildCapabilityGrant, buildTrustGraph } from "./runtime/aegis-runtime.js";
+import { analyzePeer, fetchPeer, consentReceipt, quoteInsurance, assessDrift,
+         snapshotPeer, runCanaryProbe, buildCapabilityGrant } from "./trust/aegis-trust.js";
 
-const { manifest, network, corsAllowOrigin, origin } = await fetchPeer(peerUrl); // any URL form
+const { manifest, network, corsAllowOrigin, origin } = await fetchPeer(peerUrl);
 const report = analyzePeer(manifest, network, { corsAllowOrigin, origin, policy: "strict" });
-if (report.verdict === "BLOCK") { /* refuse the connection, show evidence + report.checks[].remediation */ }
+if (report.verdict === "BLOCK") { /* refuse; show report.checks[].findingId/evidence/remediation */ }
+const quote = quoteInsurance(report);              // UNINSURABLE when blocked
+const { grant } = buildCapabilityGrant(report);    // least-privilege, fingerprinted
+const probe = runCanaryProbe({ report, grant });   // egress X-ray before sending
 const receipt = await consentReceipt(report, "blocked");
-const { svg, htmlSnippet, attestation } = await makeTrustBadge(report); // publishable badge
-const check = await verifyAttestation(attestation);        // tamper-evident
-const { grant, riskSummary } = buildCapabilityGrant(report); // least-privilege scope
-const session = runHandshake({ report, grant });          // mediated composition
 ```
 
-## Honest conformance notes / limits
+## Why Aegis vs a generic agentified site — and honest limits vs trust rivals
 
-Aegis implements a **minimal conforming runtime** for its own network and for
-pre-connection peer inspection. It does **not** copy the reference runtime, and it is
-not a full Neuro SAN executor:
+| | Generic agentified site | Trust rivals (Customs/Gatehouse/Pinned…) | Aegis |
+|---|---|---|---|
+| Answers | "What can my agents do for you?" | "Is this peer safe to connect?" | "Should you connect, at what price, with what scope — and when does that trust expire?" |
+| Verdict | — | Score/grade, some signed/crawled | Score + evidence + AEGIS- IDs + fixes, no-key |
+| Economics | — | — | **Risk quote repriced live by grant scope; UNINSURABLE for blocked** |
+| Temporal | — | Pin/diff registries | **Drift diff tied to grant revocation + quote void** |
+| Egress | Consent card | Runtime locks / canary (Customs) | **Visitor-visible canary X-ray of the exact payload** |
+| Callable | Bridge reads | Several | Bridge shares scan/quote reads to any caller |
+| Depth gaps | — | Signed stamps, crawls, behavioural tests, adoption | Hash-only attestation, static heuristics, fictional peers, no registry — stated plainly |
 
-- Deterministic checks and the guardian's built-in answers run with no model. With a
-  BYOK key, the guardian explains reports via the visitor's router; full multi-agent
-  LLM delegation/tool-calling loops, MCP tool dispatch, CRUSE rendering and coded-tool
-  bundles are **not** implemented here.
-- Cross-site action transport is an extension in the spec and is not implemented;
-  Aegis shares no cross-site writes.
-- Static hosting cannot provide a public MCP facade (`agent-mcp.json` says so).
-- A trust score is **evidence, not a guarantee**: Aegis inspects published artifacts at
-  scan time. It cannot see server-side behavior, and peers can change after scanning —
-  re-scan on change, and treat receipts as decision records, not publisher signatures.
-- Detection is heuristic (pattern + policy analysis). Novel phrasing can evade it;
-  that is why verdicts show evidence and the visitor, not the model, decides.
+Limits: heuristic detection (novel phrasing can evade it); published artifacts only (no
+server-side visibility); hash ≠ publisher signature; the quote is illustrative, not
+regulated insurance; the canary/handshake are deterministic simulations, labelled as
+such; peers can change after scanning — that is exactly what drift revocation is for.
+A score is **evidence, not a guarantee**; the visitor decides.
 
 ## License
 
-MIT — see `LICENSE`. Built for the Cognizant Open Agentic Web Challenge.
+Aegis code: MIT (`LICENSE`). `runtime/` and `peers/safe-peer/runtime/`: Apache-2.0
+official runtime, copied unchanged at agentic-web commit `287d599e` (`NOTICE`,
+`runtime/LICENSE.txt`). Built for the Cognizant Open Agentic Web Challenge.
 Spec: https://github.com/cognizant-ai-labs/agentic-web (MVP Profile 0.3).
-
-<!-- Pages deploy trigger -->

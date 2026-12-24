@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.argv[2] || 8080);
-const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".hocon": "application/json", ".md": "text/markdown", ".svg": "image/svg+xml" };
+const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".hocon": "application/json", ".md": "text/markdown", ".svg": "image/svg+xml", ".png": "image/png" };
 const PUBLIC_ARTIFACT = /(agent-manifest\.json|\.network\.json|links\.json|agent-mcp\.json|\.well-known\/)/;
 
 createServer(async (req, res) => {
@@ -20,6 +20,9 @@ createServer(async (req, res) => {
     const body = await readFile(file);
     const headers = { "Content-Type": MIME[extname(file)] || "application/octet-stream" };
     if (PUBLIC_ARTIFACT.test(path)) headers["Access-Control-Allow-Origin"] = "*";
+    if (path.endsWith("/runtime/sandbox-worker.js"))
+      headers["Content-Security-Policy"] = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
+    // bridge/ deliberately gets no X-Frame-Options: peer callers load it in a hidden frame.
     res.writeHead(200, headers).end(body);
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain" }).end("not found");

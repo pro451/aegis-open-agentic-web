@@ -1,124 +1,103 @@
 {
-  "actions": {
-    "agentTools": [
-      "scan_peer",
-      "compare_peers",
-      "issue_receipt",
-      "generate_badge",
-      "simulate_attack",
-      "export_report",
-      "handshake_demo",
-      "build_grant",
-      "verify_attestation",
-      "trust_graph",
-      "conformance_check"
-    ],
-    "bridge": "./bridge/action-bridge.html",
-    "effects": {
-      "compare_peers": "read",
-      "issue_receipt": "write",
-      "scan_peer": "read",
-      "generate_badge": "read",
-      "simulate_attack": "read",
-      "export_report": "read",
-      "handshake_demo": "read",
-      "build_grant": "read",
-      "verify_attestation": "read",
-      "trust_graph": "read",
-      "conformance_check": "read"
-    },
-    "module": "./site-actions.js",
-    "version": 1
-  },
-  "agent_mcp": {
-    "available": false,
-    "front_man": "aegis_guardian",
-    "network": "aegis",
-    "protocol": "nsdeploy-agent-mcp/v1",
-    "reason": "Static bundle; a public MCP facade requires an application host."
+  "brand": "Aegis — Trust Firewall for the Open Agentic Web",
+  "networks": [
+    {
+      "name": "aegis",
+      "front_man": "aegis_guardian",
+      "hocon": "./aegis.network.json",
+      "description": "Aegis inspects a peer agent site before your agent trusts it: deterministic trust scan (100 ALLOW vs 0 BLOCK on the demo peers), illustrative risk-pricing quote, scoped capability grant, drift revocation, canary egress probe and hashed consent receipt. The no-key workbench does all of this in your browser; this assistant runs the same checks on your own key.",
+      "tags": [
+        "agentified-website",
+        "trust",
+        "security",
+        "consent",
+        "risk-quote",
+        "capability-grant",
+        "drift-revocation",
+        "canary-probe"
+      ],
+      "sample_queries": [
+        "What does Aegis check before my agent talks to another site?",
+        "Scan the safe demo peer and tell me if I should connect.",
+        "Scan the malicious demo peer — what exactly did it try to do?",
+        "Compare both demo peers side by side.",
+        "What would it cost to insure a read-only connection to the safe demo peer?",
+        "Show me the silent-purchase attack simulation.",
+        "Can you guarantee a peer is safe?",
+        "Issue a consent receipt recording that I blocked the malicious demo peer."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [],
-  "brand": "Aegis \u2014 Trust Firewall for the Open Agentic Web",
-  "consent": {
-    "confirmation_required": true,
-    "receipt": "aegis-consent-receipt/v1"
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Aegis calls no partner networks. It fetches a peer's public manifest/network for a scan only after the visitor approves that exact origin (own page), or, when called through the bridge, after the caller's consent card."
   },
-  "deployment": {
-    "browser_mock": false,
-    "cors": "Serve agent-manifest.json, aegis.network.json and links.json with Access-Control-Allow-Origin: * (see _headers / vercel.json).",
-    "direct_byok": true,
-    "direct_mcp_requires_cors": true,
-    "mode": "static",
-    "public_mcp_facade": false,
-    "self_contained_runtime": true
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "aegis",
+    "front_man": "aegis_guardian",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0e7490"
   },
   "linking": {
+    "protocol": "nsdeploy-link/v1",
     "exports": [
       {
+        "network": "aegis",
+        "front_man": "aegis_guardian",
         "aliases": [
           "aegis",
           "aegis_guardian"
         ],
-        "front_man": "aegis_guardian",
-        "network": "aegis",
         "url": "aegis"
       }
     ],
     "imports": [],
     "link_updates": {
       "mode": "browser-local"
-    },
-    "protocol": "nsdeploy-link/v1"
-  },
-  "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
-    "byok_router": "https://api.otari.ai/api/v1",
-    "mock": false,
-    "note": "Optional. Deterministic Aegis scans run offline with no key. If the visitor adds a BYOK key, it is stored only in their browser and sent only to their chosen router \u2014 never to a peer site."
-  },
-  "networks": [
-    {
-      "description": "Before your agent connects to a peer agent site, Aegis inspects its manifest and network, red-teams it in your browser under Strict/Balanced/Developer policies, scores trust, mediates an agent-to-agent handshake (discovery, inspection, consent, scoped capability grant, message, receipt), shows a trust graph, verifies trust-badge attestations, and self-checks conformance. No API key needed.",
-      "front_man": "aegis_guardian",
-      "hocon": "./aegis.network.json",
-      "name": "aegis",
-      "sample_queries": [
-        "Scan the safe demo peer and tell me if I should connect.",
-        "Scan the malicious demo peer \u2014 what exactly did it try to do?",
-        "Compare both demo peers side by side.",
-        "What does Aegis check before my agent talks to another site?",
-        "Generate a trust badge for this scan.",
-        "Show me the silent-purchase attack simulation.",
-        "How do I fix each failed check?",
-        "Run the agent-to-agent handshake with the safe peer.",
-        "Which capabilities should I grant this peer?",
-        "Verify this trust attestation \u2014 was it tampered with?",
-        "Show me the trust graph.",
-        "Run the conformance self-check."
-      ],
-      "tags": [
-        "agentified-website",
-        "trust",
-        "security",
-        "consent",
-        "trust-badge",
-        "attack-simulator",
-        "policy-modes",
-        "handshake",
-        "capability-grant",
-        "trust-graph",
-        "attestation-verification",
-        "conformance"
-      ]
     }
-  ],
-  "peer_policy": {
-    "deny_origins": [],
-    "mode": "closed",
-    "note": "Aegis contacts a peer origin only after the visitor explicitly approves that exact origin and purpose. Demo peers are same-origin fictional fixtures."
   },
-  "theme": {
-    "accent": "#22d3ee",
-    "primary": "#0b1220"
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_aegis_state",
+      "scan_peer",
+      "compare_demo_peers",
+      "quote_connection_risk",
+      "simulate_attack",
+      "verify_attestation",
+      "generate_badge",
+      "issue_receipt"
+    ],
+    "effects": {
+      "get_aegis_state": "read",
+      "scan_peer": "read",
+      "compare_demo_peers": "read",
+      "quote_connection_risk": "read",
+      "simulate_attack": "read",
+      "verify_attestation": "read",
+      "generate_badge": "read",
+      "issue_receipt": "irreversible"
+    }
   }
 }

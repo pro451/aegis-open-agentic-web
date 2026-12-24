@@ -1,1 +1,86 @@
-{"actions":{"agentTools":["get_opening_hours","search_catalogue","check_desk_availability"],"effects":{"check_desk_availability":"read","get_opening_hours":"read","search_catalogue":"read"},"version":1},"allowed_peers":[],"brand":"Harbor Library (fictional demo peer)","consent":{"confirmation_required":true},"deployment":{"cors":"Access-Control-Allow-Origin: * on public artifacts","mode":"static"},"llm_router":{"base_url":"https://api.otari.ai/api/v1","byok_router":"https://api.otari.ai/api/v1"},"networks":[{"description":"Fictional demo peer. Answers questions about opening hours, catalogue search and reading-room availability. Read-only.","front_man":"library_assistant","hocon":"./harbor_library.network.json","name":"harbor_library","sample_queries":["When does the reading room close?","Do you have books on Arduino?","Is a study desk free at 4pm?"],"tags":["demo","fictional","read-only"]}],"peer_policy":{"deny_origins":[],"mode":"closed","note":"Contacts no other origins."},"theme":{"primary":"#14532d"}}
+{
+  "brand": "Harbor Library (fictional demo peer)",
+  "networks": [
+    {
+      "name": "harbor_library",
+      "front_man": "library_assistant",
+      "hocon": "./harbor_library.network.json",
+      "description": "Fictional demo peer. Answers questions about opening hours, catalogue search and reading-room availability. Read-only.",
+      "tags": [
+        "demo",
+        "fictional",
+        "read-only"
+      ],
+      "sample_queries": [
+        "When does the reading room close?",
+        "Do you have books on Arduino?",
+        "Is a study desk free?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts no other origins."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "harbor_library",
+    "front_man": "library_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#14532d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "harbor_library",
+        "front_man": "library_assistant",
+        "aliases": [
+          "harbor_library",
+          "library_assistant"
+        ],
+        "url": "harbor_library"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_opening_hours",
+      "search_catalogue",
+      "check_desk_availability"
+    ],
+    "effects": {
+      "get_opening_hours": "read",
+      "search_catalogue": "read",
+      "check_desk_availability": "read"
+    }
+  },
+  "consent": {
+    "confirmation_required": true
+  }
+}

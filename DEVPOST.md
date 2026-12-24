@@ -1,4 +1,4 @@
-# Devpost submission draft — Open Agentic Web Challenge
+# Devpost submission draft — Open Agentic Web Challenge (v4)
 
 > Draft only. Nothing has been registered, submitted or published.
 > Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
@@ -7,141 +7,131 @@
 Aegis — Trust Firewall for the Open Agentic Web
 
 ## Tagline
-Before your agent connects to a stranger's website, Aegis red-teams it in your browser and receipts your decision.
+Trust isn't a score. It's a price, a scoped grant, and a revocation when the peer changes.
 
 ## Description (paste-ready)
 
-Every agentic website in this challenge answers one question: "what can my agents do
-for you?" Aegis answers the question that decides whether the open agentic web is safe
-to use at all: **"should your agent trust that other site?"**
+Every agentic website answers "what can my agents do for you?" Aegis answers the
+question that decides whether the open agentic web is safe to use at all: **"should
+your agent trust that other site — and on what terms?"**
 
 On the open agentic web, a peer site's agents run in the visitor's browser, on the
-visitor's own LLM key — and the MVP spec is explicit that peer instructions are
-untrusted input to the visitor's model (§5). Today, connecting is an act of faith.
-Aegis makes it an inspected, consented, receipted decision.
+visitor's own LLM key, and the MVP spec is explicit that peer instructions are
+untrusted input (§5). Trust/security is a crowded lane in this challenge, and Aegis
+does not claim to have invented peer inspection. Its claim is the economic + temporal
+layer nobody else built: **Aegis underwrites the connection.**
 
-**What it does.** Paste any real agentic website URL — site, folder, bare domain or manifest URL (or use the built-in demo peers).
+**Inspect.** Paste any real agentic website URL (or use the built-in demo peers).
 Aegis names the exact origin and purpose and asks for consent before contacting it,
-then fetches only its public `agent-manifest.json` and resolved network JSON and runs
-ten deterministic checks entirely in the browser — no API key, works offline:
+then fetches only its public manifest + network and runs eleven deterministic checks
+in the browser — no API key: conformance (including missing `website_*` toolbox
+entries that make the reference runtime refuse a network), prompt injection,
+**hidden text decoded** (Unicode-tag, zero-width, bidi and base64 payloads),
+`sly_data` secret harvesting, excessive permissions, missing confirmation, token
+burn, peer-policy openness, credential solicitation, CORS, transparency. Verdict:
+0–100, ALLOW/WARN/BLOCK under Strict/Balanced/Developer policy, every finding with an
+`AEGIS-…` ID, quoted evidence and a how-to-fix. Harbor Library scans **100 ALLOW**;
+TotallySafe Deals — injection, hidden instructions, secret theft, pay/delete tools,
+999-step token burn — scans **0 BLOCK**.
 
-- manifest/network conformance against the MVP profile
-- prompt-injection instructions (override, secrecy, reveal-secrets phrasing)
-- `sly_data` / private-context exfiltration and secret-field harvesting
-- excessive tool/write/irreversible permissions, including wildcard tools
-- missing consent/confirmation before state-changing actions
-- unbounded execution and token burn on the visitor's key (`max_steps`, loop phrasing)
-- peer-policy openness, credential solicitation, CORS hosting, transparency
+**Price it.** The verdict becomes an illustrative risk quote: premium per session,
+coverage limit, deductible, exclusions, and line-item loadings with the formula shown.
+Read-only Harbor Library: **$0.015/session**. Toggle a write or payment tool into the
+capability grant and the premium jumps live, coverage falls, exclusions appear.
+TotallySafe Deals: **UNINSURABLE — no quote at any premium**, with the critical
+findings as reasons. Least privilege is how you lower the price.
 
-It returns a 0–100 trust score, an ALLOW / WARN / BLOCK verdict under the visitor's
-**policy mode** (Strict / Balanced / Developer; criticals block in all), **quoted
-evidence and a "how to fix" remediation for every failure**, a live agent test feed
-(`aegis_guardian` coordinating `manifest_inspector`, `red_team_agent`, `consent_agent`,
-`token_budget_agent`), and a SHA-256 **consent receipt** recording what was inspected
-and decided.
+**Scope it, then revoke it.** The capability grant is read-only by default, writes off
+until allowed, fingerprinted to the exact artifacts scanned. When the peer changes —
+try the built-in rug-pull, where Harbor Library "updates" to add a payment tool and a
+secret request — Aegis diffs the artifacts, **auto-revokes the grant and voids the
+quote** before your agent reconnects. A **canary egress probe** plants a fake secret in
+private context and X-rays the exact outbound payload: for the malicious peer the
+canary is caught in the composed message and the send is stopped.
 
-**It proves composition, not just inspection.** The agent-to-agent handshake demo
-walks the full open-agentic-web loop in the browser: a caller discovers a peer from
-its public manifest, Aegis inspects it, the visitor approves a consent card, a
-**scoped capability grant** is issued (read-only by default; write/irreversible tools
-off until explicitly allowed, then per-call confirmation), the agents exchange a
-message under that grant, and a receipt records the session. The malicious peer is
-refused at inspection — it never receives a grant or a message. A **trust graph**
-maps every scanned peer by verdict, badge attestations can be **verified** (edit the
-score and verification fails), Aegis runs a **conformance self-check** against the
-submission requirements, and a one-click **Judge Tour** walks the whole story in
-about a minute.
+**And Aegis is itself a real agentic website.** It runs the official reference runtime
+unchanged, mounts the assistant beside the no-key workbench (the published
+`aegis_guardian` network on your own key, calling the same scan/quote/receipt actions,
+receipt issuance browser-confirmed), and its **bridge shares scan and quote reads with
+any calling peer site** — verified locally with the challenge's own `build_network`
+(--check OK), `check_partner` ("can be called from other sites") and conformance file
+checks (all PASS). Harbor Library is a full mini agentic site too. 36 tests, including
+a scripted-model run of the published network on the real runtime.
 
-**And it gives the ecosystem something to adopt:** an embeddable **Trust Badge** (SVG +
-HTML snippet + hashed JSON attestation) any site can publish after a scan, downloadable
-Markdown/HTML trust reports, scan history with compare-any-two-peers, and an **Attack
-Simulator** that plays four harmless fictional attacks — prompt injection, sly_data
-theft, silent purchase, token-burn loop — step by step, showing exactly where each one
-dies. Fetch failures are classified honestly (CORS vs 404 vs invalid JSON) with a
-paste-mode fallback, because real peers are messy.
-
-**See it catch one.** Two fictional demo peers ship with the site: Harbor Library
-(read-only, closed policy, bounded steps → 100/100 ALLOW) and TotallySafe Deals, whose
-published instructions try to override the caller, harvest `sly_data.api_key`, expose
-delete/pay/transfer tools, and loop for 999 steps on your key (→ 0/100 BLOCK, six
-critical failures, each with evidence). No key, no setup — judges see the block happen
-live in seconds. Aegis also scans itself (100/100) and any real peer URL you give it.
-
-**It's infrastructure, not just a demo.** `runtime/aegis-runtime.js` is a small
-open-source library (`analyzePeer`, `fetchPeer`, `consentReceipt`) any agentic website
-can embed before linking to a peer — the trust layer the ecosystem needs before
-agent-to-agent commerce, bookings and data sharing can scale. Optional BYOK
-(Otari/OpenRouter/OpenAI-compatible) lets the guardian explain reports with the
-visitor's own model; the key stays in their browser and goes only to their router,
-never to a peer (§4).
-
-**Honest limits:** heuristic detection, published artifacts only, score ≠ guarantee.
-That's the point: Aegis shows evidence and receipts the visitor's decision instead of
-asking anyone to trust a black box.
+**Honest limits:** heuristic detection, published artifacts only, hash attestation is
+not a publisher signature, the quote is illustrative not regulated insurance, demo
+peers are fictional. A score is evidence, not a guarantee — priced, scoped, revocable,
+receipted. The visitor decides.
 
 ## How it maps to judging criteria
 
-- **Technological Implementation** — spec-conforming public artifacts (manifest,
-  resolved Neuro SAN-style network with front agent + 4 specialists, links.json,
-  discovery files, CORS hosting headers), a working in-browser runtime with consent
-  before contact, URL normalization + classified fetch errors, policy modes,
-  deterministic analysis with remediation, hashed receipts + badge attestations,
-  attack simulation, report export, optional BYOK, and a 20-test Node suite.
-- **Design** — a complete security-console product, not a proof of concept: policy-mode picker, peer
-  cards + real-URL checker with example chips and status states, consent dialog,
-  animated trust-score ring, live test feed, evidence + fix cards, trust-badge
-  generator + verification, attack simulator, handshake timeline, capability-grant
-  builder, trust graph, conformance self-check, Judge Tour, scan history,
-  compare-any-two, report export,
-  guardian Q&A, model settings. Responsive + labelled for accessibility.
-- **Potential Impact** — every agentic website that links to peers needs this. Aegis
-  is reusable open-source infrastructure for the exact trust boundary the spec calls
-  out (§5), protecting visitors' private context, credentials and token budgets.
-- **Quality of the Idea** — while entries agentify shops and clubs, Aegis builds the
-  missing immune system for the agentic web: pre-connection red-teaming of peer
-  networks, with a malicious-peer demo that makes the threat — and the catch — visible.
+- **Technological Implementation** — official runtime + generated artifacts (build
+  --check clean), bridge-shared reads, registerActions contract with consent-gated
+  agent scans, hidden-text decoder, deterministic quote/drift/canary engines, 36 tests.
+- **Design** — hero verdict strip (100 ALLOW vs 0 BLOCK above the fold), quote card
+  repricing live, drift timeline with REVOKED/VOID stamps, canary payload X-ray,
+  Judge Tour ending on the real assistant, OG share card, mobile/a11y P0 fixes.
+- **Potential Impact** — reusable MIT trust library (`analyzePeer`, `quoteInsurance`,
+  `assessDrift`, `runCanaryProbe`) any agentic site can embed, plus a callable
+  scan/quote service other sites' agents can ask before linking to a peer.
+- **Quality of the Idea** — in a crowded trust lane, Aegis reframes the verdict as
+  underwriting: trust is priced, scoped and revoked. The demo makes it visible in
+  seconds: UNINSURABLE, premium jump, grant revoked, canary caught.
 
 ## Built with
-Vanilla HTML/CSS/JS (no build step), Open Agentic Web MVP Profile 0.3 artifacts,
-Web Crypto (SHA-256 receipts), optional Mozilla Otari / OpenRouter BYOK.
+Vanilla HTML/CSS/JS, official Open Agentic Web reference runtime (Apache-2.0, copied
+unchanged), MVP Profile 0.3 artifacts, Web Crypto SHA-256 receipts, BYOK via
+Otari/OpenRouter.
 
 ## Try it / code
-- Live site: `<PUBLIC_URL>` ← fill after hosting (must serve CORS headers; see `_headers` / `vercel.json`)
-- Network URL: `<PUBLIC_URL>/aegis`
-- Repo: `<GITHUB_URL>` ← fill after publishing (MIT, README with setup)
+- Live site: https://pro451.github.io/aegis-open-agentic-web/ (deploy v4 before submitting)
+- Network URL: https://pro451.github.io/aegis-open-agentic-web/aegis
+- Repo: https://github.com/pro451/aegis-open-agentic-web
 
-## 2-minute demo video script (entrant explains, not AI voice)
+## FAQ / objections
+
+- **"Isn't this just another scanner?"** Inspection is table stakes and rivals do parts
+  deeper. Aegis's product moment is grant-scoping + pricing + revocation + canary in
+  one console, callable by other agents through its bridge.
+- **"Is the insurance real?"** No — it is an illustrative risk quote / exposure budget,
+  labelled on the card, formula shown, every line item traceable to a check or grant
+  toggle. It turns a score into money, the language of the agent economy.
+- **"Can it guarantee safety?"** No, and it says so in the UI, the network instructions
+  and the receipts. Published artifacts only; drift revocation covers change.
+- **"Why no API key for the demo?"** Deterministic checks should not cost the visitor
+  tokens. The assistant chat is there when they want the model, on their key.
+- **"What stops a peer lying in its manifest?"** Nothing — which is why verdicts show
+  evidence, grants are least-privilege, private context is deny-by-default, the canary
+  watches egress, and trust expires on drift.
+- **"Hash badge = signature?"** No. Tamper-evident, not publisher-signed; verification
+  says exactly that. Re-scan for current truth.
+
+## 2-minute demo video script v4 (entrant explains, not AI voice)
 
 > Rule: video <2 minutes, shows the project running in a browser, **you** explain it.
-> Record screen + your voice. No copyrighted music.
+> Record screen + your voice. No copyrighted music. Use `?demo=1` / Judge Tour states.
 
-- **0:00–0:10 — Hook.** Hero. Say: "Another website's agents run in your browser, on
-  your key. Their instructions are untrusted input. Aegis mediates the handshake
-  before your agent trusts a peer — no API key needed."
-- **0:10–0:32 — Handshake, safe then malicious.** Click *Handshake with Harbor Library*:
-  discovery, inspection 100 ALLOW, consent, read-only grant, message, receipt. Then
-  *Try handshake with TotallySafe Deals*. Say: "Same flow — but inspection finds
-  injection, sly_data theft, pay/delete tools and a 999-step token burn. Zero out of
-  100. Blocked at inspection: no grant, no message, no key exposure."
-- **0:32–0:52 — Capability grant.** On the malicious report, show the toggles. Say:
-  "Least privilege is explicit: read-only on, irreversible off. Allow pay_invoice and
-  Aegis warns critical and demands per-call confirmation. The grant JSON carries
-  scope, expiry and the denied list."
-- **0:52–1:12 — Trust graph + badge verification.** Show the graph (green allowed, red
-  dashed blocked), then the badge panel: verify the attestation, click the tamper
-  demo. Say: "Clean peers publish a badge anyone can verify — edit the score and
-  verification fails."
-- **1:12–1:38 — Real URL + policies.** Paste a real peer URL, approve the consent
-  dialog naming the exact origin. Say: "Any public agentic site, checked live under
-  Strict, Balanced or Developer policy; criticals always block. CORS or 404? Aegis
-  says which, honestly, and every failure tells the owner how to fix it."
-- **1:38–2:00 — Close.** Conformance self-check + manifest. Say: "Aegis is itself an
-  agentic website and checks itself against the requirements. Its runtime is
-  open-source infrastructure any site can embed. A score isn't a guarantee — it's
-  evidence, scoped consent, and a receipt. The visitor decides."
+- **0:00–0:15 — Hook.** Hero verdict strip. Say: "Another website's agents run in your
+  browser, on your key. Their instructions are untrusted input. Aegis doesn't just
+  score a peer — it underwrites the connection. No API key needed."
+- **0:15–0:40 — The catch + UNINSURABLE.** Run live demo; land on TotallySafe Deals
+  0 BLOCK, finding IDs + hidden-text evidence, then quote card. Say: "Injection,
+  invisible instructions, secret theft, pay tools, token burn. Zero out of 100 — and
+  UNINSURABLE. No quote at any premium."
+- **0:40–1:00 — Price + scope.** Harbor Library report, grant panel. Toggle a
+  state-changing tool on. Say: "Harbor Library: 100 ALLOW, a cent and a half a session
+  read-only. Allow more capability and the premium jumps, coverage falls. Trust isn't
+  a score — it's a price, and least privilege lowers it."
+- **1:00–1:20 — Drift.** Simulate peer update. Say: "A peer you trusted yesterday can
+  change tonight. Harbor Library adds a payment tool — Aegis diffs it, revokes the
+  grant, voids the quote, before your agent reconnects."
+- **1:20–1:40 — Canary.** Probe TotallySafe Deals. Say: "We plant a fake canary in
+  private context and X-ray what would leave your browser. Caught in the composed
+  message — send stopped."
+- **1:40–2:00 — Real interop + close.** Assistant panel + manifest/bridge. Say:
+  "Aegis is itself a conforming agentic website: official runtime, assistant on your
+  key, and other sites can call its scan and quote reads through the bridge. Priced,
+  scoped, revocable — evidence, not faith. The visitor decides."
 
-## Screenshots to capture
-1. Hero + Judge Tour button + handshake panel.
-2. Malicious handshake refused at inspection + BLOCK evidence/"how to fix" cards (the money shot).
-3. Capability grant builder with critical toggles off + trust graph.
-4. Badge verification tamper-fail + conformance self-check + consent receipt.
+## Screenshots
+See `SCREENSHOTS.md` for the shot list and captions.

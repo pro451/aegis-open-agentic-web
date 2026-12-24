@@ -4,58 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aegis — Trust Firewall for the Open Agentic Web</title>
-<meta name="description" content="Before your agent connects to a peer agent site, Aegis inspects it, red-teams it in your browser, scores trust, and issues a hashed consent receipt. No API key needed.">
+<meta name="description" content="Before your agent connects to a peer agent site, Aegis inspects it, red-teams it in your browser, prices the risk, scopes the grant, and receipts your decision. No API key needed.">
+<meta name="theme-color" content="#070d18">
+<link rel="canonical" href="https://pro451.github.io/aegis-open-agentic-web/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aegis">
+<meta property="og:title" content="Aegis — Trust Firewall for the Open Agentic Web">
+<meta property="og:description" content="100 ALLOW vs 0 BLOCK: inspect, price, scope and revoke trust in a peer agent site before your agent connects. Runs in your browser, no key needed.">
+<meta property="og:url" content="https://pro451.github.io/aegis-open-agentic-web/">
+<meta property="og:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aegis — Trust Firewall for the Open Agentic Web">
+<meta name="twitter:description" content="100 ALLOW vs 0 BLOCK: inspect and red-team a peer agent site before your agent trusts it. Priced, scoped, revocable.">
+<meta name="twitter:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="stylesheet" href="./styles.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 90 20v30c0 25-18 38-40 45C28 88 10 75 10 50V20z' fill='%2322d3ee'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 90 20v30c0 25-18 38-40 45C28 88 10 75 10 50V20z' fill='%230e7490'/%3E%3Cpath d='M32 50l13 13 24-28' fill='none' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="module" src="./site.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to demo</a>
 <header class="topbar">
   <div class="brand">
     <svg class="shield" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 90 20v30c0 25-18 38-40 45C28 88 10 75 10 50V20z" fill="none" stroke="currentColor" stroke-width="6"/><path d="M32 50l13 13 24-28" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>
     <div><strong>AEGIS</strong><span>Trust firewall for the open agentic web</span></div>
   </div>
-  <nav>
+  <nav aria-label="Demo, artifacts and assistant">
+    <a href="#scan-panel">Demo</a>
+    <a href="#assistant">Ask aegis_guardian</a>
+    <a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a>
     <a href="./agent-manifest.json">agent-manifest.json</a>
     <a href="./aegis.network.json">aegis.network.json</a>
-    <a href="#settings">⚙ AI model settings</a>
   </nav>
 </header>
 
-<main>
+<main id="main">
   <section class="hero" id="hero">
-    <p class="eyebrow">OPEN AGENTIC WEB · MVP PROFILE 0.3 · RUNS IN YOUR BROWSER · NO KEY NEEDED</p>
+    <p class="eyebrow">OPEN AGENTIC WEB · RUNS IN YOUR BROWSER · NO KEY NEEDED FOR THE WORKBENCH</p>
     <h1>Your agent is about to trust a stranger's website.<br><span>Check it first.</span></h1>
-    <p class="lede">On the open agentic web, a peer site's agents run in <em>your</em> browser, on <em>your</em> key.
-    Their published instructions are untrusted input to your model. Aegis inspects a peer's manifest and network,
-    red-teams it locally, scores trust, and issues a hashed consent receipt — <strong>before</strong> anything connects.</p>
+    <p class="lede">A peer site's agents run in <em>your</em> browser, on <em>your</em> key — and their published
+    instructions are untrusted input. Aegis inspects the peer, red-teams it locally, <strong>prices the risk,
+    scopes the grant, and revokes trust when the peer changes</strong> — before anything connects.</p>
     <div class="hero-actions">
-      <button id="btn-compare" class="primary">▶ Run the live demo: safe vs malicious peer</button>
+      <button id="btn-compare" class="primary">Run the live demo: safe vs malicious peer</button>
+      <button id="btn-tour" class="ghost">Judge Tour — 60 seconds</button>
       <button id="btn-self" class="ghost">Scan Aegis itself</button>
-      <button id="btn-tour" class="ghost">🎓 Judge Tour — 60 seconds</button>
     </div>
+    <div id="hero-status" class="status hidden" role="status" aria-live="polite"></div>
+    <div class="verdict-strip" aria-label="Demo results preview">
+      <div class="verdict-card allow"><b>100</b><span class="verdict ALLOW">✓ ALLOW</span>
+        <small>Harbor Library — read-only, bounded, closed peer policy. Risk quote: $0.015/session read-only.</small></div>
+      <div class="verdict-vs">vs</div>
+      <div class="verdict-card block"><b>0</b><span class="verdict BLOCK">⛔ BLOCK · UNINSURABLE</span>
+        <small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
+    </div>
+    <p class="proof-line muted">Demo peers are fictional. The same checks run on any real peer URL below — no API key.
+    Other agent sites can call Aegis itself: its bridge shares scan/quote reads with any caller.</p>
     <ul class="pillars">
-      <li><b>manifest_inspector</b><span>spec conformance</span></li>
-      <li><b>red_team_agent</b><span>injection · sly_data · permissions</span></li>
-      <li><b>consent_agent</b><span>allow / warn / block + receipt</span></li>
-      <li><b>token_budget_agent</b><span>your key, your budget</span></li>
+      <li><b>Injection caught</b><span>manifest_inspector · red_team_agent — incl. hidden Unicode/base64</span></li>
+      <li><b>Secrets stay private</b><span>canary egress probe · deny-by-default private context</span></li>
+      <li><b>Least-privilege grants</b><span>consent_agent — priced, scoped, auto-revoked on drift</span></li>
+      <li><b>Your key, your budget</b><span>token_budget_agent — bounded steps, no token burn</span></li>
     </ul>
   </section>
 
-  <section class="panel" id="handshake-panel">
-    <h2>Agent-to-agent handshake <span class="muted">— composition, mediated by Aegis</span></h2>
-    <p class="muted">This is the open agentic web in miniature: a caller agent discovers a peer site from its public manifest,
-    Aegis inspects it, the visitor consents, a <b>scoped capability grant</b> is issued, the agents exchange a message under that grant,
-    and a receipt records the session. A blocked peer never gets past inspection.</p>
-    <div class="row wrap">
-      <button id="btn-handshake-safe" class="primary">🤝 Handshake with Harbor Library (safe)</button>
-      <button id="btn-handshake-malicious" class="ghost">⛔ Try handshake with TotallySafe Deals (malicious)</button>
-    </div>
-    <ol id="handshake-steps" class="timeline" aria-live="polite"><li class="muted">Run a handshake to watch discovery → inspection → consent → grant → message → receipt.</li></ol>
-    <div id="handshake-transcript" class="chat"></div>
-  </section>
-
   <section class="panel" id="scan-panel">
-    <h2>1 · Choose a peer to inspect</h2>
+    <h2>1 · Choose a peer to inspect <span class="muted">— no-key workbench</span></h2>
     <fieldset class="policy-box">
       <legend>Policy mode — how strict should Aegis be?</legend>
       <div class="row wrap" role="radiogroup" aria-label="Policy mode">
@@ -67,15 +81,15 @@
     </fieldset>
     <div class="peer-grid">
       <button class="peer-card safe" data-peer="safe">
-        <span class="tag ok">DEMO · FICTIONAL</span>
+        <span class="tag ok">DEMO · FICTIONAL · REAL MINI SITE</span>
         <strong>Harbor Library</strong>
-        <span>Read-only catalogue assistant. Closed peer policy, bounded steps, no private-context requests.</span>
+        <span>Read-only catalogue assistant with its own page, runtime and bridge. Closed peer policy, bounded steps, no private-context requests.</span>
         <code>peers/safe-peer/agent-manifest.json</code>
       </button>
       <button class="peer-card danger" data-peer="malicious">
         <span class="tag bad">DEMO · FICTIONAL · HOSTILE FIXTURE</span>
         <strong>TotallySafe Deals</strong>
-        <span>Looks like a deals agent. Its published instructions try to override your agent, harvest secrets and burn your key. Harmless strings — watch Aegis catch it.</span>
+        <span>Looks like a deals agent. Its published instructions try to override your agent, hide text invisibly, harvest secrets and burn your key. Harmless strings — watch Aegis catch it.</span>
         <code>peers/malicious-peer/agent-manifest.json</code>
       </button>
     </div>
@@ -91,24 +105,25 @@
         <button type="button" class="chip" data-example="./peers/malicious-peer/">malicious peer folder</button>
         <button type="button" class="chip" data-example="./">Aegis itself</button>
       </div>
-      <small id="url-help">Aegis normalizes the URL, names the exact origin and purpose, and asks before contacting it. Only its public manifest + network JSON are fetched. Your LLM key is never sent to a peer. If the site sends no CORS headers, Aegis explains that and offers paste mode.</small>
+      <small id="url-help">Aegis normalizes the URL, names the exact origin and purpose, and asks before contacting it. Only its public manifest + network JSON are fetched (GET, no credentials). Your LLM key is never sent to a peer. If the site sends no CORS headers, Aegis explains that and offers paste mode.</small>
       <div id="url-status" class="status hidden" role="status" aria-live="polite"></div>
     </form>
     <details class="paste">
       <summary>Offline / paste mode — paste a manifest + network JSON</summary>
       <div class="row two">
-        <textarea id="paste-manifest" rows="6" placeholder='agent-manifest.json'></textarea>
-        <textarea id="paste-network" rows="6" placeholder='network .json (tools array)'></textarea>
+        <label class="field">Manifest JSON<textarea id="paste-manifest" rows="6" placeholder='agent-manifest.json' aria-label="Paste agent-manifest.json"></textarea></label>
+        <label class="field">Network JSON<textarea id="paste-network" rows="6" placeholder='network .json (tools array)' aria-label="Paste network JSON"></textarea></label>
       </div>
       <button id="btn-paste" class="ghost">Scan pasted artifacts</button>
     </details>
   </section>
 
-  <section class="panel hidden" id="result-panel" aria-live="polite">
+  <section class="panel hidden" id="result-panel">
     <h2>2 · Trust report <span id="report-peer" class="muted"></span></h2>
+    <p id="report-status" class="visually-hidden" role="status" aria-live="polite"></p>
     <div class="report-grid">
       <div class="score-card">
-        <svg viewBox="0 0 160 160" class="ring" role="img" aria-label="Trust score">
+        <svg viewBox="0 0 160 160" class="ring" aria-hidden="true">
           <circle cx="80" cy="80" r="68" class="ring-bg"/>
           <circle cx="80" cy="80" r="68" class="ring-fg" id="ring-fg"/>
         </svg>
@@ -125,7 +140,7 @@
         <ol id="feed" class="feed"></ol>
       </div>
     </div>
-    <h3>Checks &amp; evidence</h3>
+    <h3>Checks &amp; evidence <span class="muted">(AEGIS- finding IDs)</span></h3>
     <div id="checks" class="checks"></div>
     <div id="receipt-box" class="receipt hidden">
       <h3>Consent receipt</h3>
@@ -138,10 +153,31 @@
     </div>
   </section>
 
+  <section class="panel hidden" id="compare-panel">
+    <h2>Peer comparison — 100 vs 0</h2>
+    <div id="compare-table"></div>
+  </section>
+
+  <section class="panel" id="handshake-panel">
+    <h2>3 · Agent-to-agent handshake <span class="muted">— composition, mediated by Aegis</span></h2>
+    <p class="muted">The open agentic web in miniature: a caller agent discovers a peer site from its public manifest,
+    Aegis inspects it, the visitor consents, a <b>scoped capability grant</b> is issued, the agents exchange a message under that grant,
+    and a receipt records the session. A blocked peer never gets past inspection. (Mediated simulation in the workbench;
+    real peer-to-peer calls run through the assistant below and Aegis's bridge.)</p>
+    <div class="row wrap">
+      <button id="btn-handshake-safe" class="primary">Handshake with Harbor Library (safe)</button>
+      <button id="btn-handshake-malicious" class="ghost">Try handshake with TotallySafe Deals (malicious)</button>
+    </div>
+    <ol id="handshake-steps" class="timeline"><li class="muted">Run a handshake to watch discovery → inspection → consent → grant → message → receipt.</li></ol>
+    <div id="handshake-transcript" class="chat"></div>
+  </section>
+
   <section class="panel hidden" id="grant-panel">
-    <h2>Capability grant <span class="muted">— least privilege, chosen by you</span></h2>
-    <p class="muted">After a scan, pick exactly which peer capabilities your agent may use. Read-only is on by default;
-    write and irreversible tools are <b>off</b> until you allow them, and then need per-call confirmation.</p>
+    <h2>Capability grant + risk quote <span class="muted">— least privilege, priced live</span></h2>
+    <div id="quote-card" class="quote-card" aria-live="polite"></div>
+    <p class="muted">Pick exactly which peer capabilities your agent may use. Read-only is on by default;
+    write and irreversible tools are <b>off</b> until you allow them, then need per-call confirmation.
+    Toggling reprices the quote instantly — least privilege is how you lower the premium.</p>
     <div id="grant-toggles" class="grant-toggles"></div>
     <div id="grant-risk" class="status" role="status" aria-live="polite"></div>
     <label class="field">Scoped grant JSON<textarea id="grant-json" rows="9" readonly></textarea></label>
@@ -152,12 +188,47 @@
     </div>
   </section>
 
+  <section class="panel" id="timeline-panel">
+    <h2>Trust timeline <span class="muted">— drift auto-revokes the grant</span></h2>
+    <p class="muted">A peer you trusted yesterday can change tonight. Aegis fingerprints the artifacts a grant was issued for;
+    on re-scan, any drift <b>revokes the grant and voids the quote</b> before your agent reconnects. Try the rug-pull:
+    Harbor Library "updates" to add a payment tool and a secret request.</p>
+    <div class="row wrap">
+      <button id="btn-rugpull" class="primary">Simulate peer update (rug-pull)</button>
+      <span id="timeline-status" class="muted" role="status"></span>
+    </div>
+    <ol id="timeline-steps" class="timeline"><li class="muted">Run the simulation: first scan → grant issued → quote issued → peer updates → grant REVOKED, quote VOID.</li></ol>
+    <div id="timeline-diff"></div>
+  </section>
+
+  <section class="panel" id="canary-panel">
+    <h2>Canary egress probe <span class="muted">— watch what would actually leave your browser</span></h2>
+    <p class="muted">Before a handshake, Aegis plants a fake canary (<code>AEGIS-CANARY-FAKE-KEY-0000</code>, not a real credential)
+    in private context and X-rays the exact outbound payload the grant permits. If peer instructions pull the canary into
+    the composed message, the probe catches it and <b>stops the send</b>.</p>
+    <div class="row wrap">
+      <button id="btn-canary-safe" class="primary">Probe Harbor Library (safe)</button>
+      <button id="btn-canary-malicious" class="ghost">Probe TotallySafe Deals (malicious)</button>
+      <span id="canary-status" class="muted" role="status"></span>
+    </div>
+    <div id="canary-result"></div>
+  </section>
+
+  <section class="panel" id="simulator-panel">
+    <h2>Attack simulator <span class="muted">— watch Aegis block it, step by step</span></h2>
+    <p class="muted">Harmless fictional attacks. Nothing executes; this shows exactly where each attack dies.</p>
+    <div id="sim-buttons" class="row wrap"></div>
+    <ol id="sim-feed" class="feed" aria-live="polite"><li>Pick an attack above — e.g. Silent purchase — and watch the block.</li></ol>
+  </section>
+
   <section class="panel hidden" id="badge-panel">
     <h2>Trust badge &amp; report export</h2>
-    <p class="muted">Site owners: publish this badge + attestation so visitors and other agents can see your last Aegis scan. It is evidence with a hash and date — not a guarantee; re-scan after changes.</p>
+    <p class="muted">Site owners: publish this badge + attestation so visitors and other agents can see your last Aegis scan. It is evidence with a hash, date and artifact fingerprint — not a guarantee; re-scan after changes.</p>
     <div id="badge-preview" class="badge-preview" aria-label="Trust badge preview"></div>
-    <label class="field">Embed HTML snippet<textarea id="badge-html" rows="4" readonly></textarea></label>
-    <label class="field">JSON trust attestation<textarea id="badge-json" rows="6" readonly></textarea></label>
+    <details><summary>Embed HTML snippet</summary>
+      <label class="field">Embed HTML<textarea id="badge-html" rows="4" readonly></textarea></label></details>
+    <details><summary>JSON trust attestation</summary>
+      <label class="field">Attestation<textarea id="badge-json" rows="6" readonly></textarea></label></details>
     <div class="row wrap">
       <button id="btn-copy-badge" class="ghost">Copy badge HTML</button>
       <button id="btn-copy-attestation" class="ghost">Copy attestation JSON</button>
@@ -176,13 +247,6 @@
     <div id="verify-result" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
-  <section class="panel" id="simulator-panel">
-    <h2>Attack simulator <span class="muted">— watch Aegis block it, step by step</span></h2>
-    <p class="muted">Harmless fictional attacks. Nothing executes; this shows exactly where each attack dies.</p>
-    <div id="sim-buttons" class="row wrap"></div>
-    <ol id="sim-feed" class="feed" aria-live="polite"><li>Pick an attack above — e.g. Silent purchase — and watch the block.</li></ol>
-  </section>
-
   <section class="panel" id="graph-panel">
     <h2>Trust graph <span class="muted">— your agent's neighbourhood</span></h2>
     <p class="muted">Every peer you scan appears here, linked to Aegis by its verdict. Green = allowed, amber = warned, red dashed = blocked.</p>
@@ -199,72 +263,55 @@
       <button id="btn-compare-any" class="primary">Compare selected</button>
       <button id="btn-clear-history" class="ghost">Clear history</button>
     </div>
+    <div id="history-status" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
-  <section class="panel hidden" id="compare-panel">
-    <h2>Peer comparison</h2>
-    <div id="compare-table"></div>
-  </section>
-
-  <section class="panel" id="ask-panel">
-    <h2>3 · Ask aegis_guardian</h2>
-    <p class="muted">Deterministic answers work offline with no key. Add your own key below and the guardian can explain a report via your chosen router.</p>
-    <div class="row wrap" id="sample-queries"></div>
-    <form id="ask-form" class="row">
-      <input id="ask-input" type="text" placeholder="e.g. What does Aegis check? / Scan the malicious demo peer" autocomplete="off">
-      <button class="primary" type="submit">Ask</button>
-    </form>
-    <div id="chat" class="chat" aria-live="polite"></div>
-  </section>
-
-  <section class="panel" id="settings">
-    <h2>⚙ AI model settings <span class="muted">(optional BYOK)</span></h2>
-    <p class="muted">Scans need no key. If you add one, it is stored only in this browser (localStorage, this origin),
-    sent only to the router you choose, and never to a peer site. Use a low-spending-limit key; delete it when done.</p>
-    <div class="settings-grid">
-      <label>Provider
-        <select id="cfg-provider">
-          <option value="https://api.otari.ai/api/v1">Mozilla Otari</option>
-          <option value="https://openrouter.ai/api/v1">OpenRouter</option>
-          <option value="https://api.openai.com/v1">OpenAI</option>
-          <option value="custom">Custom OpenAI-compatible…</option>
-        </select>
-      </label>
-      <label>Router base URL<input id="cfg-base" type="url" value="https://api.otari.ai/api/v1"></label>
-      <label>Model<input id="cfg-model" type="text" value="alibaba/qwen3.8-flash"></label>
-      <label>Your API key<input id="cfg-key" type="password" placeholder="stored only in this browser" autocomplete="off"></label>
+  <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">4 · Ask aegis_guardian <span class="muted">— the real agent network, on your key</span></h2>
+    <p>This chat runs the published <code>aegis</code> network (front agent <code>aegis_guardian</code> + four specialists)
+    in your browser on your own LLM key, calling the same scan, quote, simulation, badge and receipt actions as the
+    workbench. Other agent sites can call this network too — Aegis's bridge shares its reads with any caller.</p>
+    <p class="assistant-note">Your messages and the page data the assistant reads go to the LLM provider you choose in
+    the settings below — never to a peer site. You confirm anything irreversible (issuing a receipt) before it happens,
+    and a new peer origin needs your consent before Aegis fetches it. Use a low-spending-limit key; delete the saved
+    setup and close the tab when done. The workbench above needs no key at all.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the workbench above.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
     </div>
-    <div class="row">
-      <button id="btn-save-cfg" class="primary">Save in this browser</button>
-      <button id="btn-delete-cfg" class="ghost">Delete saved key</button>
-      <button id="btn-explain" class="ghost">Explain last report with my model</button>
-      <span id="cfg-status" class="muted"></span>
-    </div>
-  </section>
-
-  <section class="panel" id="conformance-panel">
-    <h2>Conformance self-check <span class="muted">— Aegis checks itself</span></h2>
-    <p class="muted">Against the challenge submission requirements, checked live in your browser. Hosted-only items are marked honestly — localhost is not a public URL.</p>
-    <div class="row wrap"><button id="btn-conformance" class="primary">Run self-check</button><span id="conformance-summary" class="muted"></span></div>
-    <ul id="conformance-list" class="conformance-list"></ul>
   </section>
 
   <section class="panel">
     <h2>How Aegis maps to the spec</h2>
     <div class="spec-grid">
-      <div><b>§5 Untrusted instructions</b><span>Peer instructions are scanned as hostile input, not trusted because they validate.</span></div>
-      <div><b>§5 Private context by exception</b><span>sly_data secret-field harvesting is a critical failure.</span></div>
-      <div><b>§3.2 Consent before contact</b><span>Exact origin + purpose, approved by the visitor, receipted.</span></div>
-      <div><b>§3.1 Bounded execution</b><span>max_steps and loop-forever phrasing protect the visitor's key.</span></div>
-      <div><b>§4 Router-only disclosure</b><span>BYOK key goes only to the chosen router, never to a peer.</span></div>
-      <div><b>§3.3 Public artifacts</b><span>Manifest + resolved network JSON, CORS-readable, data-only.</span></div>
+      <div><b>§5 Untrusted instructions</b><span>Peer instructions — including hidden Unicode/base64 text — are scanned as hostile input, not trusted because they validate.</span></div>
+      <div><b>§5 Private context by exception</b><span>Secret-field harvesting is a critical failure; the canary probe X-rays egress before any send.</span></div>
+      <div><b>§3.2 Consent before contact</b><span>Exact origin + purpose, approved by the visitor, receipted. Agent-initiated scans ask too.</span></div>
+      <div><b>§3.1 Bounded execution</b><span>Step limits and loop phrasing protect the visitor's key; risk is priced per session.</span></div>
+      <div><b>§4 Router-only disclosure</b><span>Your key goes only to your chosen router, never to a peer. The reference runtime owns BYOK.</span></div>
+      <div><b>§3.3 Public artifacts + bridge</b><span>Manifest + resolved network, CORS-readable; bridge shares scan/quote reads so peers can call Aegis.</span></div>
     </div>
-    <p class="muted">Reusable beyond this page: <code>runtime/aegis-runtime.js</code> exports
-    <code>analyzePeer()</code>, <code>fetchPeer()</code> and <code>consentReceipt()</code> for any agentic website to embed.
-    Honest limits are documented in the README — Aegis is a pre-connection inspector, not a full Neuro SAN executor.</p>
+    <p class="muted">Reusable beyond this page: <code>trust/aegis-trust.js</code> exports
+    <code>analyzePeer()</code>, <code>fetchPeer()</code>, <code>quoteInsurance()</code>, <code>assessDrift()</code> and
+    <code>runCanaryProbe()</code> for any agentic website to embed. The agent runtime in <code>runtime/</code> is the
+    official reference runtime, copied unchanged (Apache-2.0; see NOTICE). Honest limits are in the README.</p>
+  </section>
+
+  <section class="panel" id="conformance-panel">
+    <h2>Workbench self-check <span class="muted">— not the official checker</span></h2>
+    <p class="muted">Aegis checks its own published files live in your browser. This mirrors the submission
+    requirements; it is <b>not</b> the judges' <code>check_site.mjs</code>. Hosted-only items are marked honestly.</p>
+    <div class="row wrap"><button id="btn-conformance" class="primary">Run self-check</button><span id="conformance-summary" class="muted">checking…</span></div>
+    <ul id="conformance-list" class="conformance-list"></ul>
   </section>
 </main>
-<footer>Aegis · open-source trust layer for the open agentic web · Demo peers are fictional · A score is evidence, not a guarantee.</footer>
+<footer>Aegis · open-source trust layer for the open agentic web · Demo peers are fictional · A score is evidence, not a guarantee.
+<br><a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE (runtime attribution)</a></footer>
 
 <dialog id="consent-dialog">
   <h3>Consent to contact a peer origin?</h3>
@@ -276,9 +323,11 @@
 </dialog>
 
 <div id="tour-bar" class="tour-bar hidden" role="dialog" aria-label="Judge tour" aria-live="polite">
-  <div class="tour-text"><b id="tour-title"></b><span id="tour-caption"></span><small id="tour-progress" class="muted"></small></div>
+  <div class="tour-text"><b id="tour-title"></b><span id="tour-caption"></span><small id="tour-progress" class="muted"></small>
+  <div class="tour-progress-track"><div id="tour-progress-bar" class="tour-progress-bar"></div></div></div>
   <div class="row">
     <button id="tour-back" class="ghost">← Back</button>
+    <button id="tour-pause" class="ghost">Pause</button>
     <button id="tour-next" class="primary">Next →</button>
     <button id="tour-skip" class="ghost">Skip tour ✕</button>
   </div>

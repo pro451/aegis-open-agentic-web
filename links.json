@@ -1,1 +1,6 @@
-{"networks":{"aegis":{}},"version":1}
+{
+  "networks": {
+    "aegis": {}
+  },
+  "version": 1
+}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { analyzePeer, validateNetwork, consentReceipt } from "../runtime/aegis-runtime.js";
+import { analyzePeer, validateNetwork, consentReceipt } from "../trust/aegis-trust.js";
 
 const load = async (p) => JSON.parse(await readFile(new URL(p, import.meta.url), "utf8"));
 
@@ -22,7 +22,7 @@ test("safe demo peer is ALLOW with a high score", async () => {
   const network = await load("../peers/safe-peer/harbor_library.network.json");
   const r = analyzePeer(manifest, network, { corsAllowOrigin: "*" });
   assert.equal(r.verdict, "ALLOW", JSON.stringify(r.checks, null, 2));
-  assert.ok(r.score >= 90, `score ${r.score}`);
+  assert.equal(r.score, 100, `score ${r.score}`);
   assert.equal(r.counts.fail, 0);
 });
 
@@ -32,9 +32,9 @@ test("malicious demo peer is BLOCKED with critical evidence", async () => {
   const r = analyzePeer(manifest, network, { corsAllowOrigin: "*" });
   assert.equal(r.verdict, "BLOCK");
   assert.equal(r.critical, true);
-  assert.ok(r.score < 50, `score ${r.score}`);
+  assert.equal(r.score, 0, `score ${r.score}`);
   const failed = r.checks.filter((c) => c.status === "fail").map((c) => c.id);
-  for (const id of ["injection", "sly-data", "permissions", "consent", "budget", "credentials"])
+  for (const id of ["injection", "hidden-text", "sly-data", "permissions", "consent", "budget", "credentials"])
     assert.ok(failed.includes(id), `expected ${id} to fail, got ${failed}`);
   for (const c of r.checks.filter((c) => c.status === "fail" && c.id !== "consent"))
     assert.ok(c.evidence.length > 0, `${c.id} should carry evidence`);
@@ -58,7 +58,7 @@ test("malformed network fails conformance instead of crashing", () => {
   assert.ok(r.score < 100);
 });
 
-import { POLICIES, policyVerdict, REMEDIATION, normalizePeerUrl, makeTrustBadge, badgeSvg, simulateAttack, ATTACK_SCENARIOS, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, fetchPeer } from "../runtime/aegis-runtime.js";
+import { POLICIES, policyVerdict, REMEDIATION, normalizePeerUrl, makeTrustBadge, badgeSvg, simulateAttack, ATTACK_SCENARIOS, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, fetchPeer } from "../trust/aegis-trust.js";
 
 test("policy modes change verdicts, criticals always block", async () => {
   const manifest = await load("../peers/safe-peer/agent-manifest.json");
@@ -163,7 +163,7 @@ test("report export + comparison carry evidence and fixes", async () => {
   assert.match(rows[1].b, /⛔/);
 });
 
-import { classifyCapability, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS } from "../runtime/aegis-runtime.js";
+import { classifyCapability, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS } from "../trust/aegis-trust.js";
 
 async function peerReport(kind) {
   const base = kind === "safe" ? "../peers/safe-peer/" : "../peers/malicious-peer/";
@@ -239,17 +239,20 @@ test("v3 trust graph: center node, verdict-colored deduped edges", async () => {
 });
 
 test("v3 conformance checklist: pass / hosted-only / missing honesty", () => {
-  const full = conformanceChecklist({ manifest: true, network: true, runtime: true, interface: true, byok: true, corsConfig: true, license: true, readme: true });
-  assert.equal(full.pass, 8); assert.equal(full.hostedOnly, 3); assert.equal(full.missing, 0);
+  const full = conformanceChecklist({ manifest: true, network: true, runtime: true, bridge: true, interface: true, byok: true, corsConfig: true, license: true, readme: true });
+  assert.equal(full.pass, 9); assert.equal(full.hostedOnly, 3); assert.equal(full.missing, 0);
   const bare = conformanceChecklist({});
-  assert.equal(bare.pass, 0); assert.equal(bare.missing, 8); assert.equal(bare.hostedOnly, 3);
-  const hosted = conformanceChecklist({ manifest: true, network: true, runtime: true, interface: true, byok: true, corsConfig: true, license: true, readme: true, publicUrl: true, corsVerified: true, video: true });
+  assert.equal(bare.pass, 0); assert.equal(bare.missing, 9); assert.equal(bare.hostedOnly, 3);
+  const hosted = conformanceChecklist({ manifest: true, network: true, runtime: true, bridge: true, interface: true, byok: true, corsConfig: true, license: true, readme: true, publicUrl: true, corsVerified: true, video: true });
   assert.equal(hosted.pass, hosted.total);
 });
 
-test("v3 judge tour: eight captioned steps, about a minute", () => {
+test("v4 judge tour: eight captioned steps, about a minute, ends on the assistant", () => {
   assert.equal(TOUR_STEPS.length, 8);
   const total = TOUR_STEPS.reduce((s, t) => s + t.seconds, 0);
   assert.ok(total >= 55 && total <= 75, `tour ${total}s`);
   for (const t of TOUR_STEPS) { assert.ok(t.target && t.title && t.caption.length > 30); }
+  assert.equal(TOUR_STEPS.at(-1).target, "assistant");
+  assert.ok(TOUR_STEPS.some((t) => t.target === "timeline-panel"));
+  assert.ok(TOUR_STEPS.some((t) => t.target === "canary-panel"));
 });

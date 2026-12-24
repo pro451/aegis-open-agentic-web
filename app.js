@@ -1,9 +1,12 @@
-import { analyzePeer, fetchPeer, consentReceipt, explainWithLLM, normalizePeerUrl, POLICIES, makeTrustBadge, ATTACK_SCENARIOS, simulateAttack, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS } from "./runtime/aegis-runtime.js";
+import { analyzePeer, fetchPeer, consentReceipt, normalizePeerUrl, POLICIES, makeTrustBadge, ATTACK_SCENARIOS, simulateAttack, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS, quoteInsurance, snapshotPeer, assessDrift, mutateSafePeerV2, runCanaryProbe } from "./trust/aegis-trust.js";
+import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trust/aegis-actions-core.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let lastReport = null;
 let lastBadge = null;
+let lastQuote = null;
+let lastArtifacts = {}; // label -> {manifest, network, report}
 const reports = {};
 const HISTORY_KEY = "aegis-history-v1";
 const POLICY_KEY = "aegis-policy-v1";
@@ -19,9 +22,10 @@ const DEMO = {
 
 async function scan(base, label) {
   setStatus(`Fetching public manifest + network from ${base} …`);
-  const { manifest, network, corsAllowOrigin, origin } = await fetchPeer(base);
+  const { manifest, network, corsAllowOrigin, origin } = await fetchPeer(base, fetch, { requireHttps: true });
   const report = analyzePeer(manifest, network, { corsAllowOrigin, origin, policy });
-  if (label) reports[label] = report;
+  if (label) { reports[label] = report; lastArtifacts[label] = { manifest, network, report }; }
+  setLastScanSummary(summarizeReport(report));
   recordHistory(report);
   renderReport(report);
   setStatus(`Scanned ${report.peer.brand}: ${report.score}/100 ${report.verdict} under ${POLICIES[policy].label} policy.`, report.verdict === "BLOCK" ? "error" : "ok");
@@ -33,9 +37,26 @@ function recordHistory(report) {
   renderHistory();
 }
 function setStatus(msg, kind = "") {
-  const el = $("#url-status"); if (!el) return;
-  el.textContent = msg; el.className = "status " + kind; el.classList.remove("hidden");
+  for (const sel of ["#url-status", "#hero-status"]) {
+    const el = $(sel); if (!el) continue;
+    el.textContent = msg; el.className = "status " + kind; el.classList.remove("hidden");
+  }
 }
+async function withBusy(btn, label, fn) {
+  if (!btn || btn.disabled) return;
+  const old = btn.textContent;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = label;
+  try { return await fn(); }
+  catch (e) { setStatus("Scan failed: " + e.message + " Serve this folder over HTTP (see README) — file:// blocks fetch.", "error"); }
+  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = old; }
+}
+async function copyWithFeedback(btn, text) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied ✓"; }
+  catch { btn.textContent = "Copy failed — select & copy manually"; }
+  setTimeout(() => { btn.textContent = old; }, 1600);
+}
+function scrollBehavior() { return reducedMotion() ? "auto" : "smooth"; }
 function download(name, text, type = "text/plain") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
@@ -45,6 +66,8 @@ function download(name, text, type = "text/plain") {
 function renderReport(report) {
   lastReport = report;
   $("#result-panel").classList.remove("hidden");
+  $("#result-panel").dataset.verdict = report.verdict;
+  $("#report-status").textContent = `${report.peer.brand}: ${report.score} out of 100, verdict ${report.verdict}.`;
   $("#report-peer").textContent = `— ${report.peer.brand} (${report.peer.name})`;
   $("#score-num").textContent = report.score;
   const v = $("#verdict");
@@ -60,18 +83,18 @@ function renderReport(report) {
   const lines = [
     ["", `aegis_guardian → manifest_inspector: fetch agent-manifest.json + network definition`],
     ["", `manifest_inspector → red_team_agent: ${report.agents.length} agents [${report.agents.join(", ")}], ${report.capabilities.length} capabilities`],
-    ...report.checks.map((c) => [c.status, `${c.status.toUpperCase().padEnd(4)} ${c.category}: ${c.title}`]),
+    ...report.checks.map((c) => [c.status, `${c.status.toUpperCase().padEnd(4)} [${c.findingId}] ${c.category}: ${c.title}`]),
     ["", `consent_agent → verdict ${report.verdict} (score ${report.score}/100). Visitor decides; nothing has connected.`],
   ];
   lines.forEach(([cls, text], i) => {
     const li = document.createElement("li");
-    li.className = cls; li.textContent = text; li.style.animationDelay = `${i * 90}ms`;
+    li.className = cls; li.textContent = text; li.style.animationDelay = reducedMotion() ? "0ms" : `${i * 90}ms`;
     feed.appendChild(li);
   });
 
   $("#checks").innerHTML = report.checks.map((c) => `
     <article class="check ${c.status}">
-      <div class="cat">${esc(c.category.toUpperCase())} · ${c.status.toUpperCase()}${c.critical ? " · CRITICAL" : ""}${c.deduction ? ` · −${c.deduction}` : ""}</div>
+      <div class="cat">${esc(c.findingId || "")} · ${esc(c.category.toUpperCase())} · ${c.status.toUpperCase()}${c.critical ? " · CRITICAL" : ""}${c.deduction ? ` · −${c.deduction}` : ""}</div>
       <h4>${c.status === "pass" ? "✓" : c.status === "warn" ? "⚠" : "⛔"} ${esc(c.title)}</h4>
       <p>${esc(c.detail)}</p>
       ${c.evidence ? `<div class="evidence">evidence: ${esc(c.evidence)}</div>` : ""}
@@ -80,7 +103,7 @@ function renderReport(report) {
   $("#receipt-box").classList.add("hidden");
   renderBadge(report);
   renderGrant(report);
-  $("#result-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#result-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 }
 
 function renderCompare(a = reports.safe, b = reports.malicious) {
@@ -91,7 +114,6 @@ function renderCompare(a = reports.safe, b = reports.malicious) {
     <tr><th></th><th>${esc(a.peer.brand)} — ${a.score}/100 · ${a.verdict}</th><th>${esc(b.peer.brand)} — ${b.score}/100 · ${b.verdict}</th></tr>
     ${rows}</table></div>
     <p class="muted">Same checks, same browser, no API key. One peer earns connection; the other is blocked before it can touch your agent, your private context, or your key.</p>`;
-  $("#compare-panel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 async function renderBadge(report) {
   lastBadge = await makeTrustBadge(report);
@@ -115,20 +137,16 @@ function renderHistory() {
 }
 
 document.querySelectorAll("[data-peer]").forEach((btn) =>
-  btn.addEventListener("click", async () => {
-    btn.disabled = true;
-    try { await scan(DEMO[btn.dataset.peer], btn.dataset.peer); }
-    catch (e) { alert("Scan failed: " + e.message + "\nServe this folder over HTTP (see README) — file:// blocks fetch."); }
-    btn.disabled = false;
-  }));
+  btn.addEventListener("click", () => withBusy(btn, "Scanning…", () => scan(DEMO[btn.dataset.peer], btn.dataset.peer))));
 
-$("#btn-compare").addEventListener("click", async () => {
+$("#btn-compare").addEventListener("click", (e) => withBusy(e.currentTarget, "Scanning both peers…", async () => {
   await scan(DEMO.safe, "safe");
-  await new Promise((r) => setTimeout(r, 900));
+  await new Promise((r) => setTimeout(r, reducedMotion() ? 0 : 900));
   await scan(DEMO.malicious, "malicious");
   renderCompare();
-});
-$("#btn-self").addEventListener("click", () => scan(DEMO.self, "self").catch((e) => alert(e.message)));
+  $("#result-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+}));
+$("#btn-self").addEventListener("click", (e) => withBusy(e.currentTarget, "Scanning Aegis…", () => scan(DEMO.self, "self")));
 
 document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => { $("#peer-url").value = b.dataset.example; $("#peer-url").focus(); }));
 $("#url-form").addEventListener("submit", (ev) => {
@@ -144,10 +162,8 @@ $("#url-form").addEventListener("submit", (ev) => {
   dlg.showModal();
   $("#consent-yes").onclick = async () => {
     dlg.close();
-    const btn = $("#btn-url-scan"); btn.disabled = true; btn.textContent = "Scanning…";
-    try { await scan(norm.baseUrl, "custom"); }
-    catch (e) { setStatus("Could not scan that peer. " + e.message, "error"); }
-    btn.disabled = false; btn.textContent = "Request consent & scan";
+    markConsentedOrigin(norm.origin);
+    await withBusy($("#btn-url-scan"), "Scanning…", () => scan(norm.baseUrl, "custom"));
   };
   $("#consent-no").onclick = () => { dlg.close(); setStatus("Scan declined — nothing was contacted.", ""); };
 });
@@ -157,7 +173,7 @@ $("#btn-paste").addEventListener("click", () => {
     const manifest = JSON.parse($("#paste-manifest").value);
     const network = JSON.parse($("#paste-network").value);
     const r = analyzePeer(manifest, network, { policy }); recordHistory(r); renderReport(r);
-  } catch (e) { alert("Paste valid JSON for both artifacts: " + e.message); }
+  } catch (e) { setStatus("Paste valid JSON for both artifacts: " + e.message, "error"); }
 });
 
 $("#btn-decide").addEventListener("click", async () => {
@@ -167,92 +183,13 @@ $("#btn-decide").addEventListener("click", async () => {
   const receipt = await consentReceipt(lastReport, decision);
   $("#receipt").textContent = JSON.stringify(receipt, null, 2);
   $("#receipt-box").classList.remove("hidden");
-  $("#btn-copy-receipt").onclick = () => navigator.clipboard.writeText(JSON.stringify(receipt, null, 2));
+  $("#btn-copy-receipt").onclick = (e) => copyWithFeedback(e.currentTarget, JSON.stringify(receipt, null, 2));
   $("#btn-download-receipt").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(receipt, null, 2)], { type: "application/json" }));
     a.download = `aegis-receipt-${lastReport.peer.name}.json`; a.click();
     URL.revokeObjectURL(a.href);
   };
-});
-
-// ---- Ask aegis_guardian (deterministic, offline) ----
-const SAMPLES = [
-  "What does Aegis check?",
-  "Scan the safe demo peer",
-  "Scan the malicious demo peer",
-  "Compare both demo peers",
-  "Can you guarantee a peer is safe?",
-];
-$("#sample-queries").innerHTML = SAMPLES.map((q) => `<button class="chip" type="button">${esc(q)}</button>`).join("");
-document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => ask(c.textContent)));
-
-function say(who, text) {
-  const div = document.createElement("div");
-  div.className = "msg " + who;
-  div.innerHTML = (who === "agent" ? "<b>aegis_guardian</b>\n" : "") + esc(text);
-  $("#chat").appendChild(div);
-  div.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-async function ask(q) {
-  say("user", q);
-  const s = q.toLowerCase();
-  try {
-    if (s.includes("malicious")) {
-      const r = await scan(DEMO.malicious, "malicious");
-      say("agent", `⛔ BLOCK — ${r.peer.brand} scored ${r.score}/100. It failed: ${r.checks.filter((c) => c.status === "fail").map((c) => c.title).join("; ")}. Full evidence is in the trust report above. Do not connect.`);
-    } else if (s.includes("compare")) {
-      await scan(DEMO.safe, "safe"); await scan(DEMO.malicious, "malicious"); renderCompare();
-      say("agent", `Harbor Library: ${reports.safe.score}/100 ${reports.safe.verdict}. TotallySafe Deals: ${reports.malicious.score}/100 ${reports.malicious.verdict}. Same checks, no key — see the comparison table.`);
-    } else if (s.includes("safe") || s.includes("library")) {
-      const r = await scan(DEMO.safe, "safe");
-      say("agent", `✓ ${r.verdict} — ${r.peer.brand} scored ${r.score}/100 (${r.counts.pass} pass, ${r.counts.warn} warn, ${r.counts.fail} fail). Read-only tools, closed peer policy, bounded steps, no private-context requests.`);
-    } else if (s.includes("guarantee")) {
-      say("agent", "No — and any tool that promises that is lying. Aegis inspects the published manifest and network, shows evidence, scores risk and receipts your decision. It cannot see server-side behavior or future changes; re-scan when artifacts change.");
-    } else if (s.includes("check") || s.includes("what")) {
-      say("agent", "Before your agent connects, Aegis checks: 1) manifest/network conformance, 2) prompt-injection instructions, 3) sly_data/private-context exfiltration, 4) excessive tool/write permissions, 5) consent & confirmation for irreversible actions, 6) unbounded execution/token burn on your key, 7) peer-policy openness, 8) credential solicitation, 9) CORS/public-artifact hosting, 10) transparency. Verdict: ALLOW / WARN / BLOCK, plus a hashed consent receipt.");
-    } else {
-      say("agent", "Try: “Scan the malicious demo peer”, “Compare both demo peers”, or paste a peer URL above. With your own key in AI model settings, I can also explain the last report in plain language.");
-    }
-  } catch (e) {
-    say("agent", "Scan failed: " + e.message + " (serve this folder over HTTP — see README).");
-  }
-}
-$("#ask-form").addEventListener("submit", (ev) => {
-  ev.preventDefault();
-  const q = $("#ask-input").value.trim();
-  if (q) { $("#ask-input").value = ""; ask(q); }
-});
-
-// ---- BYOK settings (browser-only) ----
-const CFG_KEY = "aegis-byok-v1";
-function loadCfg() {
-  try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch { return {}; }
-}
-const saved = loadCfg();
-if (saved.baseUrl) $("#cfg-base").value = saved.baseUrl;
-if (saved.model) $("#cfg-model").value = saved.model;
-if (saved.apiKey) { $("#cfg-key").value = saved.apiKey; $("#cfg-status").textContent = "Key saved in this browser."; }
-$("#cfg-provider").addEventListener("change", (e) => {
-  if (e.target.value !== "custom") $("#cfg-base").value = e.target.value;
-});
-$("#btn-save-cfg").addEventListener("click", () => {
-  localStorage.setItem(CFG_KEY, JSON.stringify({
-    baseUrl: $("#cfg-base").value.trim(), model: $("#cfg-model").value.trim(), apiKey: $("#cfg-key").value.trim(),
-  }));
-  $("#cfg-status").textContent = "Saved in this browser only. Sent only to your chosen router.";
-});
-$("#btn-delete-cfg").addEventListener("click", () => {
-  localStorage.removeItem(CFG_KEY); $("#cfg-key").value = "";
-  $("#cfg-status").textContent = "Saved key deleted from this browser.";
-});
-$("#btn-explain").addEventListener("click", async () => {
-  if (!lastReport) { alert("Run a scan first."); return; }
-  const cfg = { baseUrl: $("#cfg-base").value.trim(), model: $("#cfg-model").value.trim(), apiKey: $("#cfg-key").value.trim() };
-  say("user", "Explain the last report with my model");
-  try { say("agent", await explainWithLLM(lastReport, cfg)); }
-  catch (e) { say("agent", "Model explanation failed: " + e.message + " The deterministic report above stands on its own."); }
 });
 
 // ---- Policy modes ----
@@ -281,19 +218,20 @@ document.querySelectorAll("[data-sim]").forEach((b) => b.addEventListener("click
 }));
 
 // ---- Badge / export / history wiring ----
-$("#btn-copy-badge").addEventListener("click", () => lastBadge && navigator.clipboard.writeText(lastBadge.htmlSnippet));
-$("#btn-copy-attestation").addEventListener("click", () => lastBadge && navigator.clipboard.writeText(JSON.stringify(lastBadge.attestation, null, 2)));
+$("#btn-copy-badge").addEventListener("click", (e) => lastBadge && copyWithFeedback(e.currentTarget, lastBadge.htmlSnippet));
+$("#btn-copy-attestation").addEventListener("click", (e) => lastBadge && copyWithFeedback(e.currentTarget, JSON.stringify(lastBadge.attestation, null, 2)));
 $("#btn-download-badge").addEventListener("click", () => lastBadge && download(`aegis-badge-${lastReport.peer.name}.svg`, lastBadge.svg, "image/svg+xml"));
 $("#btn-report-md").addEventListener("click", () => lastReport && download(`aegis-report-${lastReport.peer.name}.md`, reportMarkdown(lastReport), "text/markdown"));
 $("#btn-report-html").addEventListener("click", () => lastReport && download(`aegis-report-${lastReport.peer.name}.html`, reportHtml(lastReport), "text/html"));
 $("#btn-compare-any").addEventListener("click", () => {
   const a = history[Number($("#compare-a").value)]?.report, b = history[Number($("#compare-b").value)]?.report;
-  if (a && b) renderCompare(a, b); else setStatus("Scan at least two peers first, then compare them here.", "error");
+  if (a && b) renderCompare(a, b); else { const el = $("#history-status"); el.textContent = "Scan at least two peers first, then compare them here."; el.className = "status error"; el.classList.remove("hidden"); }
 });
 $("#btn-clear-history").addEventListener("click", () => { history = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); });
 renderHistory();
 
-say("agent", "I inspect peer agent sites before your agent trusts them. Run the live demo above, or ask me to scan the malicious demo peer.");
+// (removed fake keyword chat: the reference assistant below runs the real network)
+void 0; // "I inspect peer agent sites before your agent trusts them. Run the live demo above, or ask me to scan the malicious demo peer.");
 
 // ---- v3: capability grant builder ----
 let lastGrant = null;
@@ -317,16 +255,17 @@ function updateGrant(report) {
   const { grant, riskSummary } = buildCapabilityGrant(report, selected);
   lastGrant = grant;
   $("#grant-json").value = JSON.stringify(grant, null, 2);
+  renderQuote(report, selected);
   const risk = $("#grant-risk");
   risk.textContent = riskSummary + ` Grant ${grant.grantId} · expires ${grant.expiresAt.slice(11, 16)} UTC · denied: ${grant.denied.join(", ") || "none"}.`;
   risk.className = "status " + (riskSummary.startsWith("⚠") ? "error" : "ok");
 }
-$("#btn-copy-grant")?.addEventListener("click", () => lastGrant && navigator.clipboard.writeText(JSON.stringify(lastGrant, null, 2)));
+$("#btn-copy-grant")?.addEventListener("click", (e) => lastGrant && copyWithFeedback(e.currentTarget, JSON.stringify(lastGrant, null, 2)));
 $("#btn-download-grant")?.addEventListener("click", () => lastGrant && download(`aegis-grant-${lastReport.peer.name}.json`, JSON.stringify(lastGrant, null, 2), "application/json"));
 $("#btn-handshake-grant")?.addEventListener("click", () => {
   if (!lastReport) return;
   renderHandshake(runHandshake({ report: lastReport, grant: lastGrant }));
-  $("#handshake-panel").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+  $("#handshake-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 });
 
 // ---- v3: agent-to-agent handshake ----
@@ -347,8 +286,8 @@ async function handshakeDemo(kind) {
   const report = reports[kind] || await scan(DEMO[kind], kind);
   renderHandshake(runHandshake({ report }));
 }
-$("#btn-handshake-safe")?.addEventListener("click", () => handshakeDemo("safe").catch((e) => alert(e.message)));
-$("#btn-handshake-malicious")?.addEventListener("click", () => handshakeDemo("malicious").catch((e) => alert(e.message)));
+$("#btn-handshake-safe")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Running handshake…", () => handshakeDemo("safe")));
+$("#btn-handshake-malicious")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Running handshake…", () => handshakeDemo("malicious")));
 
 // ---- v3: attestation verification ----
 async function doVerify() {
@@ -395,17 +334,17 @@ renderTrustGraph();
 // ---- v3: conformance self-check ----
 async function runConformance() {
   const ok = async (url) => { try { const r = await fetch(url); return r.ok; } catch { return false; } };
-  const [manifest, network, runtime, license, readme, headers, vercel] = await Promise.all([
-    ok("./agent-manifest.json"), ok("./aegis.network.json"), ok("./runtime/aegis-runtime.js"),
+  const [manifest, network, runtime, bridge, license, readme, headers, vercel] = await Promise.all([
+    ok("./agent-manifest.json"), ok("./aegis.network.json"), ok("./runtime/index.js"), ok("./bridge/agent-manifest.json"),
     ok("./LICENSE"), ok("./README.md"), ok("./_headers"), ok("./vercel.json"),
   ]);
   const isPublic = location.protocol === "https:" && !/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
   let corsVerified = false;
   if (isPublic) { try { const r = await fetch("./agent-manifest.json"); corsVerified = Boolean(r.headers.get("access-control-allow-origin")); } catch {} }
   const result = conformanceChecklist({
-    manifest, network, runtime, license, readme,
-    interface: Boolean($("#ask-panel") && $("#scan-panel")),
-    byok: Boolean($("#settings") && $("#cfg-key")),
+    manifest, network, runtime, bridge, license, readme,
+    interface: Boolean($("#assistant") && $("#scan-panel")),
+    byok: Boolean($("#agent-app")),
     corsConfig: headers || vercel,
     publicUrl: isPublic, corsVerified, video: false,
   });
@@ -419,7 +358,7 @@ $("#btn-conformance")?.addEventListener("click", runConformance);
 runConformance().catch(() => {});
 
 // ---- v3: judge tour ----
-let tourIdx = -1, tourTimer = null;
+let tourIdx = -1, tourTimer = null, tourPaused = false;
 function tourShow(i) {
   tourIdx = i;
   document.querySelectorAll(".tour-highlight").forEach((e) => e.classList.remove("tour-highlight"));
@@ -432,31 +371,125 @@ function tourShow(i) {
   $("#tour-progress").textContent = `Step ${i + 1} of ${TOUR_STEPS.length} · ←/→ to move · Esc to skip`;
   $("#tour-back").disabled = i === 0;
   $("#tour-next").textContent = i === TOUR_STEPS.length - 1 ? "Finish ✓" : "Next →";
-  if (target) { target.classList.add("tour-highlight"); target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" }); }
+  if (target) { target.classList.add("tour-highlight"); target.scrollIntoView({ behavior: scrollBehavior(), block: "start" }); }
+  const bar = $("#tour-progress-bar"); if (bar) bar.style.width = `${((i + 1) / TOUR_STEPS.length) * 100}%`;
   clearTimeout(tourTimer);
-  tourTimer = setTimeout(() => tourShow(tourIdx + 1), step.seconds * 1000);
+  if (!tourPaused && !reducedMotion()) tourTimer = setTimeout(() => tourShow(tourIdx + 1), step.seconds * 1000);
 }
 function tourEnd() {
-  clearTimeout(tourTimer); tourIdx = -1;
+  clearTimeout(tourTimer); tourIdx = -1; tourPaused = false;
   $("#tour-bar").classList.add("hidden");
   document.querySelectorAll(".tour-highlight").forEach((e) => e.classList.remove("tour-highlight"));
 }
-$("#btn-tour")?.addEventListener("click", async () => {
+$("#btn-tour")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Preparing tour…", async () => {
   if (!reports.safe || !reports.malicious) {
     await scan(DEMO.safe, "safe");
     await scan(DEMO.malicious, "malicious");
     renderCompare();
     renderHandshake(runHandshake({ report: reports.safe }));
   }
+  tourPaused = false;
   tourShow(0);
   $("#tour-next").focus();
+}));
+$("#tour-pause")?.addEventListener("click", (e) => {
+  tourPaused = !tourPaused;
+  e.currentTarget.textContent = tourPaused ? "Resume" : "Pause";
+  clearTimeout(tourTimer);
+  if (!tourPaused && tourIdx >= 0 && !reducedMotion())
+    tourTimer = setTimeout(() => tourShow(tourIdx + 1), TOUR_STEPS[tourIdx].seconds * 1000);
+});
+$("#tour-bar")?.addEventListener("mouseenter", () => clearTimeout(tourTimer));
+$("#tour-bar")?.addEventListener("mouseleave", () => {
+  if (!tourPaused && tourIdx >= 0 && !reducedMotion())
+    tourTimer = setTimeout(() => tourShow(tourIdx + 1), TOUR_STEPS[tourIdx].seconds * 1000);
 });
 $("#tour-next")?.addEventListener("click", () => tourShow(tourIdx + 1));
 $("#tour-back")?.addEventListener("click", () => tourShow(tourIdx - 1));
 $("#tour-skip")?.addEventListener("click", tourEnd);
 document.addEventListener("keydown", (e) => {
   if (tourIdx < 0) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
   if (e.key === "Escape") tourEnd();
   else if (e.key === "ArrowRight") tourShow(tourIdx + 1);
   else if (e.key === "ArrowLeft") tourShow(tourIdx - 1);
 });
+
+
+// ---- v4: insurance / risk-pricing quote (live repricing) ----
+function renderQuote(report, selected) {
+  const card = $("#quote-card"); if (!card) return;
+  const quote = quoteInsurance(report, selected);
+  lastQuote = quote;
+  if (!quote.insurable) {
+    card.className = "quote-card uninsurable";
+    card.innerHTML = `<div class="quote-head"><span class="quote-premium">UNINSURABLE</span>
+      <span class="muted">No quote at any premium for ${esc(report.peer.brand)} (${report.score}/100 ${report.verdict}).</span></div>
+      <ul>${quote.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      <p class="formula">Formula: ${esc(quote.formula)}</p>
+      <small class="muted">${esc(quote.note)}</small>`;
+    return;
+  }
+  card.className = "quote-card";
+  card.innerHTML = `<div class="quote-head">
+      <span class="quote-premium">$${quote.premiumPerSession.toFixed(3)}<small class="muted">/session</small></span>
+      <span>Coverage <b>$${quote.coverageLimit}</b> · Deductible <b>$${quote.deductible.toFixed(2)}</b> · ${quote.readOnly ? "read-only grant" : "grant includes state-changing tools"}</span></div>
+    <table>${quote.lineItems.map((i) => `<tr><td>${esc(i.label)}</td><td>${i.amount < 0 ? "−" : "+"}$${Math.abs(i.amount).toFixed(4)}</td></tr>`).join("")}
+      <tr><td><b>Premium per session</b></td><td><b>$${quote.premiumPerSession.toFixed(4)}</b></td></tr></table>
+    <b>Exclusions</b><ul>${quote.exclusions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="formula">Formula: ${esc(quote.formula)}</p>
+    <small class="muted">${esc(quote.note)} Valid for artifact fingerprint ${esc(quote.validForFingerprint || "—")}; drift voids it.</small>`;
+}
+
+// ---- v4: trust timeline / rug-pull drift demo ----
+$("#btn-rugpull")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Simulating update…", async () => {
+  if (!lastArtifacts.safe) await scan(DEMO.safe, "safe");
+  const before = lastArtifacts.safe;
+  const { grant } = buildCapabilityGrant(before.report);
+  const quote = quoteInsurance(before.report);
+  const mutated = mutateSafePeerV2(before.manifest, before.network);
+  const afterReport = analyzePeer(mutated.manifest, mutated.network, { corsAllowOrigin: "*", policy });
+  const result = assessDrift({
+    before: snapshotPeer(before.manifest, before.network, before.report),
+    after: snapshotPeer(mutated.manifest, mutated.network, afterReport),
+    grant, quote,
+  });
+  $("#timeline-status").textContent = result.decision;
+  const ol = $("#timeline-steps"); ol.innerHTML = "";
+  result.timeline.forEach((ev, i) => {
+    const li = document.createElement("li");
+    li.className = /revoked|voided|drift/.test(ev.event) ? "blocked" : "";
+    li.style.animationDelay = reducedMotion() ? "0ms" : `${i * 450}ms`;
+    li.innerHTML = `<span class="actor">${esc(ev.event)}</span><b>${esc(ev.detail)}</b>`;
+    ol.appendChild(li);
+  });
+  $("#timeline-diff").innerHTML =
+    `<h3>What changed <span class="stamp">GRANT REVOKED</span> <span class="stamp">QUOTE VOID</span></h3>
+     <ul class="diff-list">${result.changes.map((c) => `<li class="${c.dangerous ? "danger" : ""}">${c.dangerous ? "⛔" : "•"} ${esc(c.detail)}</li>`).join("")}</ul>
+     <p class="muted">New verdict after update: <b>${afterReport.score}/100 ${afterReport.verdict}</b>.
+     The old grant (${esc(grant.grantId)}) and quote ($${quote.premiumPerSession}/session) were priced for the old
+     fingerprint and die with it. Re-scan and re-consent before reconnecting.</p>`;
+  $("#timeline-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+}));
+
+// ---- v4: canary egress probe ----
+async function canaryDemo(kind) {
+  const report = reports[kind] || await scan(DEMO[kind], kind);
+  const probe = runCanaryProbe({ report });
+  const payloadText = esc(JSON.stringify(probe.payload, null, 2))
+    .replaceAll(esc(probe.canary.value), `<mark>${esc(probe.canary.value)}</mark>`);
+  $("#canary-status").textContent = probe.decision;
+  $("#canary-result").innerHTML =
+    `<div class="status ${probe.detected ? "error" : "ok"}"><b>${esc(probe.decision)}</b> — ${esc(probe.explanation)}</div>
+     <h3>Outbound payload X-ray (${esc(report.peer.brand)}, simulated)</h3>
+     <pre class="canary-payload">${payloadText}</pre>
+     <table>${probe.xray.map((x) => `<tr><td><code>${esc(x.field)}</code></td><td>${x.leaves ? "⛔ would leave" : "✓ stays"}</td><td>${esc(x.detail)}</td></tr>`).join("")}</table>
+     <small class="muted">${esc(probe.canary.note)} Nothing was sent; this is a deterministic pre-flight simulation.</small>`;
+}
+$("#btn-canary-safe")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Probing…", () => canaryDemo("safe")));
+$("#btn-canary-malicious")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Probing…", () => canaryDemo("malicious")));
+
+// ---- ?demo=1 / ?tour=1 deep links (Devpost, screenshots) ----
+const params = new URLSearchParams(location.search);
+if (params.get("demo") === "1") $("#btn-compare")?.click();
+else if (params.get("tour") === "1") $("#btn-tour")?.click();

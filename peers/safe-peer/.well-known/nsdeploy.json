@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "harbor_library",
+      "front_man": "library_assistant",
+      "aliases": [
+        "harbor_library",
+        "library_assistant"
+      ],
+      "url": "harbor_library"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -6,9 +6,19 @@
   Access-Control-Allow-Origin: *
 /agent-mcp.json
   Access-Control-Allow-Origin: *
-/.well-known/*
+/.well-known/nsdeploy.json
   Access-Control-Allow-Origin: *
+/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
 /peers/*/agent-manifest.json
   Access-Control-Allow-Origin: *
 /peers/*/*.network.json
   Access-Control-Allow-Origin: *
+/peers/*/links.json
+  Access-Control-Allow-Origin: *
+/peers/*/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/peers/safe-peer/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

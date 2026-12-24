@@ -1,0 +1,13 @@
+Aegis — Trust Firewall for the Open Agentic Web
+
+Aegis's own code (trust/, app.js, site.js, site-actions.js,
+bridge/bridge-actions.js, peers/, tests/, docs) is MIT licensed; see LICENSE.
+
+The runtime/ folder is the official Open Agentic Web reference runtime from
+Cognizant AI Labs' agentic-web repository
+(https://github.com/cognizant-ai-labs/agentic-web), copied unchanged at
+commit 287d599e180256b79786e30e5a435ef6de88050e and redistributed under the
+Apache License 2.0. See runtime/LICENSE.txt. The same applies to the copy in
+peers/safe-peer/runtime/. Network/manifest/assistant templates from that
+repository's agentify-website skill were adapted for Aegis's own files.
+No runtime files were modified.
