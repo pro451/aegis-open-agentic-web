@@ -117,7 +117,7 @@ test("trust badge: SVG, embed snippet, hashed attestation", async () => {
   assert.match(badge.htmlSnippet, /Aegis attestation sha256: [0-9a-f]{64}/);
   assert.match(badge.attestation.sha256, /^[0-9a-f]{64}$/);
   assert.equal(badge.attestation.score, 100);
-  assert.match(badgeSvg({ ...r, verdict: "BLOCK", score: 0 }), /#dc2626/);
+  assert.match(badgeSvg({ ...r, verdict: "BLOCK", score: 0 }), /#ff6b63/);
 });
 
 test("attack simulator: four scenarios, each ends blocked", () => {
@@ -160,7 +160,7 @@ test("report export + comparison carry evidence and fixes", async () => {
   assert.ok(!html.includes("<script"));
   const rows = compareReports(safe, bad);
   assert.equal(rows.length, safe.checks.length);
-  assert.match(rows[1].b, /⛔/);
+  assert.match(rows[1].b, /\[fail\]/);
 });
 
 import { classifyCapability, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS } from "../trust/aegis-trust.js";
@@ -201,7 +201,7 @@ test("v3 capability grant: read default-on, write/irreversible default-off, risk
   const { grant, riskSummary } = buildCapabilityGrant(bad, ["pay_invoice"], { issuedAt: "2027-01-01T00:00:00.000Z" });
   assert.equal(grant.allowed[0].effect, "irreversible");
   assert.equal(grant.allowed[0].requiresConfirmation, true);
-  assert.match(riskSummary, /CRITICAL/);
+  assert.match(riskSummary, /Critical capability/);
   assert.equal(grant.expiresAt, "2027-01-01T00:30:00.000Z");
   assert.match(grant.privateContext, /deny-by-default/);
   const safe = await peerReport("safe");
@@ -233,7 +233,7 @@ test("v3 trust graph: center node, verdict-colored deduped edges", async () => {
   assert.equal(g.nodes.length, 3);
   assert.equal(g.nodes[0].id, "aegis");
   const badEdge = g.edges.find((e) => e.verdict === "BLOCK");
-  assert.equal(badEdge.color, "#f87171"); assert.equal(badEdge.dashed, true); assert.equal(badEdge.label, "blocked");
+  assert.equal(badEdge.color, "#e5534b"); assert.equal(badEdge.dashed, true); assert.equal(badEdge.label, "blocked");
   assert.equal(g.edges.find((e) => e.verdict === "ALLOW").label, "allowed");
   assert.equal(buildTrustGraph([]).nodes.length, 1);
 });

@@ -3,6 +3,7 @@ import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trus
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (name, cls = "icon") => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 let lastReport = null;
 let lastBadge = null;
 let lastQuote = null;
@@ -44,17 +45,17 @@ function setStatus(msg, kind = "") {
 }
 async function withBusy(btn, label, fn) {
   if (!btn || btn.disabled) return;
-  const old = btn.textContent;
+  const old = btn.innerHTML;
   btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = label;
   try { return await fn(); }
   catch (e) { setStatus("Scan failed: " + e.message + " Serve this folder over HTTP (see README) — file:// blocks fetch.", "error"); }
-  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = old; }
+  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.innerHTML = old; }
 }
 async function copyWithFeedback(btn, text) {
-  const old = btn.textContent;
-  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied ✓"; }
+  const old = btn.innerHTML;
+  try { await navigator.clipboard.writeText(text); btn.innerHTML = icon("check") + "Copied"; }
   catch { btn.textContent = "Copy failed — select & copy manually"; }
-  setTimeout(() => { btn.textContent = old; }, 1600);
+  setTimeout(() => { btn.innerHTML = old; }, 1600);
 }
 function scrollBehavior() { return reducedMotion() ? "auto" : "smooth"; }
 function download(name, text, type = "text/plain") {
@@ -63,19 +64,31 @@ function download(name, text, type = "text/plain") {
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 }
 
+function countUp(el, to, dur = 700) {
+  if (!el) return;
+  if (reducedMotion() || to === 0) { el.textContent = to; return; }
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min((now - t0) / dur, 1);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 function renderReport(report) {
   lastReport = report;
   $("#result-panel").classList.remove("hidden");
   $("#result-panel").dataset.verdict = report.verdict;
   $("#report-status").textContent = `${report.peer.brand}: ${report.score} out of 100, verdict ${report.verdict}.`;
   $("#report-peer").textContent = `— ${report.peer.brand} (${report.peer.name})`;
-  $("#score-num").textContent = report.score;
+  countUp($("#score-num"), report.score);
   const v = $("#verdict");
-  v.textContent = report.verdict === "BLOCK" ? "⛔ BLOCK" : report.verdict === "WARN" ? "⚠ WARN" : "✓ ALLOW";
+  v.innerHTML = icon(report.verdict === "BLOCK" ? "ban" : report.verdict === "WARN" ? "alert" : "shield-check")
+    + (report.verdict === "BLOCK" ? "Block" : report.verdict === "WARN" ? "Warn" : "Allow");
   v.className = "verdict " + report.verdict;
   $("#counts").textContent = `${report.counts.pass} pass · ${report.counts.warn} warn · ${report.counts.fail} fail`;
   const ring = $("#ring-fg");
-  ring.style.stroke = report.verdict === "BLOCK" ? "#f87171" : report.verdict === "WARN" ? "#fbbf24" : "#34d399";
+  ring.style.stroke = report.verdict === "BLOCK" ? "#e5534b" : report.verdict === "WARN" ? "#d9a13b" : "#3fb68b";
   requestAnimationFrame(() => { ring.style.strokeDashoffset = String(427 * (1 - report.score / 100)); });
 
   const feed = $("#feed");
@@ -95,7 +108,7 @@ function renderReport(report) {
   $("#checks").innerHTML = report.checks.map((c) => `
     <article class="check ${c.status}">
       <div class="cat">${esc(c.findingId || "")} · ${esc(c.category.toUpperCase())} · ${c.status.toUpperCase()}${c.critical ? " · CRITICAL" : ""}${c.deduction ? ` · −${c.deduction}` : ""}</div>
-      <h4>${c.status === "pass" ? "✓" : c.status === "warn" ? "⚠" : "⛔"} ${esc(c.title)}</h4>
+      <h4>${icon(c.status === "pass" ? "check" : c.status === "warn" ? "alert" : "ban")} ${esc(c.title)}</h4>
       <p>${esc(c.detail)}</p>
       ${c.evidence ? `<div class="evidence">evidence: ${esc(c.evidence)}</div>` : ""}
       ${c.remediation ? `<div class="fix"><b>How to fix:</b> ${esc(c.remediation)}</div>` : ""}
@@ -125,7 +138,7 @@ async function renderBadge(report) {
 function renderHistory() {
   const list = $("#history-list"); if (!list) return;
   if (!history.length) { list.innerHTML = `<p class="muted">No scans yet — run the live demo above.</p>`; }
-  else list.innerHTML = history.map((h, i) => `<div class="history-item"><span class="verdict ${h.report.verdict}">${h.report.score} ${h.report.verdict}</span><div><b>${esc(h.report.peer.brand)}</b><small>${esc(h.scannedAt.slice(0,16).replace("T"," "))} · ${esc(h.policy)} policy</small></div><button class="ghost" data-history="${i}">Re-open</button></div>`).join("");
+  else list.innerHTML = history.map((h, i) => `<div class="history-item"><span class="verdict ${h.report.verdict}">${icon(h.report.verdict === "BLOCK" ? "ban" : h.report.verdict === "WARN" ? "alert" : "shield-check")}${h.report.score} ${h.report.verdict}</span><div><b>${esc(h.report.peer.brand)}</b><small>${esc(h.scannedAt.slice(0,16).replace("T"," "))} · ${esc(h.policy)} policy</small></div><button class="ghost" data-history="${i}">Re-open</button></div>`).join("");
   list.querySelectorAll("[data-history]").forEach((b) => b.addEventListener("click", () => renderReport(history[Number(b.dataset.history)].report)));
   for (const sel of ["#compare-a", "#compare-b"]) {
     const el = $(sel); const cur = el.value;
@@ -208,11 +221,11 @@ $("#sim-buttons").innerHTML = ATTACK_SCENARIOS.map((a) => `<button class="chip s
 document.querySelectorAll("[data-sim]").forEach((b) => b.addEventListener("click", () => {
   const { scenario, steps } = simulateAttack(b.dataset.sim);
   const feed = $("#sim-feed"); feed.innerHTML = "";
-  const head = document.createElement("li"); head.textContent = `${scenario.icon} ${scenario.title} — ${scenario.summary}`; feed.appendChild(head);
+  const head = document.createElement("li"); head.innerHTML = `${icon(scenario.icon)} <b>${esc(scenario.title)}</b> — ${esc(scenario.summary)}`; feed.appendChild(head);
   steps.forEach((st, i) => {
     const li = document.createElement("li");
     li.className = st.blocked ? "fail" : st.actor === "peer" ? "warn" : "pass";
-    li.textContent = `${st.n}. ${st.actor === "peer" ? "PEER" : st.actor === "verdict" ? "⛔ AEGIS" : "AEGIS"} — ${st.text}`;
+    li.textContent = `${st.n}. ${st.actor === "peer" ? "PEER" : st.actor === "verdict" ? "AEGIS VERDICT" : "AEGIS"} — ${st.text}`;
     li.style.animationDelay = `${i * 450}ms`; feed.appendChild(li);
   });
 }));
@@ -258,7 +271,7 @@ function updateGrant(report) {
   renderQuote(report, selected);
   const risk = $("#grant-risk");
   risk.textContent = riskSummary + ` Grant ${grant.grantId} · expires ${grant.expiresAt.slice(11, 16)} UTC · denied: ${grant.denied.join(", ") || "none"}.`;
-  risk.className = "status " + (riskSummary.startsWith("⚠") ? "error" : "ok");
+  risk.className = "status " + (riskSummary.startsWith("Critical") ? "error" : "ok");
   renderPolicy(report, grant);
 }
 $("#btn-copy-grant")?.addEventListener("click", (e) => lastGrant && copyWithFeedback(e.currentTarget, JSON.stringify(lastGrant, null, 2)));
@@ -296,8 +309,8 @@ async function doVerify() {
   const res = await verifyAttestation($("#verify-json").value);
   box.className = "status " + (res.valid ? "ok" : "error");
   box.textContent = res.valid
-    ? `✓ VALID — ${res.peer?.brand || "peer"} · ${res.score}/100 ${res.verdict}. Hash integrity confirmed. ${res.note}`
-    : `⛔ INVALID — ${res.reasons.join(" ")}`;
+    ? `Valid — ${res.peer?.brand || "peer"} · ${res.score}/100 ${res.verdict}. Hash integrity confirmed. ${res.note}`
+    : `Invalid — ${res.reasons.join(" ")}`;
 }
 $("#btn-verify")?.addEventListener("click", doVerify);
 $("#btn-verify-use-generated")?.addEventListener("click", () => {
@@ -325,8 +338,8 @@ function renderTrustGraph() {
       <text x="${(a.x + b.x) / 2}" y="${(a.y + b.y) / 2 - 6}" text-anchor="middle" fill="${e.color}" font-size="12" font-weight="700">${esc(e.label)}</text>`;
   }).join("");
   const nodes = g.nodes.map((n) => `
-    <g><circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="#081120" stroke="${n.color}" stroke-width="3"/>
-    <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="#e6eefc" font-size="12" font-weight="800">${esc(n.label.slice(0, 22))}</text>
+    <g><circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="#131518" stroke="${n.color}" stroke-width="3"/>
+    <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="#f7f8f8" font-size="12" font-weight="800">${esc(n.label.slice(0, 22))}</text>
     <text x="${n.x}" y="${n.y + 15}" text-anchor="middle" fill="${n.color}" font-size="11">${esc(n.sub)}</text></g>`).join("");
   el.innerHTML = `<svg viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" aria-label="Trust graph: ${g.edges.map((e) => `${e.to} ${e.label}`).join(", ")}">${edges}${nodes}</svg>`;
 }
@@ -351,7 +364,7 @@ async function runConformance() {
   });
   $("#conformance-summary").textContent = `${result.pass}/${result.total} pass · ${result.hostedOnly} hosted-only · ${result.missing} missing`;
   $("#conformance-list").innerHTML = result.items.map((i) => `
-    <li class="${i.status}"><b>${i.status === "pass" ? "✓" : i.status === "hosted-only" ? "◐" : "⛔"} ${esc(i.label)}</b>
+    <li class="${i.status}"><b>${icon(i.status === "pass" ? "check" : i.status === "hosted-only" ? "clock" : "ban")} ${esc(i.label)}</b>
     <span class="effect ${i.status === "pass" ? "read" : i.status === "hosted-only" ? "write" : "irreversible"}">${i.status.toUpperCase()}</span>
     <small>${esc(i.detail)}</small></li>`).join("");
 }
@@ -369,9 +382,9 @@ function tourShow(i) {
   $("#tour-bar").classList.remove("hidden");
   $("#tour-title").textContent = `${i + 1}. ${step.title}`;
   $("#tour-caption").textContent = step.caption;
-  $("#tour-progress").textContent = `Step ${i + 1} of ${TOUR_STEPS.length} · ←/→ to move · Esc to skip`;
+  $("#tour-progress").textContent = `Step ${i + 1} of ${TOUR_STEPS.length} · arrow keys to move · Esc to skip`;
   $("#tour-back").disabled = i === 0;
-  $("#tour-next").textContent = i === TOUR_STEPS.length - 1 ? "Finish ✓" : "Next →";
+  $("#tour-next").innerHTML = i === TOUR_STEPS.length - 1 ? icon("check") + "Finish" : "Next" + icon("arrow-r");
   if (target) { target.classList.add("tour-highlight"); target.scrollIntoView({ behavior: scrollBehavior(), block: "start" }); }
   const bar = $("#tour-progress-bar"); if (bar) bar.style.width = `${((i + 1) / TOUR_STEPS.length) * 100}%`;
   clearTimeout(tourTimer);
@@ -395,7 +408,7 @@ $("#btn-tour")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Prep
 }));
 $("#tour-pause")?.addEventListener("click", (e) => {
   tourPaused = !tourPaused;
-  e.currentTarget.textContent = tourPaused ? "Resume" : "Pause";
+  e.currentTarget.innerHTML = tourPaused ? icon("play") + "Resume" : icon("pause") + "Pause";
   clearTimeout(tourTimer);
   if (!tourPaused && tourIdx >= 0 && !reducedMotion())
     tourTimer = setTimeout(() => tourShow(tourIdx + 1), TOUR_STEPS[tourIdx].seconds * 1000);
@@ -466,7 +479,7 @@ $("#btn-rugpull")?.addEventListener("click", (e) => withBusy(e.currentTarget, "S
   });
   $("#timeline-diff").innerHTML =
     `<h3>What changed <span class="stamp">GRANT REVOKED</span> <span class="stamp">QUOTE VOID</span></h3>
-     <ul class="diff-list">${result.changes.map((c) => `<li class="${c.dangerous ? "danger" : ""}">${c.dangerous ? "⛔" : "•"} ${esc(c.detail)}</li>`).join("")}</ul>
+     <ul class="diff-list">${result.changes.map((c) => `<li class="${c.dangerous ? "danger" : ""}">${icon(c.dangerous ? "ban" : "check")} ${esc(c.detail)}</li>`).join("")}</ul>
      <p class="muted">New verdict after update: <b>${afterReport.score}/100 ${afterReport.verdict}</b>.
      The old grant (${esc(grant.grantId)}) and quote ($${quote.premiumPerSession}/session) were priced for the old
      fingerprint and die with it. Re-scan and re-consent before reconnecting.</p>`;
@@ -484,7 +497,7 @@ async function canaryDemo(kind) {
     `<div class="status ${probe.detected ? "error" : "ok"}"><b>${esc(probe.decision)}</b> — ${esc(probe.explanation)}</div>
      <h3>Outbound payload X-ray (${esc(report.peer.brand)}, simulated)</h3>
      <pre class="canary-payload">${payloadText}</pre>
-     <table>${probe.xray.map((x) => `<tr><td><code>${esc(x.field)}</code></td><td>${x.leaves ? "⛔ would leave" : "✓ stays"}</td><td>${esc(x.detail)}</td></tr>`).join("")}</table>
+     <table>${probe.xray.map((x) => `<tr><td><code>${esc(x.field)}</code></td><td>${x.leaves ? "would leave" : "stays"}</td><td>${esc(x.detail)}</td></tr>`).join("")}</table>
      <small class="muted">${esc(probe.canary.note)} Nothing was sent; this is a deterministic pre-flight simulation.</small>`;
 }
 $("#btn-canary-safe")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Probing…", () => canaryDemo("safe")));
@@ -504,7 +517,7 @@ function renderPolicy(report, grant) {
   if (pj) pj.value = JSON.stringify(lastPolicy, null, 2);
   if (py) py.value = policyYaml(lastPolicy);
   const pv = $("#policy-valid");
-  if (pv) pv.textContent = v.valid ? `✓ valid aegis-policy/v1 · ${lastPolicy.policyId}` : "⚠ " + v.errors.join("; ");
+  if (pv) pv.textContent = v.valid ? `Valid aegis-policy/v1 · ${lastPolicy.policyId}` : "Invalid: " + v.errors.join("; ");
 }
 $("#btn-copy-policy")?.addEventListener("click", (e) => lastPolicy && copyWithFeedback(e.currentTarget, JSON.stringify(lastPolicy, null, 2)));
 $("#btn-download-policy-json")?.addEventListener("click", () => lastPolicy && download(`aegis-policy-${lastReport.peer.name}.json`, JSON.stringify(lastPolicy, null, 2), "application/json"));
@@ -536,7 +549,7 @@ if (realPeersEl) {
     <button class="peer-card safe" data-real-peer="${esc(r.url)}">
       <span class="tag ok">REAL SITE · SNAPSHOT ${r.snapshot.date}: ${r.snapshot.score} ${r.snapshot.verdict}</span>
       <strong>${esc(r.name)}</strong><span>${esc(r.blurb)}</span><code>${esc(r.url)}</code>
-      <span>One-click live re-scan (consent first) →</span>
+      <span>One-click live re-scan (consent first)</span>
     </button>`).join("");
   realPeersEl.querySelectorAll("[data-real-peer]").forEach((b) =>
     b.addEventListener("click", () => requestScanConsent(normalizePeerUrl(b.dataset.realPeer), b)));
@@ -560,7 +573,7 @@ function renderLeaderboard() {
     <tr><th>#</th><th>Peer</th><th>Kind</th><th>Score</th><th>Verdict</th><th>Badge</th><th>As of</th></tr>
     ${ranked.map((r) => `<tr><td>${r.rank}</td><td><b>${esc(r.name)}</b>${r.url ? `<br><small>${esc(r.url)}</small>` : ""}</td>
       <td>${esc(r.kind)}</td><td><b>${r.score}</b>/100</td>
-      <td><span class="verdict ${r.verdict}">${r.verdict}</span></td>
+      <td><span class="verdict ${r.verdict}">${icon(r.verdict === "BLOCK" ? "ban" : r.verdict === "WARN" ? "alert" : "shield-check")}${r.verdict}</span></td>
       <td class="lb-badge">${r.badge}</td><td>${esc(String(r.scannedAt || "").slice(0, 10))}</td></tr>`).join("")}
     </table></div>
     <p class="muted">Real-peer rows are the 2026-12-24 verified snapshot until you re-scan them live above;
@@ -589,7 +602,7 @@ if (presetSel) {
     box.className = "status"; box.textContent = "Testing connection…";
     const res = await testByokConnection({ baseUrl: $("#byok-endpoint").value.trim(), apiKey: $("#byok-key").value.trim() });
     box.className = "status " + (res.ok ? "ok" : "error");
-    box.textContent = (res.ok ? "✓ " : "⛔ ") + res.message;
+    box.textContent = res.message;
   });
   $("#btn-byok-forget")?.addEventListener("click", () => {
     $("#byok-key").value = "";

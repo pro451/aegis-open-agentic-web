@@ -1,6 +1,6 @@
-# Aegis v5 — screenshot shot list & captions
+# Aegis v6 — screenshot shot list & captions
 
-Capture at 1440×900 and 390×844 after deploying v5 (visual verification was not
+Capture at 1440×900 and 390×844 after deploying v6 (visual verification was not
 possible in the build environment — Chrome startup is policy-blocked there).
 Use `?demo=1` for report states; wait for feed animation (or emulate reduced motion).
 Do not screenshot an empty API-key field.
@@ -25,5 +25,5 @@ Devpost gallery order: 1, 2, 3, 4, 6, 7 (then 5, 9 if more slots).
 | 13 | Leaderboard | Leaderboard panel after demo + a real scan | "Registry of scanned peers with badges, exportable as JSON." |
 | 14 | Mobile verdict strip | 390×844 load | "100 vs 0 side by side above the CTAs, even on a phone." |
 
-Capture steps: deploy v5 → hard-refresh → `?demo=1` → wait 2s → capture 1440×900;
+Capture steps: deploy v6 → hard-refresh → `?demo=1` → wait 2s → capture 1440×900;
 then 390×844 for shots 10/14; real-peer shot needs network + consent click.

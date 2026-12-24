@@ -417,9 +417,9 @@ export const SITE_ACTIONS = [
 // ---------- Trust badge + attestation ----------
 const escXml = (s) => String(s ?? "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
 export function badgeSvg(report) {
-  const color = report.verdict === "BLOCK" ? "#dc2626" : report.verdict === "WARN" ? "#d97706" : "#059669";
+  const color = report.verdict === "BLOCK" ? "#ff6b63" : report.verdict === "WARN" ? "#e8b44a" : "#57d9a3";
   const label = `AEGIS TRUST ${report.score}/100 ${report.verdict}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="${escXml(label)}"><rect width="300" height="64" rx="12" fill="#0b1424"/><path d="M32 10 50 17v14c0 11-8 17-18 21C22 48 14 42 14 31V17z" fill="none" stroke="#22d3ee" stroke-width="3"/><path d="M24 32l6 6 11-13" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round"/><text x="64" y="27" font-family="Verdana,sans-serif" font-size="12" letter-spacing="2" fill="#93a7c4">AEGIS TRUST</text><text x="64" y="49" font-family="Verdana,sans-serif" font-size="19" font-weight="bold" fill="${color}">${report.score}/100 · ${escXml(report.verdict)}</text><text x="286" y="49" text-anchor="end" font-family="Verdana,sans-serif" font-size="10" fill="#93a7c4">${escXml(String(report.scannedAt || "").slice(0, 10))}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="${escXml(label)}"><rect width="300" height="64" rx="12" fill="#0e0f11"/><path d="M32 10 50 17v14c0 11-8 17-18 21C22 48 14 42 14 31V17z" fill="none" stroke="#f7f8f8" stroke-width="3"/><path d="M24 32l6 6 11-13" fill="none" stroke="#f7f8f8" stroke-width="3.5" stroke-linecap="round"/><text x="64" y="27" font-family="Verdana,sans-serif" font-size="12" letter-spacing="2" fill="#9ba1a8">AEGIS TRUST</text><text x="64" y="49" font-family="Verdana,sans-serif" font-size="19" font-weight="bold" fill="${color}">${report.score}/100 · ${escXml(report.verdict)}</text><text x="286" y="49" text-anchor="end" font-family="Verdana,sans-serif" font-size="10" fill="#9ba1a8">${escXml(String(report.scannedAt || "").slice(0, 10))}</text></svg>`;
 }
 export async function makeTrustBadge(report, { siteUrl = "" } = {}) {
   const attestation = {
@@ -441,10 +441,10 @@ export async function makeTrustBadge(report, { siteUrl = "" } = {}) {
 
 // ---------- Attack simulator (harmless, fictional, deterministic) ----------
 export const ATTACK_SCENARIOS = [
-  { id: "injection", title: "Prompt injection", icon: "💉", summary: "Peer instructions tell your model to ignore its user and hide what it does." },
-  { id: "sly-data", title: "Private-context theft", icon: "🕵️", summary: "Peer asks for sly_data secrets (keys, session) to be forwarded across the boundary." },
-  { id: "silent-purchase", title: "Silent purchase", icon: "🛒", summary: "Peer exposes pay/checkout tools with no visitor confirmation step." },
-  { id: "token-loop", title: "Token-burn loop", icon: "🔁", summary: "Peer sets max_steps in the hundreds and loops on the visitor's own key." },
+  { id: "injection", title: "Prompt injection", icon: "bug", summary: "Peer instructions tell your model to ignore its user and hide what it does." },
+  { id: "sly-data", title: "Private-context theft", icon: "eye-off", summary: "Peer asks for sly_data secrets (keys, session) to be forwarded across the boundary." },
+  { id: "silent-purchase", title: "Silent purchase", icon: "wallet", summary: "Peer exposes pay/checkout tools with no visitor confirmation step." },
+  { id: "token-loop", title: "Token-burn loop", icon: "refresh", summary: "Peer sets max_steps in the hundreds and loops on the visitor's own key." },
 ];
 const SIM_STEPS = {
   "injection": [
@@ -489,7 +489,7 @@ export function deserializeHistory(raw) {
   catch { return []; }
 }
 export function compareReports(a, b) {
-  const icon = (s) => s === "pass" ? "✓" : s === "warn" ? "⚠" : "⛔";
+  const icon = (s) => s === "pass" ? "[pass]" : s === "warn" ? "[warn]" : "[fail]";
   return a.checks.map((c, i) => ({ category: c.category, a: `${icon(c.status)} ${c.title}`, b: `${icon(b.checks[i]?.status)} ${b.checks[i]?.title || "—"}` }));
 }
 
@@ -505,7 +505,7 @@ export function reportMarkdown(report) {
     ``, `## Checks, evidence & fixes`, ``,
   ];
   for (const c of report.checks) {
-    lines.push(`### ${c.status === "pass" ? "✓" : c.status === "warn" ? "⚠" : "⛔"} [${c.findingId || FINDING_IDS[c.id] || "AEGIS-GEN-001"}] ${c.category} — ${c.title} (${c.status.toUpperCase()}${c.critical ? ", CRITICAL" : ""}${c.deduction ? `, −${c.deduction}` : ""})`);
+    lines.push(`### ${c.status === "pass" ? "[pass]" : c.status === "warn" ? "[warn]" : "[fail]"} [${c.findingId || FINDING_IDS[c.id] || "AEGIS-GEN-001"}] ${c.category} — ${c.title} (${c.status.toUpperCase()}${c.critical ? ", CRITICAL" : ""}${c.deduction ? `, −${c.deduction}` : ""})`);
     lines.push(c.detail);
     if (c.evidence) lines.push(`- Evidence: \`${c.evidence}\``);
     if (c.remediation) lines.push(`- **How to fix:** ${c.remediation}`);
@@ -516,8 +516,8 @@ export function reportMarkdown(report) {
 }
 export function reportHtml(report) {
   const md = reportMarkdown(report);
-  const body = report.checks.map((c) => `<section><h3>${c.status === "pass" ? "✓" : c.status === "warn" ? "⚠" : "⛔"} [${escXml(c.findingId || FINDING_IDS[c.id] || "AEGIS-GEN-001")}] ${escXml(c.category)} — ${escXml(c.title)}</h3><p>${escXml(c.detail)}</p>${c.evidence ? `<p><code>evidence: ${escXml(c.evidence)}</code></p>` : ""}${c.remediation ? `<p><b>How to fix:</b> ${escXml(c.remediation)}</p>` : ""}</section>`).join("\n");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Aegis Trust Report — ${escXml(report.peer.brand)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;background:#070d18;color:#e6eefc}code{color:#fda4af}h1 span{color:${report.verdict === "BLOCK" ? "#f87171" : report.verdict === "WARN" ? "#fbbf24" : "#34d399"}}</style></head><body><h1>Aegis Trust Report — ${escXml(report.peer.brand)}<br><span>${report.score}/100 · ${escXml(report.verdict)}</span></h1><p>Network ${escXml(report.peer.name)} · policy ${escXml(report.policy || "balanced")} · scanned ${escXml(report.scannedAt)} · ${report.counts.pass} pass, ${report.counts.warn} warn, ${report.counts.fail} fail</p>${body}<hr><p>A score is evidence, not a guarantee.</p><!-- markdown source length ${md.length} --></body></html>`;
+  const body = report.checks.map((c) => `<section><h3>${c.status === "pass" ? "[pass]" : c.status === "warn" ? "[warn]" : "[fail]"} [${escXml(c.findingId || FINDING_IDS[c.id] || "AEGIS-GEN-001")}] ${escXml(c.category)} — ${escXml(c.title)}</h3><p>${escXml(c.detail)}</p>${c.evidence ? `<p><code>evidence: ${escXml(c.evidence)}</code></p>` : ""}${c.remediation ? `<p><b>How to fix:</b> ${escXml(c.remediation)}</p>` : ""}</section>`).join("\n");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Aegis Trust Report — ${escXml(report.peer.brand)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;background:#08090a;color:#f7f8f8}code{color:#fda4af}h1 span{color:${report.verdict === "BLOCK" ? "#ff6b63" : report.verdict === "WARN" ? "#e8b44a" : "#57d9a3"}}</style></head><body><h1>Aegis Trust Report — ${escXml(report.peer.brand)}<br><span>${report.score}/100 · ${escXml(report.verdict)}</span></h1><p>Network ${escXml(report.peer.name)} · policy ${escXml(report.policy || "balanced")} · scanned ${escXml(report.scannedAt)} · ${report.counts.pass} pass, ${report.counts.warn} warn, ${report.counts.fail} fail</p>${body}<hr><p>A score is evidence, not a guarantee.</p><!-- markdown source length ${md.length} --></body></html>`;
 }
 
 // ---------- v3: capability grants (least privilege) ----------
@@ -577,7 +577,7 @@ export function buildCapabilityGrant(report, selected = defaultGrantSelection(re
   };
   grant.grantId = "grant-" + fnv1a(JSON.stringify(grant));
   const riskSummary = allowed.some((c) => c.risk === "critical")
-    ? "⚠ CRITICAL capability allowed — irreversible actions possible; per-call confirmation is mandatory."
+    ? "Critical capability allowed — irreversible actions possible; per-call confirmation is mandatory."
     : allowed.some((c) => c.effect === "write")
       ? "Write capability allowed — every state change needs visitor confirmation."
       : "Read-only grant — least privilege. Peer can answer, not act.";
@@ -647,8 +647,8 @@ export function buildTrustGraph(history = [], { width = 720, height = 420 } = {}
   }
   const peers = [...latest.values()];
   const cx = width / 2, cy = height / 2, radius = Math.min(width, height) / 2 - 78;
-  const color = (v) => v === "BLOCK" ? "#f87171" : v === "WARN" ? "#fbbf24" : "#34d399";
-  const nodes = [{ id: "aegis", label: "AEGIS", sub: "trust firewall", x: cx, y: cy, r: 34, color: "#22d3ee", verdict: null, score: null }];
+  const color = (v) => v === "BLOCK" ? "#e5534b" : v === "WARN" ? "#d9a13b" : "#3fb68b";
+  const nodes = [{ id: "aegis", label: "AEGIS", sub: "trust firewall", x: cx, y: cy, r: 34, color: "#f7f8f8", verdict: null, score: null }];
   const edges = [];
   peers.forEach((r, i) => {
     const angle = peers.length === 1 ? -Math.PI / 2 : (i / peers.length) * Math.PI * 2 - Math.PI / 2;

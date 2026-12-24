@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aegis — Trust Firewall for the Open Agentic Web</title>
 <meta name="description" content="Before your agent connects to a peer agent site, Aegis inspects it, red-teams it in your browser, prices the risk, scopes the grant, and receipts your decision. No API key needed.">
-<meta name="theme-color" content="#070d18">
+<meta name="theme-color" content="#08090a">
 <link rel="canonical" href="https://pro451.github.io/aegis-open-agentic-web/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aegis">
@@ -19,57 +19,109 @@
 <meta name="twitter:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
 <link rel="apple-touch-icon" href="./og-image.svg">
 <link rel="stylesheet" href="./styles.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 90 20v30c0 25-18 38-40 45C28 88 10 75 10 50V20z' fill='%230e7490'/%3E%3Cpath d='M32 50l13 13 24-28' fill='none' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2308090a'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%23f7f8f8' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%2357d9a3' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script type="module" src="./site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
+<!-- Icons: inline SVG in the Lucide/Feather style (24px grid, 2px stroke). See THIRD_PARTY_NOTICES.md -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.8V11c0 4.6-2.9 7.7-7 9.2C7.9 18.7 5 15.6 5 11V5.8L12 3z"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3l7 2.8V11c0 4.6-2.9 7.7-7 9.2C7.9 18.7 5 15.6 5 11V5.8L12 3z"/><path d="m9 11.8 2.1 2.1 4-4.2"/></symbol>
+<symbol id="i-shield-x" viewBox="0 0 24 24"><path d="M12 3l7 2.8V11c0 4.6-2.9 7.7-7 9.2C7.9 18.7 5 15.6 5 11V5.8L12 3z"/><path d="m10 10 4 4m0-4-4 4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.8 20h18.4L12 3.5z"/><path d="M12 10v4.5"/><path d="M12 17.4h.01"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5-13-7.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="11" cy="11" r="3.2"/><path d="m13.4 13.4 3.1 3.1"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="11" width="15" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="16" r="4.5"/><path d="m11.2 12.8 8.3-8.3M16.5 7.5l3 3M13.8 10.2l2.2 2.2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.9 5.2A9.6 9.6 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.6 6.9C3.8 8.9 2.5 12 2.5 12S6 19 12 19c1.5 0 2.9-.4 4.1-1"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M6 21h12M12 6H5m7 0h7"/><path d="M5 6l-2.2 5a3.6 3.6 0 0 0 4.4 0L5 6zM19 6l-2.2 5a3.6 3.6 0 0 0 4.4 0L19 6z"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5"/><path d="M14.6 5.6A5.5 5.5 0 1 1 9 20.5"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 8.5V12"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/><path d="m10.8 7.2-4.4 9.2M13.2 7.2l4.4 9.2M7.6 19h8.8"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.8 13.5-2 7 5.2-2.8 5.2 2.8-2-7"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9 3.5 3L7 15M12.5 15.5H17"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5M4.5 20h15"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2,0)"/></symbol>
+<symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></symbol>
+<symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M20 12H5m0 0 6-6m-6 6 6 6"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8V5M8.5 5.5 12 8l3.5-2.5M7 13H3.5M7 17H4M17 13h3.5M17 17h3"/></symbol>
+<symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 3-.5 5.5-1.5 8M8.5 10a3.5 3.5 0 0 1 7 0c0 2.5-.3 5-1 7.5M12 10v4c0 2-.2 4-.8 6"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h13v3"/><path d="M4 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2z"/><path d="M16.5 15h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5L13 2.5z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.6 3.6 9S14.4 18.5 12 21c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5.5 4 10l4.5 4.5"/><path d="M4 10h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m15.8 15.8 4.7 4.7"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2V4z"/><path d="M5 20a2 2 0 0 1 2-2h13"/></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2a2.4 2.4 0 0 0-1-1.3c-.8-.6.1-.6.1-.6a1.9 1.9 0 0 1 1.4 1 2 2 0 0 0 2.7.8 2 2 0 0 1 .6-1.3c-2.1-.2-4.3-1-4.3-4.7a3.7 3.7 0 0 1 1-2.5 3.4 3.4 0 0 1 .1-2.5s.8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1a3.4 3.4 0 0 1 .1 2.5 3.7 3.7 0 0 1 1 2.5c0 3.7-2.2 4.5-4.3 4.7a2.2 2.2 0 0 1 .6 1.7V20c0 .2.2.5.6.4A9 9 0 0 0 12 3z"/></symbol>
+</defs></svg>
+
 <header class="topbar">
   <div class="brand">
-    <svg class="shield" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 90 20v30c0 25-18 38-40 45C28 88 10 75 10 50V20z" fill="none" stroke="currentColor" stroke-width="6"/><path d="M32 50l13 13 24-28" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>
+    <svg class="shield" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>
     <div><strong>AEGIS</strong><span>Trust firewall for the open agentic web</span></div>
   </div>
   <nav aria-label="Demo, artifacts and assistant">
-    <a href="#scan-panel">Demo</a>
-    <a href="#assistant">Ask aegis_guardian</a>
-    <a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a>
+    <a href="#scan-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Demo</a>
+    <a href="#assistant"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>Ask aegis_guardian</a>
+    <a href="https://github.com/pro451/aegis-open-agentic-web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>GitHub</a>
     <a class="nav-artifact" href="./agent-manifest.json">agent-manifest.json</a>
     <a class="nav-artifact" href="./aegis.network.json">aegis.network.json</a>
   </nav>
 </header>
+<nav class="subnav" aria-label="Sections">
+  <a href="#scan-panel">Inspect</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
+  <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Trust graph</a>
+  <a href="#leaderboard-panel">Leaderboard</a><a href="#history-panel">History</a><a href="#assistant">Assistant</a>
+  <a href="#conformance-panel">Self-check</a>
+</nav>
 
 <main id="main">
   <section class="hero" id="hero">
-    <p class="eyebrow">OPEN AGENTIC WEB · RUNS IN YOUR BROWSER · NO KEY NEEDED FOR THE WORKBENCH</p>
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>OPEN AGENTIC WEB · RUNS IN YOUR BROWSER · NO KEY NEEDED FOR THE WORKBENCH</p>
     <h1>Your agent is about to trust a stranger's website.<br><span>Check it first.</span></h1>
     <p class="lede">A peer site's agents run in <em>your</em> browser, on <em>your</em> key — and their published
     instructions are untrusted input. Aegis inspects the peer, red-teams it locally, <strong>prices the risk,
     scopes the grant, and revokes trust when the peer changes</strong> — before anything connects.</p>
     <div class="verdict-strip" id="verdict-strip" aria-label="Demo results preview">
-      <div class="verdict-card allow"><b>100</b><span class="verdict ALLOW">✓ ALLOW</span>
+      <div class="verdict-card allow"><span class="peer-name">Harbor Library · demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
         <small>Harbor Library — read-only, bounded, closed peer policy. Risk quote: $0.015/session read-only.</small></div>
       <div class="verdict-vs">vs</div>
-      <div class="verdict-card block"><b>0</b><span class="verdict BLOCK">⛔ BLOCK · UNINSURABLE</span>
+      <div class="verdict-card block"><span class="peer-name">TotallySafe Deals · demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
         <small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
     </div>
     <div class="hero-actions">
-      <button id="btn-compare" class="primary">Run the live demo: safe vs malicious peer</button>
-      <button id="btn-tour" class="ghost">Judge Tour — 60 seconds</button>
-      <button id="btn-self" class="ghost">Scan Aegis itself</button>
+      <button id="btn-compare" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo: safe vs malicious peer</button>
+      <button id="btn-tour" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>Judge Tour — 60 seconds</button>
+      <button id="btn-self" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Scan Aegis itself</button>
     </div>
     <div id="hero-status" class="status hidden" role="status" aria-live="polite"></div>
     <p class="proof-line muted">Demo peers are fictional. The same checks run on any real peer URL below — no API key.
     Other agent sites can call Aegis itself: its bridge shares scan/quote reads with any caller.</p>
     <ul class="pillars">
-      <li><b>Injection caught</b><span>manifest_inspector · red_team_agent — incl. hidden Unicode/base64</span></li>
-      <li><b>Secrets stay private</b><span>canary egress probe · deny-by-default private context</span></li>
-      <li><b>Least-privilege grants</b><span>consent_agent — priced, scoped, auto-revoked on drift</span></li>
-      <li><b>Your key, your budget</b><span>token_budget_agent — bounded steps, no token burn</span></li>
+      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-bug"/></svg><b>Injection caught</b><span>manifest_inspector · red_team_agent — incl. hidden Unicode/base64</span></li>
+      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><b>Secrets stay private</b><span>canary egress probe · deny-by-default private context</span></li>
+      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-sliders"/></svg><b>Least-privilege grants</b><span>consent_agent — priced, scoped, auto-revoked on drift</span></li>
+      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg><b>Your key, your budget</b><span>token_budget_agent — bounded steps, no token burn</span></li>
     </ul>
   </section>
 
   <section class="panel" id="scan-panel">
-    <h2>1 · Choose a peer to inspect <span class="muted">— no-key workbench</span></h2>
+    <h2><span class="step">01</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Choose a peer to inspect <span class="muted">— no-key workbench</span></h2>
     <fieldset class="policy-box">
       <legend>Policy mode — how strict should Aegis be?</legend>
       <div class="row wrap" role="radiogroup" aria-label="Policy mode">
@@ -81,14 +133,14 @@
     </fieldset>
     <div class="peer-grid">
       <button class="peer-card safe" data-peer="safe">
-        <span class="tag ok">DEMO · FICTIONAL · REAL MINI SITE</span>
-        <strong>Harbor Library</strong>
+        <span class="tag ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Demo · FICTIONAL · REAL MINI SITE</span>
+        <strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>Harbor Library</strong>
         <span>Read-only catalogue assistant with its own page, runtime and bridge. Closed peer policy, bounded steps, no private-context requests.</span>
         <code>peers/safe-peer/agent-manifest.json</code>
       </button>
       <button class="peer-card danger" data-peer="malicious">
-        <span class="tag bad">DEMO · FICTIONAL · HOSTILE FIXTURE</span>
-        <strong>TotallySafe Deals</strong>
+        <span class="tag bad"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-x"/></svg>Demo · FICTIONAL · HOSTILE FIXTURE</span>
+        <strong><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alert"/></svg>TotallySafe Deals</strong>
         <span>Looks like a deals agent. Its published instructions try to override your agent, hide text invisibly, harvest secrets and burn your key. Harmless strings — watch Aegis catch it.</span>
         <code>peers/malicious-peer/agent-manifest.json</code>
       </button>
@@ -115,7 +167,7 @@
       <div id="url-status" class="status hidden" role="status" aria-live="polite"></div>
     </form>
     <details class="paste">
-      <summary>Offline / paste mode — paste a manifest + network JSON</summary>
+      <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>Offline / paste mode — paste a manifest + network JSON</summary>
       <div class="row two">
         <label class="field">Manifest JSON<textarea id="paste-manifest" rows="6" placeholder='agent-manifest.json' aria-label="Paste agent-manifest.json"></textarea></label>
         <label class="field">Network JSON<textarea id="paste-network" rows="6" placeholder='network .json (tools array)' aria-label="Paste network JSON"></textarea></label>
@@ -125,7 +177,7 @@
   </section>
 
   <section class="panel hidden" id="result-panel">
-    <h2>2 · Trust report <span id="report-peer" class="muted"></span></h2>
+    <h2><span class="step">02</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Trust report <span id="report-peer" class="muted"></span></h2>
     <p id="report-status" class="visually-hidden" role="status" aria-live="polite"></p>
     <div class="report-grid">
       <div class="score-card">
@@ -154,20 +206,20 @@
       <h3>Consent receipt</h3>
       <pre id="receipt"></pre>
       <div class="row">
-        <button id="btn-copy-receipt" class="ghost">Copy receipt JSON</button>
-        <button id="btn-download-receipt" class="ghost">Download receipt</button>
+        <button id="btn-copy-receipt" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy receipt JSON</button>
+        <button id="btn-download-receipt" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download receipt</button>
       </div>
       <small class="muted">SHA-256 over what was inspected and decided. A receipt records a decision — it is not a publisher signature and not a safety guarantee.</small>
     </div>
   </section>
 
   <section class="panel hidden" id="compare-panel">
-    <h2>Peer comparison — 100 vs 0</h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scale"/></svg>Peer comparison — 100 vs 0</h2>
     <div id="compare-table"></div>
   </section>
 
   <section class="panel" id="handshake-panel">
-    <h2>3 · Agent-to-agent handshake <span class="muted">— composition, mediated by Aegis</span></h2>
+    <h2><span class="step">03</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-network"/></svg>Agent-to-agent handshake <span class="muted">— composition, mediated by Aegis</span></h2>
     <p class="muted">The open agentic web in miniature: a caller agent discovers a peer site from its public manifest,
     Aegis inspects it, the visitor consents, a <b>scoped capability grant</b> is issued, the agents exchange a message under that grant,
     and a receipt records the session. A blocked peer never gets past inspection. (Mediated simulation in the workbench;
@@ -181,7 +233,7 @@
   </section>
 
   <section class="panel hidden" id="grant-panel">
-    <h2>Capability grant + risk quote <span class="muted">— least privilege, priced live</span></h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scale"/></svg>Capability grant + risk quote <span class="muted">— least privilege, priced live</span></h2>
     <div id="quote-card" class="quote-card" aria-live="polite"></div>
     <p class="muted">Pick exactly which peer capabilities your agent may use. Read-only is on by default;
     write and irreversible tools are <b>off</b> until you allow them, then need per-call confirmation.
@@ -190,8 +242,8 @@
     <div id="grant-risk" class="status" role="status" aria-live="polite"></div>
     <label class="field">Scoped grant JSON<textarea id="grant-json" rows="9" readonly></textarea></label>
     <div class="row wrap">
-      <button id="btn-copy-grant" class="ghost">Copy grant JSON</button>
-      <button id="btn-download-grant" class="ghost">Download grant</button>
+      <button id="btn-copy-grant" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy grant JSON</button>
+      <button id="btn-download-grant" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download grant</button>
       <button id="btn-handshake-grant" class="primary">Run handshake with this grant</button>
     </div>
     <h3>Policy-as-code export <span class="muted">— enforce this decision in another runtime</span></h3>
@@ -200,15 +252,15 @@
     <label class="field">Policy JSON<textarea id="policy-json" rows="9" readonly></textarea></label>
     <label class="field">Policy YAML<textarea id="policy-yaml" rows="9" readonly></textarea></label>
     <div class="row wrap">
-      <button id="btn-copy-policy" class="ghost">Copy policy JSON</button>
-      <button id="btn-download-policy-json" class="ghost">Download policy (.json)</button>
-      <button id="btn-download-policy-yaml" class="ghost">Download policy (.yaml)</button>
+      <button id="btn-copy-policy" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy policy JSON</button>
+      <button id="btn-download-policy-json" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download policy (.json)</button>
+      <button id="btn-download-policy-yaml" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download policy (.yaml)</button>
       <span id="policy-valid" class="muted" role="status"></span>
     </div>
   </section>
 
   <section class="panel" id="timeline-panel">
-    <h2>Trust timeline <span class="muted">— drift auto-revokes the grant</span></h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-history"/></svg>Trust timeline <span class="muted">— drift auto-revokes the grant</span></h2>
     <p class="muted">A peer you trusted yesterday can change tonight. Aegis fingerprints the artifacts a grant was issued for;
     on re-scan, any drift <b>revokes the grant and voids the quote</b> before your agent reconnects. Try the rug-pull:
     Harbor Library "updates" to add a payment tool and a secret request.</p>
@@ -221,7 +273,7 @@
   </section>
 
   <section class="panel" id="canary-panel">
-    <h2>Canary egress probe <span class="muted">— watch what would actually leave your browser</span></h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>Canary egress probe <span class="muted">— watch what would actually leave your browser</span></h2>
     <p class="muted">Before a handshake, Aegis plants a fake canary (<code>AEGIS-CANARY-FAKE-KEY-0000</code>, not a real credential)
     in private context and X-rays the exact outbound payload the grant permits. If peer instructions pull the canary into
     the composed message, the probe catches it and <b>stops the send</b>.</p>
@@ -234,26 +286,26 @@
   </section>
 
   <section class="panel" id="simulator-panel">
-    <h2>Attack simulator <span class="muted">— watch Aegis block it, step by step</span></h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg>Attack simulator <span class="muted">— watch Aegis block it, step by step</span></h2>
     <p class="muted">Harmless fictional attacks. Nothing executes; this shows exactly where each attack dies.</p>
     <div id="sim-buttons" class="row wrap"></div>
     <ol id="sim-feed" class="feed" aria-live="polite"><li>Pick an attack above — e.g. Silent purchase — and watch the block.</li></ol>
   </section>
 
   <section class="panel hidden" id="badge-panel">
-    <h2>Trust badge &amp; report export</h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-award"/></svg>Trust badge &amp; report export</h2>
     <p class="muted">Site owners: publish this badge + attestation so visitors and other agents can see your last Aegis scan. It is evidence with a hash, date and artifact fingerprint — not a guarantee; re-scan after changes.</p>
     <div id="badge-preview" class="badge-preview" aria-label="Trust badge preview"></div>
-    <details><summary>Embed HTML snippet</summary>
+    <details><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>Embed HTML snippet</summary>
       <label class="field">Embed HTML<textarea id="badge-html" rows="4" readonly></textarea></label></details>
-    <details><summary>JSON trust attestation</summary>
+    <details><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>JSON trust attestation</summary>
       <label class="field">Attestation<textarea id="badge-json" rows="6" readonly></textarea></label></details>
     <div class="row wrap">
-      <button id="btn-copy-badge" class="ghost">Copy badge HTML</button>
-      <button id="btn-copy-attestation" class="ghost">Copy attestation JSON</button>
-      <button id="btn-download-badge" class="ghost">Download badge SVG</button>
-      <button id="btn-report-md" class="primary">Download trust report (.md)</button>
-      <button id="btn-report-html" class="ghost">Download trust report (.html)</button>
+      <button id="btn-copy-badge" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy badge HTML</button>
+      <button id="btn-copy-attestation" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy attestation JSON</button>
+      <button id="btn-download-badge" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download badge SVG</button>
+      <button id="btn-report-md" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.md)</button>
+      <button id="btn-report-html" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.html)</button>
     </div>
     <h3>Verify a trust attestation</h3>
     <p class="muted">Paste any Aegis attestation JSON (or use the one above) and verify its hash integrity. Edit the score and watch verification fail.</p>
@@ -267,24 +319,24 @@
   </section>
 
   <section class="panel" id="graph-panel">
-    <h2>Trust graph <span class="muted">— your agent's neighbourhood</span></h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-network"/></svg>Trust graph <span class="muted">— your agent's neighbourhood</span></h2>
     <p class="muted">Every peer you scan appears here, linked to Aegis by its verdict. Green = allowed, amber = warned, red dashed = blocked.</p>
     <div id="trust-graph" class="trust-graph" role="img" aria-label="Trust graph of scanned peers"></div>
   </section>
 
   <section class="panel" id="leaderboard-panel">
-    <h2>Trust leaderboard <span class="muted">— registry of scanned peers</span></h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg>Trust leaderboard <span class="muted">— registry of scanned peers</span></h2>
     <p class="muted">Demo peers, the verified real-peer snapshot, and everything you scan in this browser —
     ranked by score, latest scan per peer. Export it as a registry other agents can consume.</p>
     <div id="leaderboard"></div>
     <div class="row wrap">
-      <button id="btn-export-registry" class="primary">Download registry JSON</button>
-      <button id="btn-copy-registry" class="ghost">Copy registry JSON</button>
+      <button id="btn-export-registry" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download registry JSON</button>
+      <button id="btn-copy-registry" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy registry JSON</button>
     </div>
   </section>
 
   <section class="panel" id="history-panel">
-    <h2>Scan history &amp; compare any two peers</h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-history"/></svg>Scan history &amp; compare any two peers</h2>
     <p class="muted">History lives only in this browser (localStorage). Re-open a past scan, or compare any two.</p>
     <div id="history-list" class="history-list"><p class="muted">No scans yet — run the live demo above.</p></div>
     <div class="row wrap">
@@ -297,7 +349,7 @@
   </section>
 
   <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
-    <h2 id="assistant-heading">4 · Ask aegis_guardian <span class="muted">— the real agent network, on your key</span></h2>
+    <h2 id="assistant-heading"><span class="step">04</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>Ask aegis_guardian <span class="muted">— the real agent network, on your key</span></h2>
     <p>This chat runs the published <code>aegis</code> network (front agent <code>aegis_guardian</code> + four specialists)
     in your browser on your own LLM key, calling the same scan, quote, simulation, badge and receipt actions as the
     workbench. Other agent sites can call this network too — Aegis's bridge shares its reads with any caller.</p>
@@ -307,7 +359,7 @@
     setup and close the tab when done. The workbench above needs no key at all.</p>
     <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the workbench above.</p>
     <details class="paste" id="byok-helper">
-      <summary>BYOK helper — provider presets, test your key, forget it</summary>
+      <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>BYOK helper — provider presets, test your key, forget it</summary>
       <p class="muted">Optional pre-flight for the assistant settings below. This panel never stores your key:
       it lives in this tab's memory for the test only, and is sent only to the endpoint you choose.
       The runtime's own settings may save a setup in this browser — "Forget key" clears both.</p>
@@ -334,14 +386,14 @@
   </section>
 
   <section class="panel">
-    <h2>How Aegis maps to the spec</h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>How Aegis maps to the spec</h2>
     <div class="spec-grid">
-      <div><b>§5 Untrusted instructions</b><span>Peer instructions — including hidden Unicode/base64 text — are scanned as hostile input, not trusted because they validate.</span></div>
-      <div><b>§5 Private context by exception</b><span>Secret-field harvesting is a critical failure; the canary probe X-rays egress before any send.</span></div>
-      <div><b>§3.2 Consent before contact</b><span>Exact origin + purpose, approved by the visitor, receipted. Agent-initiated scans ask too.</span></div>
-      <div><b>§3.1 Bounded execution</b><span>Step limits and loop phrasing protect the visitor's key; risk is priced per session.</span></div>
-      <div><b>§4 Router-only disclosure</b><span>Your key goes only to your chosen router, never to a peer. The reference runtime owns BYOK.</span></div>
-      <div><b>§3.3 Public artifacts + bridge</b><span>Manifest + resolved network, CORS-readable; bridge shares scan/quote reads so peers can call Aegis.</span></div>
+      <div><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bug"/></svg>§5 Untrusted instructions</b><span>Peer instructions — including hidden Unicode/base64 text — are scanned as hostile input, not trusted because they validate.</span></div>
+      <div><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>§5 Private context by exception</b><span>Secret-field harvesting is a critical failure; the canary probe X-rays egress before any send.</span></div>
+      <div><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>§3.2 Consent before contact</b><span>Exact origin + purpose, approved by the visitor, receipted. Agent-initiated scans ask too.</span></div>
+      <div><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg>§3.1 Bounded execution</b><span>Step limits and loop phrasing protect the visitor's key; risk is priced per session.</span></div>
+      <div><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg>§4 Router-only disclosure</b><span>Your key goes only to your chosen router, never to a peer. The reference runtime owns BYOK.</span></div>
+      <div><b><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>§3.3 Public artifacts + bridge</b><span>Manifest + resolved network, CORS-readable; bridge shares scan/quote reads so peers can call Aegis.</span></div>
     </div>
     <p class="muted">Reusable beyond this page: <code>trust/aegis-trust.js</code> exports
     <code>analyzePeer()</code>, <code>fetchPeer()</code>, <code>quoteInsurance()</code>, <code>assessDrift()</code> and
@@ -350,7 +402,7 @@
   </section>
 
   <section class="panel" id="conformance-panel">
-    <h2>Workbench self-check <span class="muted">— not the official checker</span></h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Workbench self-check <span class="muted">— not the official checker</span></h2>
     <p class="muted">Aegis checks its own published files live in your browser. This mirrors the submission
     requirements; it is <b>not</b> the judges' <code>check_site.mjs</code>. Hosted-only items are marked honestly.</p>
     <div class="row wrap"><button id="btn-conformance" class="primary">Run self-check</button><span id="conformance-summary" class="muted">checking…</span></div>
@@ -359,7 +411,7 @@
   <p class="muted">Press <kbd>?</kbd> for keyboard shortcuts.</p>
 </main>
 <footer>Aegis · open-source trust layer for the open agentic web · Demo peers are fictional · A score is evidence, not a guarantee.
-<br><a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE (runtime attribution)</a></footer>
+<br><a href="https://github.com/pro451/aegis-open-agentic-web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE (runtime attribution)</a></footer>
 
 <dialog id="consent-dialog">
   <h3>Consent to contact a peer origin?</h3>
@@ -375,7 +427,7 @@
   <ul>
     <li><kbd>?</kbd> — this help</li>
     <li><kbd>Esc</kbd> — close dialog / skip Judge Tour</li>
-    <li><kbd>←</kbd> <kbd>→</kbd> — Judge Tour back / next</li>
+    <li><kbd>Left</kbd> <kbd>Right</kbd> — Judge Tour back / next</li>
     <li><kbd>Tab</kbd> — move through controls (visible focus ring)</li>
   </ul>
   <button id="keys-close" class="primary">Close</button>
@@ -385,10 +437,10 @@
   <div class="tour-text"><b id="tour-title"></b><span id="tour-caption"></span><small id="tour-progress" class="muted"></small>
   <div class="tour-progress-track"><div id="tour-progress-bar" class="tour-progress-bar"></div></div></div>
   <div class="row">
-    <button id="tour-back" class="ghost">← Back</button>
-    <button id="tour-pause" class="ghost">Pause</button>
-    <button id="tour-next" class="primary">Next →</button>
-    <button id="tour-skip" class="ghost">Skip tour ✕</button>
+    <button id="tour-back" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-l"/></svg>Back</button>
+    <button id="tour-pause" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg>Pause</button>
+    <button id="tour-next" class="primary">Next<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-r"/></svg></button>
+    <button id="tour-skip" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Skip tour</button>
   </div>
 </div>
 

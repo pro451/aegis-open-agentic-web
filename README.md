@@ -45,6 +45,15 @@ pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis
 itself at 100/100.
 
 
+## v6: design system
+
+Full visual overhaul (see DESIGN.md): near-black neutrals, white primary CTA,
+one steel-blue accent, semantic color only as evidence, hairline borders,
+glass only on the sticky nav and Judge Tour bar, inline SVG icons
+(Lucide-style, no emojis anywhere in Aegis-owned UI), animated score ring
+with count-up, sticky section sub-nav, AA contrast, reduced-motion support.
+All functionality, IDs and conformance artifacts unchanged; 42 tests pass.
+
 ## v5: real peers, policy-as-code, leaderboard
 
 - **Scan a real peer**: three contributed agentic websites from the official list
