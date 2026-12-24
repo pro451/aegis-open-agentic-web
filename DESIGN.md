@@ -76,3 +76,11 @@ certificate stamp (double rule, slight rotation). Policy builder controls are
 ruled ledger rows with PASS/FAIL marks in mono; sliders use stamp-red accent.
 Skeleton is ruled paper lines, not shimmer. Reduced-data mode kills ticker,
 contours and reveal motion. PWA theme/background stay paper `#f6f1e5`.
+
+## v12 — first ten seconds + print polish
+Hero order is headline, lede, choice line, one primary CTA (demo) with story/
+tour secondary and scan-self demoted to an underlined text button, then the
+certificates. On phones marginalia is hidden so CTA + certificates land above
+the fold; desktop keeps the inspector's notebook. Stamp vertical alignment,
+panel heading rhythm and footer spacing tightened. 404 is an inspection
+certificate ("Inspection No. 404", finding AEGIS-HOST-404) in the same system.

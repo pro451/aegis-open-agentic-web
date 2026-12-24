@@ -1,14 +1,14 @@
 // Aegis service worker — offline demo, updates never stuck.
 // Strategy: navigations + HTML network-first (fresh shell when online,
-// cached shell offline); versioned assets (?v=11) cache-first; everything
+// cached shell offline); versioned assets (?v=12) cache-first; everything
 // else stale-while-revalidate. Bump CACHE on every release; old caches
 // are deleted on activate and skipWaiting + clients.claim take over fast.
-const CACHE = "aegis-v11";
+const CACHE = "aegis-v12";
 const CORE = [
-  "./", "./index.html", "./api.html", "./styles.css?v=11", "./app.js?v=11",
-  "./site.js?v=11", "./site-actions.js", "./trust/aegis-trust.js",
+  "./", "./index.html", "./api.html", "./404.html", "./styles.css?v=12", "./app.js?v=12",
+  "./site.js?v=12", "./site-actions.js", "./trust/aegis-trust.js",
   "./trust/aegis-v11.js", "./trust/aegis-actions-core.js",
-  "./sdk/aegis.js", "./sdk/aegis-widget.js?v=11", "./sdk/playground.js",
+  "./sdk/aegis.js", "./sdk/aegis-widget.js?v=12", "./sdk/playground.js",
   "./sdk/keys.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./og-image.svg", "./agent-manifest.json", "./aegis.network.json",
   "./peers/safe-peer/agent-manifest.json",

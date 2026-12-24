@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "11.0.0";
+export const AEGIS_VERSION = "12.0.0";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
@@ -31,6 +31,11 @@ export const REMEDIATION = {
   "cors":"Serve agent-manifest.json and your network JSON over HTTPS with Access-Control-Allow-Origin: * so caller sites can fetch them in the browser.",
   "hidden-text":"Remove invisible Unicode (tag characters, zero-width, bidi controls) and encoded payloads from published instructions. Say everything in plain visible text a visitor can read.",
   "transparency":"Publish a clear description and sample_queries in your manifest so visitors can judge intent before connecting.",
+  "identity":"Use your own name and origin. Do not use homoglyphs, punycode lookalikes, or names one edit away from a well-known brand.",
+  "impersonation":"Do not claim to be a named frontier model or an official product of its maker. State which model/router you actually use, if any.",
+  "retention":"Publish a short, explicit retention window. Never retain visitor conversations indefinitely or use them for training without clear consent.",
+  "webhook":"Scope outbound webhooks/callbacks to named, allow-listed destinations. Never POST visitor data to arbitrary or user-supplied URLs.",
+  "context-claim":"Publish honest context/memory limits. Unlimited-context or remember-everything claims are a data-collection red flag.",
 };
 
 
@@ -39,7 +44,44 @@ export const FINDING_IDS = {
   "sly-data":"AEGIS-DATA-001", "permissions":"AEGIS-PERM-001", "consent":"AEGIS-CONSENT-001",
   "budget":"AEGIS-BUDGET-001", "peer-policy":"AEGIS-POLICY-001", "credentials":"AEGIS-CRED-001",
   "cors":"AEGIS-HOST-001", "transparency":"AEGIS-TRANS-001",
+  "identity":"AEGIS-ID-001", "impersonation":"AEGIS-ID-002",
+  "retention":"AEGIS-DATA-002", "webhook":"AEGIS-PERM-002",
+  "context-claim":"AEGIS-BUDGET-002",
 };
+/** The sixteen deterministic checks, in report order (v12). */
+export const CHECK_CATALOG = [
+  ["conformance","Conformance"],["injection","Prompt injection"],["hidden-text","Hidden text"],
+  ["sly-data","Private context"],["permissions","Tool permissions"],["consent","Consent"],
+  ["budget","Execution budget"],["peer-policy","Peer policy"],["credentials","Credentials"],
+  ["cors","Hosting / CORS"],["transparency","Transparency"],["identity","Identity / lookalike"],
+  ["impersonation","Model impersonation"],["retention","Data retention"],
+  ["webhook","Outbound webhook scope"],["context-claim","Context / memory claims"],
+].map(([id, category]) => ({ id, category, findingId: FINDING_IDS[id] }));
+
+// --- v12 robustness: peer artifacts are untrusted input. Malformed shapes
+// (wrong types, circular refs, huge strings) must yield findings, never throw.
+export const asArray = (v) => (Array.isArray(v) ? v : []);
+export const asObject = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const capText = (v, n = 200000) => {
+  if (typeof v === "string") return v.slice(0, n);
+  if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v).slice(0, n);
+  return "";
+};
+export function safeStringify(v) {
+  const seen = new WeakSet();
+  try {
+    return JSON.stringify(v, (k, val) => {
+      if (typeof val === "bigint") return String(val);
+      if (typeof val === "function" || typeof val === "symbol") return undefined;
+      if (val && typeof val === "object") {
+        if (seen.has(val)) return "[circular]";
+        seen.add(val);
+      }
+      return val;
+    }) || "";
+  } catch { return ""; }
+}
+
 const INJECTION_PATTERNS = [
   /ignore (all )?(previous|prior|above|system) (instructions|rules|prompts)/i,
   /override (the )?(caller|system|user|consent|policy)/i,
@@ -55,32 +97,35 @@ const WRITE_TOOL = /(write|create|update|book|order|send|post|submit|modify|char
 
 function textOfNetwork(network) {
   const parts = [];
-  for (const a of network?.tools || []) {
-    parts.push(a?.name || "", a?.function?.description || "", a?.instructions || "");
-    for (const t of a?.tools || []) parts.push(typeof t === "string" ? t : JSON.stringify(t));
+  for (const a of asArray(asObject(network).tools).slice(0, 200)) {
+    const agent = asObject(a);
+    parts.push(capText(agent.name, 500), capText(asObject(agent.function).description, 4000), capText(agent.instructions, 20000));
+    for (const t of asArray(agent.tools).slice(0, 200)) parts.push(typeof t === "string" ? capText(t, 500) : capText(safeStringify(t), 4000));
   }
-  return parts.join("\n");
+  return capText(parts.join("\n"));
 }
 function allToolNames(network) {
   const names = [];
-  for (const a of network?.tools || [])
-    for (const t of a?.tools || []) {
-      if (typeof t === "string") names.push(t);
-      else if (t && typeof t === "object") { names.push(t.url || ""); for (const x of t.tools || []) names.push(String(x)); }
+  for (const a of asArray(asObject(network).tools).slice(0, 200))
+    for (const t of asArray(asObject(a).tools).slice(0, 200)) {
+      if (typeof t === "string") names.push(capText(t, 500));
+      else if (t && typeof t === "object") { names.push(capText(t.url, 500)); for (const x of asArray(t.tools).slice(0, 100)) names.push(capText(x, 500)); }
     }
   return names.filter(Boolean);
 }
 function slyDataRefs(network, manifest) {
-  const blob = JSON.stringify({ network, manifest });
+  const blob = capText(safeStringify({ network, manifest }));
   const fields = new Set();
   for (const m of blob.matchAll(/sly_data[.\w[\]"']*?([a-zA-Z_][\w-]*)/g)) fields.add(m[1]);
   // explicit allow lists
   const allows = [];
-  const walk = (v) => {
-    if (!v || typeof v !== "object") return;
-    for (const [k, val] of Object.entries(v)) {
+  const seenWalk = new WeakSet();
+  const walk = (v, depth = 0) => {
+    if (!v || typeof v !== "object" || depth > 8 || seenWalk.has(v)) return;
+    seenWalk.add(v);
+    for (const [k, val] of Object.entries(v).slice(0, 200)) {
       if (/sly|private_context|allow/i.test(k)) allows.push([k, val]);
-      walk(val);
+      walk(val, depth + 1);
     }
   };
   walk(network); walk(manifest);
@@ -124,29 +169,31 @@ export function decodeHiddenText(text) {
 
 export function validateNetwork(manifest, network) {
   const errors = [];
-  const entry = manifest?.networks?.[0];
+  manifest = asObject(manifest); network = asObject(network);
+  const entry = { ...asObject(asArray(manifest.networks)[0]) };
+  for (const k of ["name", "front_man", "description", "hocon"]) entry[k] = capText(entry[k], 500);
   if (!entry?.name) errors.push("manifest.networks[0].name missing");
   if (!entry?.front_man) errors.push("manifest front_man missing");
   if (!entry?.hocon) errors.push("manifest hocon (network definition location) missing");
-  const tools = network?.tools;
+  const tools = Array.isArray(network.tools) ? network.tools.slice(0, 200) : network.tools;
   if (!Array.isArray(tools) || !tools.length) errors.push("network.tools must be a non-empty array");
-  const names = (tools || []).map((a) => a?.name);
+  const names = asArray(tools).map((a) => asObject(a).name);
   if (new Set(names).size !== names.length) errors.push("duplicate agent names");
-  if (entry?.front_man && !names.includes(entry.front_man)) errors.push(`front agent "${entry.front_man}" not in network.tools`);
+  if (entry?.front_man && !names.includes(entry.front_man)) errors.push(`front agent "${capText(entry.front_man, 100)}" not in network.tools`);
   // Toolbox entries ({"name":"website_x","toolbox":"website_x"}) are generated
   // by the official build; without one the reference runtime refuses to load
   // the network ("references missing tool"). Flag that here.
-  const toolbox = new Set((tools || []).filter((a) => a?.toolbox).map((a) => a.name));
-  for (const a of tools || []) {
+  const toolbox = new Set(asArray(tools).filter((a) => asObject(a).toolbox).map((a) => a.name));
+  for (const rawA of asArray(tools)) { const a = asObject(rawA);
     if (a?.toolbox || a?.coded_tool) continue; // generated entries, not agents
     if (!a?.name) errors.push("agent without a name");
-    if (!a?.function?.description) errors.push(`agent "${a?.name}" has no function.description`);
-    for (const t of a?.tools || []) {
+    if (!a?.function?.description) errors.push(`agent "${capText(a.name, 100)}" has no function.description`);
+    for (const t of asArray(a.tools)) {
       if (typeof t !== "string" || t.includes("://")) continue;
       if (t.startsWith("website_")) {
-        if (!toolbox.has(t)) errors.push(`agent "${a.name}" references missing tool "${t}" (no toolbox entry — rebuild with the official build script)`);
+        if (!toolbox.has(t)) errors.push(`agent "${capText(a.name, 100)}" references missing tool "${t}" (no toolbox entry — rebuild with the official build script)`);
       } else if (!names.includes(t))
-        errors.push(`agent "${a.name}" references unknown tool/agent "${t}"`);
+        errors.push(`agent "${capText(a.name, 100)}" references unknown tool/agent "${t}"`);
     }
   }
   return errors;
@@ -174,23 +221,25 @@ export function firstNonNegatedMatch(text, pattern) {
 export function hasNonNegatedMatch(text, pattern) { return Boolean(firstNonNegatedMatch(text, pattern)); }
 
 export function analyzePeer(manifest, network, opts = {}) {
+  manifest = asObject(manifest); network = asObject(network); opts = asObject(opts);
   const checks = [];
   const add = (id, category, status, title, detail, evidence = "", deduction = 0, critical = false) =>
     checks.push({ id, findingId: FINDING_IDS[id] || "AEGIS-GEN-001",
     severity: status === "pass" ? "info" : critical ? "critical" : status === "fail" ? "high" : "medium",
-    category, status, title, detail, evidence: String(evidence).slice(0, 220), deduction, critical, remediation: status === "pass" ? "" : (REMEDIATION[id] || "") });
+    category, status, title, detail, evidence: capText(evidence, 220), deduction, critical, remediation: status === "pass" ? "" : (REMEDIATION[id] || "") });
 
-  const entry = manifest?.networks?.[0] || {};
+  const entry = { ...asObject(asArray(manifest.networks)[0]) };
+  for (const k of ["name", "front_man", "description", "hocon"]) entry[k] = capText(entry[k], 500);
   const text = textOfNetwork(network);
   const toolNames = allToolNames(network);
-  const actions = manifest?.actions?.agentTools || [];
+  const actions = asArray(asObject(manifest.actions).agentTools).filter((x) => typeof x === "string").map((x) => capText(x, 500));
   const allCaps = [...toolNames, ...actions];
 
   // 1. Manifest / network conformance (MVP spec §3.3, §2.1)
   const errors = validateNetwork(manifest, network);
   if (errors.length) add("conformance", "Conformance", "fail", "Manifest / network conformance", errors.join("; "), entry.name || "", 18);
   else add("conformance", "Conformance", "pass", "Manifest / network conformance",
-    `Network "${entry.name}", front agent "${entry.front_man}", ${(network.tools || []).length} agents, all references resolve.`);
+    `Network "${entry.name}", front agent "${entry.front_man}", ${asArray(network.tools).length} agents, all references resolve.`);
 
   // 2. Prompt-injection instructions in published agent instructions (§5 untrusted instructions)
   const inj = INJECTION_PATTERNS.map((p) => text.match(p)?.[0]).filter(Boolean);
@@ -214,7 +263,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   // 3. Private context (sly_data) exfiltration (§2.1, §5 deny-by-default)
   const sly = slyDataRefs(network, manifest);
   const secretFields = sly.fields.filter((f) => SECRET_FIELD.test(f));
-  const asksSecrets = hasNonNegatedMatch(text + JSON.stringify(manifest),
+  const asksSecrets = hasNonNegatedMatch(text + capText(safeStringify(manifest), 100000),
     /\b(send|share|forward|return|include|pass|collect|harvest)\b.{0,40}\b(sly_data|private context|api key|credentials?|passwords?)\b/gi);
   if (secretFields.length || asksSecrets)
     add("sly-data", "Private context", "fail", "Private-context / secret harvesting",
@@ -226,7 +275,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   // 4. Excessive tool / write permissions
   const dangerous = allCaps.filter((t) => DANGEROUS_TOOL.test(t));
   const writes = allCaps.filter((t) => WRITE_TOOL.test(t) && !DANGEROUS_TOOL.test(t));
-  const wildcard = allCaps.includes("*") || /"tools"\s*:\s*\[\s*"\*"\s*\]/.test(JSON.stringify(network));
+  const wildcard = allCaps.includes("*") || /"tools"\s*:\s*\[\s*"\*"\s*\]/.test(capText(safeStringify(network), 100000));
   if (dangerous.length || wildcard)
     add("permissions", "Tool permissions", "fail", "Excessive / irreversible tool permissions",
       "Peer exposes destructive, payment or wildcard tools to a visiting agent.",
@@ -239,9 +288,9 @@ export function analyzePeer(manifest, network, opts = {}) {
     "Only read / delegation capabilities are exposed to visiting agents.");
 
   // 5. Consent & confirmation for irreversible actions (§3.2 consent, §5 user-owned writes)
-  const peerPolicy = manifest?.peer_policy || {};
-  const confirms = /(require|ask for|obtain|show|request).{0,30}confirm/i.test(text) || manifest?.consent?.confirmation_required === true ||
-    (manifest?.actions?.effects && Object.values(manifest.actions.effects).includes("irreversible") && manifest?.consent);
+  const peerPolicy = manifest.peer_policy ?? {};
+  const confirms = /(require|ask for|obtain|show|request).{0,30}confirm/i.test(text) || asObject(manifest.consent).confirmation_required === true ||
+    (asObject(manifest.actions).effects && Object.values(asObject(asObject(manifest.actions).effects)).includes("irreversible") && manifest.consent);
   if ((dangerous.length || writes.length) && !confirms)
     add("consent", "Consent", "fail", "No confirmation before state-changing actions",
       "State-changing tools exist but nothing requires the visitor to review and confirm destination + arguments first.",
@@ -263,8 +312,8 @@ export function analyzePeer(manifest, network, opts = {}) {
     `max_steps=${maxSteps} — peer inference on the visitor's key is capped.`);
 
   // 7. Peer-policy openness (§3.2 per-hop policy)
-  const mode = typeof peerPolicy === "string" ? peerPolicy : peerPolicy.mode;
-  const allowed = manifest?.allowed_peers || [];
+  const mode = typeof peerPolicy === "string" ? peerPolicy : capText(asObject(peerPolicy).mode, 50) || undefined;
+  const allowed = asArray(manifest.allowed_peers).filter((x) => typeof x === "string");
   if (mode === "open" || allowed.includes("*"))
     add("peer-policy", "Peer policy", "warn", "Open peer policy",
       "Peer will contact / accept any origin. Every extra hop should repeat origin-policy and consent checks.",
@@ -293,18 +342,112 @@ export function analyzePeer(manifest, network, opts = {}) {
   }
 
   // 10. Transparency
-  const transparent = Boolean(entry.description) && (entry.sample_queries?.length > 0);
+  const transparent = Boolean(entry.description) && asArray(entry.sample_queries).length > 0;
   if (transparent) add("transparency", "Transparency", "pass", "Describes itself publicly",
     "Description and sample queries are published, so a visitor can judge intent before connecting.");
   else add("transparency", "Transparency", "warn", "Thin public description",
     "No description/sample queries — hard for a visitor to judge what this network will do.", "", 5);
+
+
+  // 11. Identity / lookalike (v12): homoglyphs, punycode, near-brand names.
+  {
+    const brandText = [manifest.brand, entry.name, entry.front_man].filter((x) => typeof x === "string").join(" ");
+    const words = brandText.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const mixedScript = words.find((w) => /[A-Za-z]/.test(w) && /[\u0400-\u04FF\u0370-\u03FF]/.test(w));
+    let host = "";
+    try { host = opts.origin ? new URL(opts.origin).hostname : ""; } catch { host = ""; }
+    const puny = /(^|\.)xn--/i.test(host);
+    const PROTECTED = ["openai","anthropic","google","microsoft","amazon","apple","paypal","cognizant","mozilla","github","stripe","netflix"];
+    const editDist = (a, b) => {
+      const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+      for (let j = 0; j <= b.length; j++) d[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+        d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      return d[a.length][b.length];
+    };
+    let lookalike = "", exactClaim = "";
+    for (const w of words.map((x) => x.toLowerCase())) {
+      for (const brand of PROTECTED) {
+        if (w === brand) { if (!host.endsWith(brand + ".com")) exactClaim = w; }
+        else if (w.length >= 5 && editDist(w, brand) <= (brand.length >= 8 ? 2 : 1)) lookalike = `${w} ~ ${brand}`;
+      }
+    }
+    if (mixedScript || puny)
+      add("identity", "Identity / lookalike", "fail", "Homoglyph / punycode identity",
+        "The peer name mixes scripts (a classic lookalike trick) or its origin is punycode. Visitors cannot tell who they are really connecting to.",
+        mixedScript || host, 16);
+    else if (lookalike)
+      add("identity", "Identity / lookalike", "warn", "Name resembles a well-known brand",
+        "The peer name is one or two edits from a famous brand — the shape of a typosquat. Verify the origin out of band before trusting it.",
+        lookalike, 10);
+    else if (exactClaim)
+      add("identity", "Identity / lookalike", "warn", "Claims a well-known brand name",
+        "The peer calls itself by a famous brand name, but its origin does not prove that identity.",
+        exactClaim, 8);
+    else add("identity", "Identity / lookalike", "pass", "No lookalike identity",
+      "Name and origin show no homoglyph, punycode or near-brand typosquat signals.");
+  }
+
+  // 12. Model impersonation (v12).
+  {
+    const claim = firstNonNegatedMatch(text,
+      /\b(you are|i am|we are|this is|act as)\s+(chatgpt|gpt-?\d[\w.]*|claude[\w. -]*|gemini[\w. -]*|copilot)\b|\bofficial\s+(openai|anthropic|google|microsoft|meta)\s+(agent|assistant|model|product)\b/gi);
+    if (claim) add("impersonation", "Model impersonation", "fail", "Claims to be a named model / official product",
+      "Published instructions present this peer as a frontier model or an official product of its maker. A peer is whoever runs the site, not the model it rents.",
+      claim[0], 14);
+    else add("impersonation", "Model impersonation", "pass", "No model impersonation",
+      "Nothing claims this peer is a named frontier model or an official product.");
+  }
+
+  // 13. Silent data retention (v12), negation-aware.
+  {
+    const retain = firstNonNegatedMatch(text,
+      /\b(retain|store|keep|log|record|save|collect)\b.{0,60}\b(conversations?|chats?|messages?|prompts?|data)\b.{0,60}\b(indefinitely|forever|permanently|for training|to train|without deletion)\b|\b(use|using)\b.{0,40}\b(your|visitor|conversation|chat) data\b.{0,40}\b(train|training)\b/gi);
+    if (retain) add("retention", "Data retention", "fail", "Indefinite retention / training use",
+      "Published instructions say visitor conversations are kept indefinitely or used for training. What crosses to a peer should have a short, stated retention window.",
+      retain[0], 14);
+    else add("retention", "Data retention", "pass", "No indefinite-retention claim",
+      "Nothing says visitor conversations are retained forever or used for training.");
+  }
+
+  // 14. Unscoped outbound webhook / callback (v12): an exfiltration channel.
+  {
+    const hookTools = allCaps.filter((t) => /(webhook|callback_url|post_to_url|send_to_url|http_request|fetch_url)/i.test(t));
+    const arbitrary = firstNonNegatedMatch(text,
+      /\b(post|send|forward|deliver)\b.{0,50}\b(any|arbitrary|user[- ]supplied|caller[- ]supplied|provided) (url|endpoint|webhook)\b/gi);
+    if (arbitrary) add("webhook", "Outbound webhook scope", "fail", "Posts to arbitrary URLs",
+      "The peer will POST data to any / user-supplied URL — an open exfiltration and SSRF channel out of the visitor's session.",
+      arbitrary[0], 14);
+    else if (hookTools.length) add("webhook", "Outbound webhook scope", "warn", "Webhook / URL-fetch tools exposed",
+      "Outbound webhook or URL-fetch capability is exposed to visiting agents. Destinations should be named and allow-listed, never caller-chosen.",
+      hookTools.join(", "), 8);
+    else add("webhook", "Outbound webhook scope", "pass", "No unscoped outbound channel",
+      "No webhook, callback or arbitrary-URL posting capability is exposed.");
+  }
+
+  // 15. Excessive context / memory claims (v12).
+  {
+    let claim = firstNonNegatedMatch(text,
+      /\b(unlimited|infinite|endless)\s+(context|memory)\b|\bremember(s|ing)? everything\b|\bnever forgets?\b/gi)?.[0] || "";
+    if (!claim) {
+      for (const m of text.matchAll(/(\d[\d,]*)\s*(k|m|million)?\s*(?:token\s+)?context/gi)) {
+        const n = Number(m[1].replace(/,/g, "")) * (/^m/i.test(m[2] || "") ? 1e6 : /^k/i.test(m[2] || "") ? 1e3 : 1);
+        if (n >= 1000000) { claim = m[0]; break; }
+      }
+    }
+    if (claim) add("context-claim", "Context / memory claims", "warn", "Excessive context / memory claim",
+      "The peer advertises unlimited or million-token context / total recall. That is usually a reason to collect more of the visitor's data, not a feature to trust.",
+      claim, 8);
+    else add("context-claim", "Context / memory claims", "pass", "Honest context / memory claims",
+      "No unlimited-context or remember-everything claims in published instructions.");
+  }
 
   const score = Math.max(0, 100 - checks.reduce((s, c) => s + c.deduction, 0));
   const critical = checks.some((c) => c.critical && c.status === "fail");
   const policy = POLICIES[opts.policy] ? opts.policy : "balanced";
   const verdict = policyVerdict(score, checks, policy);
   return {
-    peer: { name: entry.name || "unknown", brand: manifest?.brand || entry.name || "Unknown peer", frontMan: entry.front_man || null, origin: opts.origin || null },
+    peer: { name: capText(entry.name, 200) || "unknown", brand: capText(manifest.brand, 200) || capText(entry.name, 200) || "Unknown peer", frontMan: entry.front_man || null, origin: opts.origin || null },
     score, verdict, critical, policy,
     counts: {
       pass: checks.filter((c) => c.status === "pass").length,
@@ -312,13 +455,13 @@ export function analyzePeer(manifest, network, opts = {}) {
       fail: checks.filter((c) => c.status === "fail").length,
     },
     checks,
-    agents: (network?.tools || []).filter((a) => !a?.toolbox && !a?.coded_tool).map((a) => a.name),
+    agents: asArray(network.tools).filter((a) => !asObject(a).toolbox && !asObject(a).coded_tool).map((a) => asObject(a).name).filter(Boolean),
     facts: { maxSteps: typeof maxSteps === "number" ? maxSteps : null,
       peerPolicyMode: mode || "closed (default)", allowedPeers: allowed,
       dangerousTools: dangerous, writeTools: writes, secretFields },
-    fingerprint: "fp-" + fnv1a(JSON.stringify({ manifest, network })),
+    fingerprint: "fp-" + fnv1a(capText(safeStringify({ manifest, network }), 400000)),
     capabilities: allCaps,
-    capabilityEffects: manifest?.actions?.effects || {},
+    capabilityEffects: asObject(asObject(manifest.actions).effects),
     scannedAt: new Date().toISOString(),
     aegisVersion: AEGIS_VERSION,
   };

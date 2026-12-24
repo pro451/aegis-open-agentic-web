@@ -13,7 +13,7 @@ export const STORY_SCENES = [
     caption: "Your agent is about to visit another website's agent. It will run in your browser, on your key. The only question that matters: should it be trusted?" },
   { id: "papers", seconds: 8, action: "scan-safe", target: "#result-panel",
     title: "First, a peer with clean papers",
-    caption: "Harbor Library publishes its manifest and network. Aegis reads the papers before any connection — eleven checks, evidence in the margin." },
+    caption: "Harbor Library publishes its manifest and network. Aegis reads the papers before any connection — sixteen checks, evidence in the margin." },
   { id: "stamp-allow", seconds: 7, action: "show-report", target: "#result-panel",
     title: "Stamped: ALLOW",
     caption: "100 out of 100. Read-only tools, bounded steps, closed peer policy. Trust is earned here, not assumed." },

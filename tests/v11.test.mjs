@@ -100,18 +100,18 @@ test("v11 PWA: manifest installable, SW network-first HTML + versioned cache", a
   assert.ok(manifest.icons.some((i) => i.sizes === "512x512"));
   assert.equal(manifest.theme_color, "#f6f1e5");
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.match(sw, /aegis-v11/);
+  assert.match(sw, /aegis-v12/);
   assert.match(sw, /skipWaiting/); assert.match(sw, /clients\.claim/);
   assert.match(sw, /peers\/safe-peer\/agent-manifest\.json/);
   assert.match(sw, /peers\/malicious-peer\/totallysafe_deals\.network\.json/);
   assert.match(sw, /url\.origin !== self\.location\.origin/); // peers/LLM never cached
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(index, /rel="manifest" href="\.\/manifest\.webmanifest"/);
-  assert.match(index, /styles\.css\?v=11/); assert.match(index, /app\.js\?v=11/);
+  assert.match(index, /styles\.css\?v=12/); assert.match(index, /app\.js\?v=12/);
   assert.doesNotMatch(index, /\?v=(9|10)["']/);
   for (const id of ["btn-story", "story-bar", "story-pause", "story-skip", "compare-diff",
     "policy-builder-panel", "pb-min-score", "pb-rules", "btn-evidence-bundle",
     "reduced-data", "report-skeleton"])
     assert.ok(index.includes(`id="${id}"`), id);
-  assert.equal(AEGIS_VERSION, "11.0.0");
+  assert.equal(AEGIS_VERSION, "12.0.0");
 });

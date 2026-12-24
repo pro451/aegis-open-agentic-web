@@ -24,7 +24,10 @@ website whose bridge shares its scan/quote reads with any peer site.
    conformance (incl. missing `website_*` toolbox entries), prompt injection,
    **hidden text** (Unicode-tag / zero-width / bidi / base64 payloads decoded),
    `sly_data` secret harvesting, excessive tool permissions, missing confirmation,
-   token burn, peer-policy openness, credential solicitation, CORS, transparency.
+   token burn, peer-policy openness, credential solicitation, CORS, transparency,
+   identity/lookalike (homoglyph/punycode/typosquat), model impersonation, silent
+   data retention, unscoped outbound webhooks, excessive context/memory claims
+   (sixteen checks total).
    Every finding carries an `AEGIS-…` ID, quoted evidence and a how-to-fix.
 3. Returns a **0–100 score**, **ALLOW / WARN / BLOCK** under Strict/Balanced/Developer
    policy, and a **SHA-256 consent receipt**.
@@ -44,6 +47,23 @@ runtime and bridge — scans **100/100 ALLOW** ($0.015/session read-only quote).
 pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis scans
 itself at 100/100.
 
+
+## v12: detector depth, fuzz hardening, submission readiness
+
+Five new checks (sixteen total): **identity/lookalike** `AEGIS-ID-001`
+(homoglyph mixed-script names, punycode origins, near-brand typosquats),
+**model impersonation** `AEGIS-ID-002`, **silent retention** `AEGIS-DATA-002`
+(indefinite/training use, negation-aware), **unscoped webhook** `AEGIS-PERM-002`
+(arbitrary-URL POST = exfiltration channel), **excessive context claims**
+`AEGIS-BUDGET-002`. Safe/self stay **100 ALLOW 16/16**, malicious stays
+**0 BLOCK** (8 pass / 1 warn / 7 fail). Malformed peer artifacts are fuzz-hardened:
+600 seeded mutation cases plus circular/huge/wrong-type inputs degrade to
+findings, never crashes. Hero reordered for the first ten seconds (one primary
+CTA + story choice above the certificates; marginalia desktop-only). Editorial
+`404.html`, `robots.txt`, `sitemap.xml`, complete OG/Twitter/robots meta.
+`DEVPOST.md` is paste-ready end to end (incl. 90-second video script + shot
+list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 12.0.0,
+cache-bust `?v=12`. **76 tests pass.**
 
 ## v11: story, diff, policy builder, evidence bundle, offline PWA
 

@@ -547,3 +547,30 @@ body.reduced-data *{animation-duration:.001s!important}
   #story-caption{font-size:16px}
 }
 @media print{#story-panel,#policy-builder-panel,.story-bar,.micro-row{display:none!important}}
+
+/* ---- v12: first-10-seconds hero + polish ---- */
+.hero-choice{font:italic 400 16.5px/1.5 var(--serif);color:var(--ink2);margin:30px 0 0;max-width:38em}
+.hero-choice b{color:var(--ink)}
+.hero-actions{margin-top:14px}
+.hero-actions .primary{padding:16px 24px;font-size:13.5px}
+.hero-self{border-color:transparent!important;text-decoration:underline;text-underline-offset:4px;padding-left:6px;padding-right:6px}
+.hero-self:hover{background:transparent;color:var(--stamp)}
+.verdict-strip{margin-top:26px}
+.verdict-card .verdict{vertical-align:14px}
+.panel h2{line-height:1.15}
+footer .colophon{gap:28px}
+@media(max-width:640px){
+  /* Above the fold on a phone: headline, lede, one primary CTA, story choice,
+     then certificates. Marginalia is desktop charm; it waits below. */
+  .marginalia{display:none}
+  .hero{padding-top:20px}
+  .eyebrow{margin-bottom:18px;font-size:10.5px}
+  .lede{margin-top:18px}
+  .hero-choice{margin-top:22px;font-size:15.5px}
+  .hero-actions{grid-template-columns:1fr 1fr;margin-top:12px}
+  .hero-actions .primary{grid-column:1/-1;min-height:56px}
+  .hero-actions .hero-self{grid-column:1/-1;min-height:44px;justify-content:center}
+  .verdict-strip{margin-top:20px}
+  .proof-line{font-size:13px}
+}
+@media print{.hero-choice{display:none}}

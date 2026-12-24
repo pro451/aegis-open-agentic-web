@@ -98,17 +98,17 @@ test("v10 shareable report link round-trips and rejects garbage", async () => {
   assert.match(hash, /^#report=[A-Za-z0-9_-]+$/);
   const back = decodeReportShare("https://example.test/" + hash);
   assert.equal(back.score, 100); assert.equal(back.verdict, "ALLOW");
-  assert.equal(back.checks.length, 11);
+  assert.equal(back.checks.length, 16);
   assert.equal(decodeReportShare("#report=!!!"), null);
   assert.equal(decodeReportShare("#api-panel"), null);
 });
 
 test("v10 versions + cache-bust + no-cache meta", async () => {
-  assert.equal(SDK_VERSION, "11.0.0");
-  assert.equal(AEGIS_VERSION, "11.0.0");
+  assert.equal(SDK_VERSION, "12.0.0");
+  assert.equal(AEGIS_VERSION, "12.0.0");
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(index, /styles\.css\?v=11/);
-  assert.match(index, /app\.js\?v=11/);
+  assert.match(index, /styles\.css\?v=12/);
+  assert.match(index, /app\.js\?v=12/);
   assert.match(index, /http-equiv="Cache-Control" content="no-cache"/);
   assert.match(index, /id="timeline-range"/);
   assert.doesNotMatch(index, /\?v=9["']/);

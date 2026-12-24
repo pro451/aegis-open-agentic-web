@@ -1,0 +1,7 @@
+# Aegis — trust firewall for the open agentic web
+# Public artifacts (manifest, network, SDK) are meant to be fetched by
+# caller sites and crawlers alike; that is the point of the open agentic web.
+User-agent: *
+Allow: /
+
+Sitemap: https://pro451.github.io/aegis-open-agentic-web/sitemap.xml

@@ -1,3 +1,25 @@
+# Aegis v12 — final screenshot list (Devpost gallery order)
+
+Capture after v12 deploy: desktop 1440x900, phone 390x844. Hard-refresh first,
+wait for animations (or emulate reduced motion). Never screenshot an empty
+API-key field. Captions are paste-ready in DEVPOST.md (Gallery captions).
+
+| # | Shot | How to get it |
+|---|---|---|
+| 1 | Hero certificates | Load `/` — CTA + 100 vs 0 in first screen |
+| 2 | BLOCK report | Run live demo -> TotallySafe report, findings visible |
+| 3 | Story mode | Begin the story, scene 4-5 caption bar |
+| 4 | Compare diff | After demo, comparison panel winner stamp |
+| 5 | UNINSURABLE quote | Malicious scan -> grant/quote card |
+| 6 | Timeline scrubber | Drift panel -> drag to v4 (BLOCK, REVOKED) |
+| 7 | Policy builder | Malicious scan -> builder PASS/FAIL rules |
+| 8 | API playground + key | Generate test key -> use -> run scan preset, scope PASS |
+| 9 | Canary caught | Canary panel -> probe TotallySafe Deals |
+| 10 | Phone hero | 390x844 load, certificates + CTA above fold |
+
+---
+## Archive shot lists (v11 and earlier)
+
 # Aegis v11 — screenshot shot list & captions
 
 Capture at 1440×900 and 390×844 after deploying v8 (visual verification was not
