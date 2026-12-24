@@ -2,6 +2,7 @@ import { analyzePeer, fetchPeer, consentReceipt, normalizePeerUrl, POLICIES, mak
 import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trust/aegis-actions-core.js";
 import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippet, widgetSnippet, scopeLine } from "./sdk/playground.js";
 import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
+import { STORY_SCENES, STORY_TOTAL_SECONDS, diffPeers, buildCustomPolicy, buildEvidenceBundle } from "./trust/aegis-v11.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -9,6 +10,7 @@ const icon = (name, cls = "icon") => `<svg class="${cls}" aria-hidden="true" foc
 let lastReport = null;
 let lastBadge = null;
 let lastQuote = null;
+let lastReceipt = null;
 let lastArtifacts = {}; // label -> {manifest, network, report}
 const reports = {};
 const HISTORY_KEY = "aegis-history-v1";
@@ -24,6 +26,7 @@ const DEMO = {
 };
 
 async function scan(base, label) {
+  $("#report-skeleton")?.classList.remove("hidden");
   setStatus(`Fetching public manifest + network from ${base} …`);
   const { manifest, network, corsAllowOrigin, origin } = await fetchPeer(base, fetch, { requireHttps: true });
   const report = analyzePeer(manifest, network, { corsAllowOrigin, origin, policy });
@@ -31,6 +34,7 @@ async function scan(base, label) {
   setLastScanSummary(summarizeReport(report));
   recordHistory(report);
   renderReport(report);
+  $("#report-skeleton")?.classList.add("hidden");
   setStatus(`Scanned ${report.peer.brand}: ${report.score}/100 ${report.verdict} under ${POLICIES[policy].label} policy.`, report.verdict === "BLOCK" ? "error" : "ok");
   return report;
 }
@@ -121,13 +125,27 @@ function renderReport(report) {
   $("#receipt-box").classList.add("hidden");
   renderBadge(report);
   renderGrant(report);
+  if (typeof renderPolicyBuilder === "function") renderPolicyBuilder();
   $("#result-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 }
 
 function renderCompare(a = reports.safe, b = reports.malicious) {
   if (!a || !b) return;
   $("#compare-panel").classList.remove("hidden");
-  const rows = compareReports(a, b).map((r) => `<tr><td>${esc(r.category)}</td><td>${esc(r.a)}</td><td>${esc(r.b)}</td></tr>`).join("");
+  const changedIds = new Set(diffPeers(a, b).changedFindings.map((f) => f.category));
+  const rows = compareReports(a, b).map((r) => `<tr${changedIds.has(r.category) ? ' class="diff-changed"' : ""}><td>${esc(r.category)}</td><td>${esc(r.a)}</td><td>${esc(r.b)}</td></tr>`).join("");
+  const diff = diffPeers(a, b);
+  const list = (items, empty) => items.length ? `<ul>${items.map((t) => `<li><code>${esc(t)}</code></li>`).join("")}</ul>` : `<p class="muted">${empty}</p>`;
+  $("#compare-diff").innerHTML = `
+    <span class="winner-stamp ${diff.winner === "a" ? a.verdict : diff.winner === "b" ? b.verdict : "WARN"}">${esc(diff.winnerStamp)}</span>
+    <p class="muted">${esc(diff.summary)} Changed checks are highlighted in the ledger below.</p>
+    <div class="diff-grid">
+      <div><h4>Tools only ${esc(a.peer.brand)} exposes</h4>${list(diff.tools.onlyA, "None — no exclusive tools.")}
+        <h4>Irreversible</h4>${list(diff.permissions.a.irreversible, "None.")}</div>
+      <div><h4>Tools only ${esc(b.peer.brand)} exposes</h4>${list(diff.tools.onlyB, "None — no exclusive tools.")}
+        <h4>Irreversible</h4>${list(diff.permissions.b.irreversible, "None.")}</div>
+    </div>
+    <p class="muted">Shared tools: ${diff.tools.common.length ? diff.tools.common.map((t) => `<code>${esc(t)}</code>`).join(" ") : "none"}.</p>`;
   $("#compare-table").innerHTML = `<div class="table-wrap"><table>
     <tr><th></th><th>${esc(a.peer.brand)} — ${a.score}/100 · ${a.verdict}</th><th>${esc(b.peer.brand)} — ${b.score}/100 · ${b.verdict}</th></tr>
     ${rows}</table></div>
@@ -142,7 +160,7 @@ async function renderBadge(report) {
 }
 function renderHistory() {
   const list = $("#history-list"); if (!list) return;
-  if (!history.length) { list.innerHTML = `<p class="muted">No scans yet — run the live demo above.</p>`; }
+  if (!history.length) { list.innerHTML = `<div class="empty-state">The ledger is blank. Run the live demo or the 60-second story, and every peer you inspect will be filed here.</div>`; }
   else list.innerHTML = history.map((h, i) => `<div class="history-item"><span class="verdict ${h.report.verdict}">${icon(h.report.verdict === "BLOCK" ? "ban" : h.report.verdict === "WARN" ? "alert" : "shield-check")}${h.report.score} ${h.report.verdict}</span><div><b>${esc(h.report.peer.brand)}</b><small>${esc(h.scannedAt.slice(0,16).replace("T"," "))} · ${esc(h.policy)} policy</small></div><button class="ghost" data-history="${i}">Re-open</button></div>`).join("");
   list.querySelectorAll("[data-history]").forEach((b) => b.addEventListener("click", () => renderReport(history[Number(b.dataset.history)].report)));
   for (const sel of ["#compare-a", "#compare-b"]) {
@@ -198,7 +216,7 @@ $("#btn-decide").addEventListener("click", async () => {
   if (!lastReport) return;
   const decision = lastReport.verdict === "BLOCK" ? "blocked"
     : lastReport.verdict === "WARN" ? "warned-allowed" : "allowed";
-  const receipt = await consentReceipt(lastReport, decision);
+  const receipt = await consentReceipt(lastReport, decision); lastReceipt = receipt;
   $("#receipt").textContent = JSON.stringify(receipt, null, 2);
   $("#receipt-box").classList.remove("hidden");
   $("#btn-copy-receipt").onclick = (e) => copyWithFeedback(e.currentTarget, JSON.stringify(receipt, null, 2));
@@ -874,4 +892,174 @@ if (/^#[a-z-]+$/.test(location.hash)) {
     spyLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
   }
 
+})();
+
+// ---- v11: story mode, policy builder, evidence bundle, PWA, micro-polish ----
+(function storyMode() {
+  const bar = $("#story-bar"); if (!bar) return;
+  const listEl = $("#story-scenes");
+  if (listEl) listEl.innerHTML = STORY_SCENES.map((sc, i) =>
+    `<li data-scene="${i}"><span class="scene-no">Scene ${i + 1} · ${sc.seconds}s</span><b>${esc(sc.title)}</b>${esc(sc.caption)}</li>`).join("");
+  let idx = -1, timer = null, paused = false, busy = false;
+  const status = (m) => { const el = $("#story-status"); if (el) el.textContent = m; };
+  async function act(scene) {
+    try {
+      if (scene.action === "scan-safe" && !reports.safe) await scan(DEMO.safe, "safe");
+      else if (scene.action === "scan-malicious" && !reports.malicious) await scan(DEMO.malicious, "malicious");
+      else if (scene.action === "show-compare") {
+        if (!reports.safe) await scan(DEMO.safe, "safe");
+        if (!reports.malicious) await scan(DEMO.malicious, "malicious");
+        renderCompare();
+      } else if (scene.action === "show-grant" && reports.safe) renderReport(reports.safe);
+      else if (scene.action === "show-timeline" && !timelineVersions) await loadTimeline();
+    } catch { /* caption still tells the story; status line reports scan errors */ }
+    document.querySelector(scene.target)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }
+  async function show(i) {
+    clearTimeout(timer);
+    if (i < 0) i = 0;
+    if (i >= STORY_SCENES.length) return end(true);
+    idx = i; paused = false; busy = true;
+    const sc = STORY_SCENES[i];
+    bar.classList.remove("hidden");
+    $("#story-title").textContent = sc.title;
+    $("#story-caption").textContent = sc.caption;
+    $("#story-progress").textContent = `Scene ${i + 1} of ${STORY_SCENES.length} · about ${STORY_TOTAL_SECONDS} seconds in all · Esc leaves`;
+    $("#story-progress-bar").style.width = `${((i + 1) / STORY_SCENES.length) * 100}%`;
+    $("#story-next").textContent = i === STORY_SCENES.length - 1 ? "Finish" : "Next scene";
+    $("#story-pause").textContent = "Pause";
+    listEl?.querySelectorAll("li").forEach((li, j) => li.classList.toggle("active", j === i));
+    status(`Story playing: scene ${i + 1} — ${sc.title}`);
+    await act(sc);
+    busy = false;
+    if (!paused && idx === i) timer = setTimeout(() => show(idx + 1), reducedMotion() ? sc.seconds * 1000 : sc.seconds * 1000);
+  }
+  function end(finished) {
+    clearTimeout(timer); idx = -1; bar.classList.add("hidden");
+    listEl?.querySelectorAll("li").forEach((li) => li.classList.remove("active"));
+    status(finished ? "Story finished. Stamp first, connect second — now scan any peer yourself."
+      : "Story paused where you left it. Begin again any time.");
+    document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0;
+  }
+  const start = () => { tourEnd?.(); show(0); };
+  $("#btn-story")?.addEventListener("click", start);
+  $("#btn-story-start")?.addEventListener("click", start);
+  $("#story-next")?.addEventListener("click", () => { if (!busy) show(idx + 1); });
+  $("#story-back")?.addEventListener("click", () => { if (!busy) show(idx - 1); });
+  $("#story-skip")?.addEventListener("click", () => end(false));
+  $("#story-pause")?.addEventListener("click", (e) => {
+    if (idx < 0) return;
+    paused = !paused;
+    e.currentTarget.textContent = paused ? "Resume" : "Pause";
+    clearTimeout(timer);
+    if (!paused) timer = setTimeout(() => show(idx + 1), STORY_SCENES[idx].seconds * 1000);
+    status(paused ? "Story paused." : "Story resumed.");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (idx < 0) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+    if (e.key === "Escape") end(false);
+    else if (e.key === "ArrowRight" && !busy) show(idx + 1);
+    else if (e.key === "ArrowLeft" && !busy) show(idx - 1);
+  });
+  window.__aegisStory = { start, show, end, get index() { return idx; } };
+})();
+
+let lastCustomPolicy = null;
+function policyBuilderSettings() {
+  return {
+    minScore: Number($("#pb-min-score")?.value ?? 80),
+    budgetCap: Number($("#pb-budget")?.value ?? 20),
+    blockedTools: String($("#pb-blocked")?.value || "").split(",").map((t) => t.trim()).filter(Boolean),
+    consentRequired: $("#pb-consent")?.checked !== false,
+    blockCritical: $("#pb-critical")?.checked !== false,
+    allowWrites: $("#pb-writes")?.checked === true,
+  };
+}
+function renderPolicyBuilder() {
+  if (!$("#pb-json")) return;
+  const built = buildCustomPolicy(policyBuilderSettings(), lastReport);
+  lastCustomPolicy = built;
+  $("#pb-min-score-out").textContent = built.evaluation.settings.minScore;
+  $("#pb-budget-out").textContent = built.evaluation.settings.budgetCap;
+  $("#pb-json").value = JSON.stringify(built.policy, null, 2);
+  $("#pb-yaml").value = built.yaml;
+  $("#pb-valid").textContent = built.valid.valid
+    ? `Valid aegis-policy/v1 · ${built.policy.policyId}` : "Invalid: " + built.valid.errors.join("; ");
+  const verdict = $("#pb-verdict");
+  if (!lastReport) {
+    verdict.textContent = "Your policy is written below. Scan a peer above, then test it against your rules here.";
+    verdict.className = "status";
+  } else {
+    verdict.textContent = `${lastReport.peer.brand} under your policy: ${built.evaluation.decision}`
+      + (built.evaluation.failed.length ? ` — failed rule(s): ${built.evaluation.failed.join(", ")}.` : " — every rule passes.");
+    verdict.className = "status " + (built.evaluation.decision === "BLOCK" ? "error" : built.evaluation.decision === "ALLOW" ? "ok" : "");
+  }
+  $("#pb-rules").innerHTML = built.evaluation.rules.map((r) =>
+    `<li class="${r.pass ? "pass" : "fail"}"><span class="rule-mark">${r.pass ? "PASS" : "FAIL"}</span>`
+    + `<span><b>${esc(r.label)}</b><small>${esc(r.detail)}</small></span></li>`).join("");
+}
+["pb-min-score", "pb-budget", "pb-blocked", "pb-consent", "pb-critical", "pb-writes"].forEach((id) =>
+  document.getElementById(id)?.addEventListener("input", renderPolicyBuilder));
+$("#btn-pb-copy")?.addEventListener("click", (e) =>
+  lastCustomPolicy && copyWithFeedback(e.currentTarget, JSON.stringify(lastCustomPolicy.policy, null, 2)));
+$("#btn-pb-download-json")?.addEventListener("click", () =>
+  lastCustomPolicy && download("aegis-custom-policy.json", JSON.stringify(lastCustomPolicy.policy, null, 2), "application/json"));
+$("#btn-pb-download-yaml")?.addEventListener("click", () =>
+  lastCustomPolicy && download("aegis-custom-policy.yaml", lastCustomPolicy.yaml, "text/yaml"));
+renderPolicyBuilder();
+
+async function evidenceBundle() {
+  if (!lastReport) return null;
+  if (!lastBadge) await renderBadge(lastReport);
+  return buildEvidenceBundle({ report: lastReport,
+    policy: lastCustomPolicy?.policy || lastPolicy || null,
+    badge: lastBadge, receipt: lastReceipt, grant: lastGrant?.grant || null });
+}
+$("#btn-evidence-bundle")?.addEventListener("click", async () => {
+  const b = await evidenceBundle(); if (b) download(b.filename, b.html, "text/html");
+});
+$("#btn-evidence-json")?.addEventListener("click", async () => {
+  const b = await evidenceBundle(); if (b) download(b.jsonFilename, b.json, "application/json");
+});
+
+// Reduced-data mode: manual toggle, remembered; honours Save-Data by default.
+(function reducedData() {
+  const box = $("#reduced-data"); if (!box) return;
+  const saved = localStorage.getItem("aegis-reduced-data");
+  const on = saved === "1" || (saved === null && navigator.connection?.saveData === true);
+  box.checked = on; document.body.classList.toggle("reduced-data", on);
+  box.addEventListener("change", () => {
+    document.body.classList.toggle("reduced-data", box.checked);
+    try { localStorage.setItem("aegis-reduced-data", box.checked ? "1" : "0"); } catch {}
+  });
+})();
+
+// Extra keyboard shortcuts (help: ?). Never while typing.
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+  if (e.key === "s") window.__aegisStory?.start();
+  else if (e.key === "d") $("#btn-compare")?.click();
+  else if (e.key === "p") $("#policy-builder-panel")?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  else if (e.key === " " && !$("#story-bar")?.classList.contains("hidden")) {
+    e.preventDefault(); $("#story-pause")?.click();
+  }
+});
+
+// PWA: installable + offline demo. Network-first HTML in sw.js means a
+// new deploy is never stuck behind a stale shell.
+(function pwa() {
+  const el = $("#pwa-status");
+  if (!("serviceWorker" in navigator)) { if (el) el.textContent = "Offline mode needs a service-worker browser."; return; }
+  navigator.serviceWorker.register("./sw.js").then((reg) => {
+    if (el) el.textContent = navigator.onLine
+      ? "Offline-ready: the demo peers and workbench are cached for install."
+      : "You are offline — the cached demo still runs.";
+    reg.addEventListener("updatefound", () => {
+      if (el) el.textContent = "A new edition of Aegis is downloading; it takes over on next load.";
+    });
+  }).catch(() => { if (el) el.textContent = "Offline cache could not start here; the workbench still runs online."; });
+  addEventListener("offline", () => { if (el) el.textContent = "You are offline — the cached demo still runs."; });
+  addEventListener("online", () => { if (el) el.textContent = "Back online. Fresh edition checks itself."; });
 })();

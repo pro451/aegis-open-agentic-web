@@ -1,4 +1,4 @@
-# Devpost submission draft — Open Agentic Web Challenge (v10)
+# Devpost submission draft — Open Agentic Web Challenge (v11)
 
 > Draft only. Nothing has been registered, submitted or published.
 > Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
@@ -135,6 +135,26 @@ Otari/OpenRouter.
 
 ## Screenshots
 See `SCREENSHOTS.md` for the shot list and captions.
+
+## v11 additions (paste-ready delta)
+Judge-first layer: a 60-second captioned story mode that runs the real demo
+under the narration (pause/skip, phone bottom sheet); compare mode with a
+true peer diff — changed findings, exclusive tools, irreversible permissions,
+winner stamp; a policy builder (score/budget sliders, blocked tools, consent
+and critical toggles) that writes valid aegis-policy/v1 JSON/YAML live and
+tests the scanned peer rule by rule; a one-file evidence bundle (report +
+policy + grant + badge + receipt, JSON embedded); and an installable offline
+PWA — the whole demo runs with no network, updates never stuck behind cache.
+66 tests pass; safe 100 ALLOW / malicious 0 BLOCK preserved.
+
+## 2-minute demo script v11 (entrant explains, not AI voice)
+0:00 Hook + story: "A stranger agent knocks." Start the 60-second story.
+0:20 Story stamps Harbor ALLOW, TotallySafe BLOCK — captions carry it.
+0:40 Compare diff: winner stamp, exclusive pay/delete tools, changed checks.
+1:00 Policy builder: raise min score, block a tool, watch rules flip PASS/FAIL.
+1:20 Evidence bundle download; install the PWA, go offline, demo still runs.
+1:40 API playground + scoped key scope PASS; bridge: agents can call Aegis.
+1:55 Close: "Stamp first. Connect second."
 
 ## v10 additions (paste-ready delta)
 Best-yet proof layer: the three real contributed peers re-verified live

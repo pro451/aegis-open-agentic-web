@@ -68,3 +68,11 @@ Attack library, timeline scrubber, share/print reuse journal stamps/ledgers;
 scrubber is a ruled range with mono ticks, outcome lines are ledger rows.
 Code blocks: solid border + ochre spine, no fade mask (read as clipping).
 Focus ring is stamp-red 3px; below-fold panels use content-visibility.
+
+## v11 — story, builder, bundle, PWA
+Story captions are serif narration over the journal; scene list is a ruled
+index, active scene marked with a stamp-red spine. Winner stamp reuses the
+certificate stamp (double rule, slight rotation). Policy builder controls are
+ruled ledger rows with PASS/FAIL marks in mono; sliders use stamp-red accent.
+Skeleton is ruled paper lines, not shimmer. Reduced-data mode kills ticker,
+contours and reveal motion. PWA theme/background stay paper `#f6f1e5`.

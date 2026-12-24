@@ -1,4 +1,4 @@
-// Aegis SDK v10 — public, client-side API for the trust firewall.
+// Aegis SDK v11 — public, client-side API for the trust firewall.
 // MIT. No API key, no server: every call runs in the caller's browser (or
 // Node >= 18) against the peer's *published* manifest + network artifacts.
 // Static hosting means there is no hosted REST endpoint to call — this SDK
@@ -22,7 +22,7 @@ import { ApiKeyRegistry, parseApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys
 export { ApiKeyRegistry, parseApiKey, generateApiKey, hashApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "10.0.0";
+export const SDK_VERSION = "11.0.0";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({

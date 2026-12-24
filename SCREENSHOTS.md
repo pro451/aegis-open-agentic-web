@@ -1,4 +1,4 @@
-# Aegis v10 — screenshot shot list & captions
+# Aegis v11 — screenshot shot list & captions
 
 Capture at 1440×900 and 390×844 after deploying v8 (visual verification was not
 possible in the build environment — Chrome startup is policy-blocked there).
@@ -38,3 +38,13 @@ then 390×844 for shots 10/14; real-peer shot needs network + consent click.
 | 19 | Print certificate | Print/PDF from badge panel | "The inspection certificate, printable." |
 | 20 | Phone API | 390x844, #api-panel | "Playground and keys, phone-first." |
 Gallery order v10: 1, 2, 16, 15, 3, 17, 7, 11.
+
+## v11 shots (add to gallery)
+| # | Shot | How | Caption |
+|---|---|---|---|
+| 21 | Story mode | Begin the story, scene 5 | "A stranger agent knocks — 60 seconds, real demo underneath." |
+| 22 | Compare diff | Run live demo, scroll to comparison | "Winner stamp, exclusive tools, changed checks highlighted." |
+| 23 | Policy builder | Scan malicious, open builder | "Your rules, tested live: PASS/FAIL per rule." |
+| 24 | Evidence bundle | Badge panel -> evidence bundle, open file | "The whole case in one file." |
+| 25 | Installed PWA offline | Install, airplane mode, run demo | "Offline demo: stamp first, connect second." |
+Gallery order v11: 1, 21, 2, 22, 23, 16, 17, 7.

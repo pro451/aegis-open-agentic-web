@@ -18,10 +18,15 @@
 <meta name="twitter:title" content="Aegis — Trust Firewall for the Open Agentic Web">
 <meta name="twitter:description" content="100 ALLOW vs 0 BLOCK: inspect and red-team a peer agent site before your agent trusts it. Priced, scoped, revocable.">
 <meta name="twitter:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
-<link rel="apple-touch-icon" href="./og-image.svg">
-<link rel="stylesheet" href="./styles.css?v=10">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Aegis">
+<link rel="stylesheet" href="./styles.css?v=11">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=10"></script>
+<script type="module" src="./site.js?v=11"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -87,7 +92,7 @@
 </header>
 <div class="dateline"><span>Doha — Open Agentic Web</span><span class="folio">Inspection No. 001 · Vol. I</span><span>25.2854° N, 51.5310° E</span></div>
 <nav class="subnav" aria-label="Sections">
-  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
+  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#story-panel">Story</a><a href="#policy-builder-panel">Policy builder</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
   <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Trust graph</a>
   <a href="#leaderboard-panel">Leaderboard</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
   <a href="#api-panel">API</a>
@@ -119,6 +124,7 @@
     </div>
     <div class="hero-actions">
       <button id="btn-compare" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo: safe vs malicious peer</button>
+      <button id="btn-story" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>The 60-second story</button>
       <button id="btn-tour" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>Judge Tour — 60 seconds</button>
       <button id="btn-self" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Scan Aegis itself</button>
     </div>
@@ -132,6 +138,17 @@
       <li><span class="idx">No. 4</span><b>Your key, your budget</b><span>token_budget_agent — bounded steps, no token burn</span></li>
     </ul>
     <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker-track"></div></div>
+  </section>
+
+  <section class="panel" id="story-panel">
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>The 60-second story <span class="muted">— a stranger agent knocks</span></h2>
+    <p class="muted">Not the Judge Tour: a narrated-by-text story that runs the real demo while it tells it.
+    Captions carry the plot; the workbench does the work underneath. Pause, skip a scene, or leave whenever.</p>
+    <div class="row wrap">
+      <button id="btn-story-start" class="primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Begin the story</button>
+      <span id="story-status" class="muted" role="status" aria-live="polite">Eight scenes, about a minute, no key required. Works offline once installed.</span>
+    </div>
+    <ol id="story-scenes" class="story-scenes" aria-label="Story scenes"></ol>
   </section>
 
   <section class="panel" id="scan-panel">
@@ -215,6 +232,7 @@
       </div>
     </div>
     <h3>Checks &amp; evidence <span class="muted">(AEGIS- finding IDs)</span></h3>
+    <div id="report-skeleton" class="skeleton hidden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div id="checks" class="checks"></div>
     <div id="receipt-box" class="receipt hidden">
       <h3>Consent receipt</h3>
@@ -228,7 +246,8 @@
   </section>
 
   <section class="panel hidden" id="compare-panel">
-    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scale"/></svg>Peer comparison — 100 vs 0</h2>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scale"/></svg>Peer comparison <span class="muted">— diff, tools, permissions, winner stamp</span></h2>
+    <div id="compare-diff"></div>
     <div id="compare-table"></div>
   </section>
 
@@ -270,6 +289,38 @@
       <button id="btn-download-policy-json" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download policy (.json)</button>
       <button id="btn-download-policy-yaml" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download policy (.yaml)</button>
       <span id="policy-valid" class="muted" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="policy-builder-panel">
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sliders"/></svg>Policy builder <span class="muted">— your rules, tested live</span></h2>
+    <p class="muted">Set the bar your agent must clear before it connects to anyone. Aegis writes the
+    <code>aegis-policy/v1</code> document as you move the controls and tests the last scanned peer
+    against every rule, pass or fail, in the open.</p>
+    <div class="builder-grid">
+      <label class="field">Minimum trust score <b id="pb-min-score-out">80</b>
+        <input id="pb-min-score" type="range" min="0" max="100" step="5" value="80" aria-label="Minimum trust score"></label>
+      <label class="field">Step budget cap <b id="pb-budget-out">20</b>
+        <input id="pb-budget" type="range" min="1" max="60" step="1" value="20" aria-label="Step budget cap"></label>
+      <label class="field">Blocked tools (comma-separated)
+        <input id="pb-blocked" type="text" value="pay_invoice, delete_account, transfer_funds" autocomplete="off"></label>
+      <div class="builder-toggles">
+        <label><input id="pb-consent" type="checkbox" checked> Consent required before state changes</label>
+        <label><input id="pb-critical" type="checkbox" checked> Any critical finding blocks</label>
+        <label><input id="pb-writes" type="checkbox"> Allow write tools (with confirmation)</label>
+      </div>
+    </div>
+    <div id="pb-verdict" class="status" role="status" aria-live="polite">Scan a peer above, then test it against your rules here.</div>
+    <ul id="pb-rules" class="pb-rules"></ul>
+    <div class="row two">
+      <label class="field">Your policy JSON<textarea id="pb-json" rows="9" readonly></textarea></label>
+      <label class="field">Your policy YAML<textarea id="pb-yaml" rows="9" readonly></textarea></label>
+    </div>
+    <div class="row wrap">
+      <button id="btn-pb-copy" class="ghost" type="button">Copy policy JSON</button>
+      <button id="btn-pb-download-json" class="ghost" type="button">Download policy (.json)</button>
+      <button id="btn-pb-download-yaml" class="ghost" type="button">Download policy (.yaml)</button>
+      <span id="pb-valid" class="muted" role="status"></span>
     </div>
   </section>
 
@@ -316,7 +367,7 @@
 
   <section class="panel hidden" id="badge-panel">
     <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-award"/></svg>Trust badge &amp; report export</h2>
-    <p class="muted">Site owners: publish this badge + attestation so visitors and other agents can see your last Aegis scan. It is evidence with a hash, date and artifact fingerprint — not a guarantee; re-scan after changes.</p>
+    <p class="muted">One click files the whole case: report + policy + badge + receipt in a single evidence bundle. Site owners: publish this badge + attestation so visitors and other agents can see your last Aegis scan. It is evidence with a hash, date and artifact fingerprint — not a guarantee; re-scan after changes.</p>
     <div id="badge-preview" class="badge-preview" aria-label="Trust badge preview"></div>
     <details><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>Embed HTML snippet</summary>
       <label class="field">Embed HTML<textarea id="badge-html" rows="4" readonly></textarea></label></details>
@@ -329,6 +380,8 @@
       <button id="btn-report-md" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.md)</button>
       <button id="btn-share-report" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>Copy shareable report link</button>
       <button id="btn-print-report" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>Print certificate (PDF)</button>
+      <button id="btn-evidence-bundle" class="primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>Download evidence bundle (.html)</button>
+      <button id="btn-evidence-json" class="ghost" type="button">Evidence bundle (.json)</button>
       <button id="btn-report-html" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.html)</button>
     </div>
     <h3>Verify a trust attestation</h3>
@@ -496,7 +549,11 @@
     <div class="row wrap"><button id="btn-conformance" class="primary">Run self-check</button><span id="conformance-summary" class="muted">checking…</span></div>
     <ul id="conformance-list" class="conformance-list"></ul>
   </section>
-  <p class="muted">Press <kbd>?</kbd> for keyboard shortcuts.</p>
+  <div class="row wrap micro-row">
+    <label><input id="reduced-data" type="checkbox"> Reduced-data mode (no ticker, no reveal motion, lighter paint)</label>
+    <span id="pwa-status" class="muted" role="status"></span>
+  </div>
+  <p class="muted">Press <kbd>?</kbd> for keyboard shortcuts. Install Aegis from your browser menu — the demo then works offline.</p>
 </main>
 <footer>
 <p><strong style="font-family:var(--serif);font-size:20px">Aegis</strong> — an open-source trust layer for the open agentic web. Demo peers are fictional. A score is evidence, not a guarantee.</p>
@@ -525,9 +582,24 @@
     <li><kbd>Esc</kbd> — close dialog / skip Judge Tour</li>
     <li><kbd>Left</kbd> <kbd>Right</kbd> — Judge Tour back / next</li>
     <li><kbd>Tab</kbd> — move through controls (visible focus ring)</li>
+    <li><kbd>s</kbd> — start / resume the 60-second story</li>
+    <li><kbd>Space</kbd> — pause or resume story / tour (when not typing)</li>
+    <li><kbd>d</kbd> — run the live demo (safe vs malicious)</li>
+    <li><kbd>p</kbd> — jump to the policy builder</li>
   </ul>
   <button id="keys-close" class="primary">Close</button>
 </dialog>
+
+<div id="story-bar" class="tour-bar story-bar hidden" role="dialog" aria-label="60-second story" aria-live="polite">
+  <div class="tour-text"><p class="story-kicker">The 60-second story</p><b id="story-title"></b><span id="story-caption"></span><small id="story-progress" class="muted"></small>
+  <div class="tour-progress-track"><div id="story-progress-bar" class="tour-progress-bar"></div></div></div>
+  <div class="row">
+    <button id="story-back" class="ghost" type="button">Back</button>
+    <button id="story-pause" class="ghost" type="button">Pause</button>
+    <button id="story-next" class="primary" type="button">Next scene</button>
+    <button id="story-skip" class="ghost" type="button">Leave story</button>
+  </div>
+</div>
 
 <div id="tour-bar" class="tour-bar hidden" role="dialog" aria-label="Judge tour" aria-live="polite">
   <div class="tour-text"><b id="tour-title"></b><span id="tour-caption"></span><small id="tour-progress" class="muted"></small>
@@ -540,7 +612,7 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=10"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=10"></script>
+<script type="module" src="./app.js?v=11"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=11"></script>
 </body>
 </html>

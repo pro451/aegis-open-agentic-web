@@ -45,6 +45,26 @@ pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis
 itself at 100/100.
 
 
+## v11: story, diff, policy builder, evidence bundle, offline PWA
+
+**The 60-second story** — eight captioned scenes ("A stranger agent knocks…")
+that run the real demo underneath the narration, with pause/back/skip and a
+phone bottom-sheet caption bar; distinct from the Judge Tour. **Compare mode**
+now diffs two peers properly: changed findings highlighted, exclusive/shared
+tools, irreversible permissions, and a rotated winner stamp. **Policy builder**:
+sliders/toggles (minimum score, blocked tools, consent required, step budget
+cap, critical-blocks, allow-writes) write a valid `aegis-policy/v1` JSON/YAML
+live and test the last scanned peer rule by rule, PASS/FAIL in the open.
+**Evidence bundle**: one click downloads a single HTML (or JSON) file holding
+report + policy + grant + badge attestation + consent receipt, machine-readable
+JSON embedded. **Installable PWA**: `manifest.webmanifest` + service worker
+(network-first HTML so deploys are never stuck, versioned cache `aegis-v11`,
+demo peers cached — the full demo runs offline; peer/LLM traffic is never
+cached). Micro-polish: editorial loading skeleton, empty-ledger state,
+keyboard shortcuts (`?`, `s` story, `d` demo, `p` policy builder, Space
+pause), reduced-data mode (honours Save-Data). SDK/checker 11.0.0, cache-bust
+`?v=11`. **66 tests pass.**
+
 ## v10: attack library, timeline scrubber, shareable reports
 
 Real-peer proof re-verified live 2026-12-24 (World Wide Agentic Web, Shutdown

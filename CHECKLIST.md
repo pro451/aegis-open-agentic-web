@@ -1,4 +1,4 @@
-# Remaining steps checklist — Aegis v10 / Open Agentic Web Challenge
+# Remaining steps checklist — Aegis v11 / Open Agentic Web Challenge
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
 v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
@@ -8,6 +8,21 @@ v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
       rules). Qatar is not in the excluded-country list, but the age rule still applies.
       If not eligible solo, consider an eligible team/organization entry — do not
       misrepresent age or residence.
+
+## Done locally in v11 (story/diff/builder/bundle/PWA, verified)
+- [x] 60-second story mode: 8 captioned scenes running the real demo,
+      pause/back/skip, phone bottom sheet; distinct from Judge Tour.
+- [x] Compare diff: changed findings highlighted, exclusive/shared tools,
+      irreversible permissions, winner stamp (dead heat handled).
+- [x] Policy builder: sliders/toggles -> valid aegis-policy/v1 JSON/YAML,
+      live per-rule PASS/FAIL test against last scanned peer.
+- [x] Evidence bundle: single HTML/JSON with report+policy+grant+badge+receipt.
+- [x] PWA: manifest + icons + sw.js (network-first HTML, aegis-v11 cache,
+      demo peers cached for offline; peer/LLM never cached).
+- [x] Skeleton/empty states, shortcuts (?/s/d/p/Space), reduced-data mode.
+- [x] 66 tests pass; zero emojis owned UI; cache-bust ?v=11.
+- [ ] Real-browser pass incl. story on phone + install/offline check,
+      screenshots (SCREENSHOTS.md v11 shots 21-25).
 
 ## Done locally in v10 (best-yet upgrade, verified)
 - [x] v9.1 fixes: relative peer URLs resolve vs page (presets no longer 422),
