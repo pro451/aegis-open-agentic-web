@@ -6,6 +6,7 @@
 <title>Aegis — Trust Firewall for the Open Agentic Web</title>
 <meta name="description" content="Before your agent connects to a peer agent site, Aegis inspects it, red-teams it in your browser, prices the risk, scopes the grant, and receipts your decision. No API key needed.">
 <meta name="theme-color" content="#f6f1e5">
+<meta http-equiv="Cache-Control" content="no-cache">
 <link rel="canonical" href="https://pro451.github.io/aegis-open-agentic-web/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aegis">
@@ -18,9 +19,9 @@
 <meta name="twitter:description" content="100 ALLOW vs 0 BLOCK: inspect and red-team a peer agent site before your agent trusts it. Priced, scoped, revocable.">
 <meta name="twitter:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
 <link rel="apple-touch-icon" href="./og-image.svg">
-<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="stylesheet" href="./styles.css?v=10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=9"></script>
+<script type="module" src="./site.js?v=10"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -158,7 +159,7 @@
         <code>peers/malicious-peer/agent-manifest.json</code>
       </button>
     </div>
-    <h3>Scan a real peer <span class="muted">— contributed agentic websites, verified live 2026-12-24</span></h3>
+    <h3>Scan a real peer <span class="muted">— contributed agentic websites, re-verified live 2026-12-24</span></h3>
     <p class="muted">These are real sites from the official contributed list. Aegis fetched their manifests on
     2026-12-24 and all three scored <b>100 ALLOW</b> (CORS <code>*</code>) — a dated snapshot, not a guarantee.
     One click re-scans the live artifacts now; you still get the consent card naming the exact origin first.
@@ -277,6 +278,14 @@
     <p class="muted">A peer you trusted yesterday can change tonight. Aegis fingerprints the artifacts a grant was issued for;
     on re-scan, any drift <b>revokes the grant and voids the quote</b> before your agent reconnects. Try the rug-pull:
     Harbor Library "updates" to add a payment tool and a secret request.</p>
+    <div class="scrubber" id="timeline-scrubber">
+      <label for="timeline-range"><b>Scrub peer history</b> — drag through four versions; verdict, quote and grant update live</label>
+      <input id="timeline-range" type="range" min="0" max="3" step="1" value="0"
+        aria-label="Peer history version" aria-describedby="timeline-scrub-out">
+      <div class="scrub-ticks" aria-hidden="true"><span>v1 Launch</span><span>v2 Write tool</span><span>v3 Opens up</span><span>v4 Rug pull</span></div>
+      <div id="timeline-scrub-out" class="status" role="status" aria-live="polite">Load the timeline to scrub Harbor Library's history.</div>
+      <button id="btn-load-timeline" class="ghost" type="button">Load peer history</button>
+    </div>
     <div class="row wrap">
       <button id="btn-rugpull" class="primary">Simulate peer update (rug-pull)</button>
       <span id="timeline-status" class="muted" role="status"></span>
@@ -299,8 +308,8 @@
   </section>
 
   <section class="panel" id="simulator-panel">
-    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg>Attack simulator <span class="muted">— watch Aegis block it, step by step</span></h2>
-    <p class="muted">Harmless fictional attacks. Nothing executes; this shows exactly where each attack dies.</p>
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg>Attack library <span class="muted">— watch Aegis block it, step by step</span></h2>
+    <p class="muted">Harmless fictional attacks, nine named scenarios. Nothing executes; each shows the before/after verdict and the AEGIS check that catches it.</p>
     <div id="sim-buttons" class="row wrap"></div>
     <ol id="sim-feed" class="feed" aria-live="polite"><li>Pick an attack above — e.g. Silent purchase — and watch the block.</li></ol>
   </section>
@@ -318,6 +327,8 @@
       <button id="btn-copy-attestation" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>Copy attestation JSON</button>
       <button id="btn-download-badge" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download badge SVG</button>
       <button id="btn-report-md" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.md)</button>
+      <button id="btn-share-report" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>Copy shareable report link</button>
+      <button id="btn-print-report" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>Print certificate (PDF)</button>
       <button id="btn-report-html" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.html)</button>
     </div>
     <h3>Verify a trust attestation</h3>
@@ -331,13 +342,13 @@
     <div id="verify-result" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
-  <section class="panel" id="graph-panel">
+  <section class="panel lazy" id="graph-panel">
     <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-network"/></svg>Trust graph <span class="muted">— your agent's neighbourhood</span></h2>
     <p class="muted">Every peer you scan appears here, linked to Aegis by its verdict. Green = allowed, amber = warned, red dashed = blocked.</p>
     <div id="trust-graph" class="trust-graph" role="img" aria-label="Trust graph of scanned peers"></div>
   </section>
 
-  <section class="panel" id="leaderboard-panel">
+  <section class="panel lazy" id="leaderboard-panel">
     <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg>Trust leaderboard <span class="muted">— registry of scanned peers</span></h2>
     <p class="muted">Demo peers, the verified real-peer snapshot, and everything you scan in this browser —
     ranked by score, latest scan per peer. Export it as a registry other agents can consume.</p>
@@ -348,7 +359,7 @@
     </div>
   </section>
 
-  <section class="panel" id="history-panel">
+  <section class="panel lazy" id="history-panel">
     <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-history"/></svg>Scan history &amp; compare any two peers</h2>
     <p class="muted">History lives only in this browser (localStorage). Re-open a past scan, or compare any two.</p>
     <div id="history-list" class="history-list"><p class="muted">No scans yet — run the live demo above.</p></div>
@@ -529,7 +540,7 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=9"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=9"></script>
+<script type="module" src="./app.js?v=10"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=10"></script>
 </body>
 </html>

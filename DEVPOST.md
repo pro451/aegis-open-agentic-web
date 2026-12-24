@@ -1,4 +1,4 @@
-# Devpost submission draft — Open Agentic Web Challenge (v9)
+# Devpost submission draft — Open Agentic Web Challenge (v10)
 
 > Draft only. Nothing has been registered, submitted or published.
 > Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
@@ -135,6 +135,27 @@ Otari/OpenRouter.
 
 ## Screenshots
 See `SCREENSHOTS.md` for the shot list and captions.
+
+## v10 additions (paste-ready delta)
+Best-yet proof layer: the three real contributed peers re-verified live
+2026-12-24 (all 100 ALLOW, CORS *), one-tap re-scan chips; a nine-scenario
+attack library (rug pull, canary leak, hidden text, tool escalation, consent
+bypass) with before/after verdicts and the catching AEGIS check; a trust
+timeline scrubber dragging a peer through four versions (100 ALLOW → 66 WARN →
+24 BLOCK, grant REVOKED, quote UNINSURABLE); shareable report links and a
+print/PDF inspection certificate; API playground + scoped API keys with an
+explicit scope PASS/FAIL line, phone-first layout. 60 tests pass; safe 100
+ALLOW / malicious 0 BLOCK preserved.
+
+## 2-minute demo script v10 (entrant explains, not AI voice)
+0:00 Hook: "Your agent is about to trust a stranger's website. Check it first."
+0:10 Live demo: Harbor 100 ALLOW $0.015 quote vs TotallySafe 0 BLOCK UNINSURABLE.
+0:30 Real peer chip: consent card, live re-scan of a contributed site.
+0:50 Attack library: rug pull — before/after, catching check named.
+1:05 Timeline scrubber: drag v1→v4, verdict/quote/grant die live.
+1:25 API playground on phone: run scan preset, generate key, scope PASS line.
+1:45 Share link + print certificate; bridge: other agents can call Aegis.
+1:55 Close: "Inspect, price, scope, revoke — before your agent connects."
 
 ## v9 additions (paste-ready delta)
 A real API layer for a static site, honestly framed: versioned client-side SDK

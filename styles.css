@@ -470,3 +470,28 @@ body::after{opacity:.10}
 #key-once code{overflow-wrap:anywhere;user-select:all}
 @media(max-width:640px){.key-grid{grid-template-columns:1fr}.key-row .row{width:100%}
   .key-row .row button{flex:1}}
+
+/* ---- v10: scrubber, share/print, a11y + performance ---- */
+.code-scroll{-webkit-mask-image:none;mask-image:none;border-right:4px solid var(--ochre)}
+.scrubber{border:1.5px solid var(--ink);background:var(--paper2);padding:14px;margin:14px 0}
+.scrubber label{display:block;margin-bottom:8px}
+.scrubber input[type=range]{width:100%;min-height:48px;accent-color:var(--stamp);cursor:pointer}
+.scrub-ticks{display:flex;justify-content:space-between;gap:8px;font:600 10.5px var(--mono);
+  text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:-4px 0 10px}
+.scrubber .status{margin-bottom:10px}
+.lazy{content-visibility:auto;contain-intrinsic-size:auto 480px}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+button,a,input,select,textarea,summary{-webkit-tap-highlight-color:rgba(201,138,18,.25)}
+@media(max-width:640px){.scrub-ticks span:nth-child(2),.scrub-ticks span:nth-child(3){display:none}}
+@media print{
+  .topbar,.subnav,.mobile-bar,.ticker,.hero-actions,#scan-panel,#handshake-panel,#canary-panel,
+  #simulator-panel,#graph-panel,#leaderboard-panel,#history-panel,#assistant,#api-panel,
+  #conformance-panel,.tour-bar,footer .colophon{display:none!important}
+  body{background:#fff;padding:0}
+  main{max-width:none;padding:0}
+  .panel{border:2px solid #000;break-inside:avoid;content-visibility:visible}
+  #result-panel::before{content:"AEGIS INSPECTION CERTIFICATE — evidence, not a guarantee. Re-scan for current truth.";
+    display:block;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;
+    border-bottom:3px double #000;padding-bottom:8px;margin-bottom:12px}
+  a{color:#000;text-decoration:none}
+}

@@ -1,4 +1,4 @@
-# Aegis v8 — screenshot shot list & captions
+# Aegis v10 — screenshot shot list & captions
 
 Capture at 1440×900 and 390×844 after deploying v8 (visual verification was not
 possible in the build environment — Chrome startup is policy-blocked there).
@@ -27,3 +27,14 @@ Devpost gallery order: 1, 2, 3, 4, 6, 7 (then 5, 9 if more slots).
 
 Capture steps: deploy v8 → hard-refresh → `?demo=1` → wait 2s → capture 1440×900;
 then 390×844 for shots 10/14; real-peer shot needs network + consent click.
+
+## v10 shots (add to gallery)
+| # | Shot | How | Caption |
+|---|---|---|---|
+| 15 | Attack library | Simulator → Rug pull | "Nine named attacks, before/after verdict, catching check named." |
+| 16 | Timeline scrubber v4 | Timeline → Load history → drag to v4 | "Drag a peer's history: 100 ALLOW to 24 BLOCK, grant REVOKED." |
+| 17 | API playground + scope PASS | API panel → generate key → use → run scan preset | "Scoped API keys, enforced client-side, PASS line shown." |
+| 18 | Shared report | Copy shareable link → open it | "Shareable inspection summary in the URL hash." |
+| 19 | Print certificate | Print/PDF from badge panel | "The inspection certificate, printable." |
+| 20 | Phone API | 390x844, #api-panel | "Playground and keys, phone-first." |
+Gallery order v10: 1, 2, 16, 15, 3, 17, 7, 11.

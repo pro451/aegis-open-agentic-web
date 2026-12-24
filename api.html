@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aegis API — reference</title>
 <meta name="description" content="Aegis client-side SDK, widget, playground and OpenAPI reference. No server, no API key: computation runs in the caller's browser.">
 <meta name="theme-color" content="#f6f1e5">
-<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="stylesheet" href="./styles.css?v=10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -120,6 +121,7 @@ const quote = await Aegis.quote(report, { grant }); // illustrative risk price</
     <div class="table-wrap"><table class="endpoint-table">
       <thead><tr><th>Version</th><th>Change</th></tr></thead>
       <tbody>
+        <tr><td>10.0.0</td><td>Attack library, timeline scrubber, shareable report links, print certificate, relative-URL fix, a11y/perf pass.</td></tr>
         <tr><td>9.0.0</td><td>Public SDK + widget + playground + OpenAPI + examples; phone optimization pass.</td></tr>
         <tr><td>8.x</td><td>Editorial inspection-journal design; QA fixes (ring, grant lock, tour).</td></tr>
         <tr><td>5–7.x</td><td>Real-peer scans, policy-as-code, leaderboard, official-runtime interop, risk pricing, drift revocation, canary probe.</td></tr>

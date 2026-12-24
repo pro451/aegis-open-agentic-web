@@ -45,6 +45,23 @@ pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis
 itself at 100/100.
 
 
+## v10: attack library, timeline scrubber, shareable reports
+
+Real-peer proof re-verified live 2026-12-24 (World Wide Agentic Web, Shutdown
+Clerk, Plainly — all 100 ALLOW, CORS `*`; dated snapshot, one-tap live re-scan
+chips with consent first). Attack library: nine named scenarios (rug pull,
+canary leak, hidden text, tool escalation, consent bypass + the original
+four), each with before/after verdict and the catching AEGIS check. Trust
+timeline scrubber: drag through four peer versions (100 ALLOW → 92 → 66 WARN →
+24 BLOCK) with verdict/quote/grant updating live, ending grant REVOKED / quote
+UNINSURABLE. Shareable report link (`#report=…` hash summary) + print/PDF
+inspection-certificate stylesheet. A11y/perf: stronger focus ring,
+content-visibility lazy sections, code fade-mask removed, asset audit below.
+v9.1 fixes: relative peer URLs resolve against the page (playground presets no
+longer 422 as host `peers`), explicit API-key scope PASS/FAIL line, `/#api-panel`
+deep-link scroll, current generatedBy version. SDK/checker 10.0.0, cache-bust
+`?v=10`. **60 tests pass.**
+
 ## v9: API layer + phone optimization
 
 The API is the SDK — static hosting, no server, no key, computation client-side:

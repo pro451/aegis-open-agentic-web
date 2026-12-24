@@ -1,4 +1,4 @@
-// Aegis SDK v9 — public, client-side API for the trust firewall.
+// Aegis SDK v10 — public, client-side API for the trust firewall.
 // MIT. No API key, no server: every call runs in the caller's browser (or
 // Node >= 18) against the peer's *published* manifest + network artifacts.
 // Static hosting means there is no hosted REST endpoint to call — this SDK
@@ -16,12 +16,13 @@ import {
   policyYaml, validatePolicy, makeTrustBadge, badgeSvg, verifyAttestation,
   quoteInsurance, consentReceipt, runHandshake, simulateAttack, ATTACK_SCENARIOS,
   runCanaryProbe, assessDrift, snapshotPeer, decodeHiddenText, REAL_PEERS,
+  resolvePeerUrl, buildTrustTimeline, encodeReportShare, decodeReportShare, ATTACK_OUTCOMES,
 } from "../trust/aegis-trust.js";
 import { ApiKeyRegistry, parseApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
 export { ApiKeyRegistry, parseApiKey, generateApiKey, hashApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "9.0.0";
+export const SDK_VERSION = "10.0.0";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({
@@ -118,8 +119,9 @@ export function createAegis(defaults = {}) {
       return analyze(target.manifest, target.network, opts);
     const url = typeof target === "string" ? target : target?.url;
     if (!url) throw badInput("Aegis.scan(url) needs a peer URL string, { url }, or { manifest, network }.");
-    const fetched = await fetchPeer(url, opts.fetchFn || fetch, {
+    const fetched = await fetchPeer(resolvePeerUrl(url, opts.baseUrl), opts.fetchFn || fetch, {
       requireHttps: opts.requireHttps, timeoutMs: opts.timeoutMs, maxBytes: opts.maxBytes,
+      baseUrl: opts.baseUrl,
     });
     const report = analyzePeer(fetched.manifest, fetched.network, {
       policy: opts.policy, origin: fetched.origin, corsAllowOrigin: fetched.corsAllowOrigin,
@@ -241,7 +243,9 @@ export function createAegis(defaults = {}) {
     if (!routes[route])
       throw Object.assign(new Error(`Unknown endpoint "${route}". Known: ${Object.keys(routes).join(", ")}`),
         { code: "unknown-endpoint" });
-    const data = await routes[route]();
+    let data;
+    try { data = await routes[route](); }
+    catch (e) { if (lastKeyCheck) e.apiKey = lastKeyCheck; throw e; }
     return { status: 200, endpoint: route, data, ...(lastKeyCheck ? { apiKey: lastKeyCheck } : {}),
       execution: "client-side — executed in this browser/tab, no server was contacted for the computation" };
   }
@@ -254,7 +258,9 @@ export function createAegis(defaults = {}) {
     keyScopes: KEY_SCOPES, keyRegistry: registry,
     get lastKeyCheck() { return lastKeyCheck; },
     // Lower-level building blocks, re-exported for integrators:
-    normalizePeerUrl, listCapabilities, defaultGrantSelection, badgeSvg,
+    normalizePeerUrl, resolvePeerUrl, buildTrustTimeline,
+    encodeReportShare, decodeReportShare, attackOutcomes: ATTACK_OUTCOMES,
+    listCapabilities, defaultGrantSelection, badgeSvg,
     simulateAttack, runCanaryProbe, assessDrift, snapshotPeer, decodeHiddenText,
     validatePolicy, policyYaml,
   };

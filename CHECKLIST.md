@@ -1,4 +1,4 @@
-# Remaining steps checklist — Aegis v9 / Open Agentic Web Challenge
+# Remaining steps checklist — Aegis v10 / Open Agentic Web Challenge
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
 v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
@@ -8,6 +8,16 @@ v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
       rules). Qatar is not in the excluded-country list, but the age rule still applies.
       If not eligible solo, consider an eligible team/organization entry — do not
       misrepresent age or residence.
+
+## Done locally in v10 (best-yet upgrade, verified)
+- [x] v9.1 fixes: relative peer URLs resolve vs page (presets no longer 422),
+      scope PASS/FAIL line, ?v=10 + no-cache meta, generatedBy 10.0.0,
+      code fade-mask removed, /#api-panel deep-link scroll.
+- [x] Real peers re-scanned live 2026-12-24: all 3 = 100 ALLOW, CORS *.
+- [x] Attack library (9), timeline scrubber (100→92→66→24), share link,
+      print certificate, focus/lazy-section a11y+perf pass.
+- [x] 60 tests pass; zero emojis owned UI; cache-bust ?v=10.
+- [ ] Real-browser pass + screenshots (SCREENSHOTS.md v10 shots 15-20).
 
 ## Done locally in v9 (API layer + phone optimization, verified)
 - [x] SDK `sdk/aegis.js` 9.0.0: scan/analyze/grant/policy/badge/verify/quote/

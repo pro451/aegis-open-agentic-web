@@ -1,6 +1,6 @@
-import { analyzePeer, fetchPeer, consentReceipt, normalizePeerUrl, POLICIES, makeTrustBadge, ATTACK_SCENARIOS, simulateAttack, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS, quoteInsurance, snapshotPeer, assessDrift, mutateSafePeerV2, runCanaryProbe, REAL_PEERS, buildPolicy, policyYaml, validatePolicy, buildLeaderboard, registryExport, BYOK_PRESETS, testByokConnection } from "./trust/aegis-trust.js";
+import { analyzePeer, fetchPeer, consentReceipt, normalizePeerUrl, POLICIES, makeTrustBadge, ATTACK_SCENARIOS, simulateAttack, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS, quoteInsurance, snapshotPeer, assessDrift, mutateSafePeerV2, runCanaryProbe, REAL_PEERS, buildPolicy, policyYaml, validatePolicy, buildLeaderboard, registryExport, BYOK_PRESETS, testByokConnection, buildTrustTimeline, encodeReportShare, decodeReportShare } from "./trust/aegis-trust.js";
 import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trust/aegis-actions-core.js";
-import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippet, widgetSnippet } from "./sdk/playground.js";
+import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippet, widgetSnippet, scopeLine } from "./sdk/playground.js";
 import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
 
 const $ = (s) => document.querySelector(s);
@@ -224,9 +224,12 @@ syncPolicyUI();
 // ---- Attack simulator ----
 $("#sim-buttons").innerHTML = ATTACK_SCENARIOS.map((a) => `<button class="chip sim-btn" data-sim="${a.id}" title="${esc(a.summary)}">${icon(a.icon)}${esc(a.title)}</button>`).join("");
 document.querySelectorAll("[data-sim]").forEach((b) => b.addEventListener("click", () => {
-  const { scenario, steps } = simulateAttack(b.dataset.sim);
+  const { scenario, steps, outcome } = simulateAttack(b.dataset.sim);
   const feed = $("#sim-feed"); feed.innerHTML = "";
   const head = document.createElement("li"); head.innerHTML = `${icon(scenario.icon)} <b>${esc(scenario.title)}</b> — ${esc(scenario.summary)}`; feed.appendChild(head);
+  if (outcome) { const o = document.createElement("li"); o.className = "warn";
+    o.innerHTML = `<b>Before:</b> ${esc(outcome.before)} &rarr; <b>After:</b> ${esc(outcome.after)} · caught by <code>${esc(outcome.findingId)}</code> (${esc(outcome.checkId)})`;
+    feed.appendChild(o); }
   steps.forEach((st, i) => {
     const li = document.createElement("li");
     li.className = st.blocked ? "fail" : st.actor === "peer" ? "warn" : "pass";
@@ -676,7 +679,7 @@ $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
       setPayload(preset.endpoint, await presetPayload(preset));
       statusEl.textContent = `Preset loaded: ${preset.title}. Press Run request.`;
     })));
-  setPayload(PRESETS[0].endpoint, PRESETS[0].payload);
+  presetPayload(PRESETS[0]).then((p) => setPayload(PRESETS[0].endpoint, p));
 
   const readPayload = () => {
     try { return { ok: true, value: JSON.parse(payloadEl.value || "{}") }; }
@@ -696,10 +699,8 @@ $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
     const res = await runPlayground(sel.value, parsed.value,
       apiKey ? { apiKey, keyRegistry } : {});
     renderKeyList();
-    if (apiKey) statusEl.textContent += res.apiKey
-      ? ` · key ${res.apiKey.prefix}… scope ${res.apiKey.scope || "none"}: ${res.apiKey.ok ? "pass" : "FAIL"}`
-      : ` · key check failed: ${res.error?.code || ""}`;
-    statusEl.textContent = `${res.endpoint} → ${res.status} in ${res.ms} ms · ${res.execution}`;
+    statusEl.textContent = `${res.endpoint} → ${res.status} in ${res.ms} ms · ${res.execution}`
+      + (apiKey && scopeLine(res) ? ` · ${scopeLine(res)}` : "");
     outEl.textContent = JSON.stringify(res, null, 2);
   }));
   $("#btn-api-copy-js")?.addEventListener("click", (e) => {
@@ -765,6 +766,57 @@ $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
   const snippetEl = $("#widget-snippet"); if (snippetEl) snippetEl.textContent = snippet;
   $("#btn-copy-widget")?.addEventListener("click", (e) => copyWithFeedback(e.currentTarget, snippet));
 })();
+
+
+// ---- v10: shareable report link, print certificate, timeline scrubber ----
+$("#btn-share-report")?.addEventListener("click", (e) => {
+  if (!lastReport) return;
+  const url = location.origin + location.pathname + encodeReportShare(lastReport);
+  history.replaceState(null, "", encodeReportShare(lastReport));
+  copyWithFeedback(e.currentTarget, url);
+});
+$("#btn-print-report")?.addEventListener("click", () => window.print());
+(function sharedReport() {
+  const shared = decodeReportShare(location.hash);
+  if (!shared) return;
+  const el = $("#hero-status"); if (!el) return;
+  el.textContent = `Shared inspection: ${shared.peer} — ${shared.score}/100 ${shared.verdict} `
+    + `(${shared.counts.pass} pass · ${shared.counts.warn} warn · ${shared.counts.fail} fail, `
+    + `${shared.policy} policy, scanned ${String(shared.scannedAt).slice(0, 10)}, fingerprint ${shared.fingerprint || "—"}). `
+    + `A shared summary is evidence, not a guarantee — re-scan for current truth.`;
+  el.className = "status " + (shared.verdict === "BLOCK" ? "error" : "ok");
+  el.classList.remove("hidden");
+})();
+let timelineVersions = null;
+async function loadTimeline() {
+  if (!lastArtifacts.safe) await scan(DEMO.safe, "safe");
+  timelineVersions = buildTrustTimeline(lastArtifacts.safe.manifest, lastArtifacts.safe.network, { policy });
+  scrubTimeline(Number($("#timeline-range")?.value || 0));
+}
+function scrubTimeline(i) {
+  const v = timelineVersions?.[i]; const out = $("#timeline-scrub-out");
+  if (!v || !out) return;
+  const range = $("#timeline-range");
+  range.setAttribute("aria-valuetext", `${v.label}: ${v.score} of 100, ${v.verdict}`);
+  out.className = "status " + (v.verdict === "BLOCK" ? "error" : v.verdict === "WARN" ? "" : "ok");
+  out.innerHTML = `<b>${esc(v.label)}</b> — ${esc(v.change)}<br>`
+    + `<b>${v.score}/100 ${v.verdict}</b> · ${v.counts.pass} pass · ${v.counts.warn} warn · ${v.counts.fail} fail`
+    + ` · grant: <b>${esc(v.grantStatus)}</b> · quote: <b>${esc(v.quoteStatus)}`
+    + `${v.premiumPerSession != null ? " $" + v.premiumPerSession.toFixed(3) + "/session" : ""}</b>`
+    + ` · fingerprint <code>${esc(v.fingerprint)}</code>`;
+}
+$("#btn-load-timeline")?.addEventListener("click", (e) =>
+  withBusy(e.currentTarget, "Loading history…", loadTimeline));
+$("#timeline-range")?.addEventListener("input", (e) => {
+  if (timelineVersions) scrubTimeline(Number(e.target.value));
+  else loadTimeline().catch(() => {});
+});
+// Direct load /#api-panel (or any panel hash): scroll after layout settles.
+if (/^#[a-z-]+$/.test(location.hash)) {
+  const target = document.querySelector(location.hash);
+  if (target) requestAnimationFrame(() => setTimeout(() =>
+    target.scrollIntoView({ behavior: scrollBehavior(), block: "start" }), 60));
+}
 
 // ---- v8 print motion: newswire ticker, page-settle reveal, scrollspy ----
 // All transform/opacity/filter only; everything below is disabled or

@@ -27,7 +27,7 @@ function diskFetch() {
 }
 
 test("v9 SDK surface: versioned, complete, global installed", () => {
-  assert.equal(SDK_VERSION, "9.0.0");
+  assert.equal(SDK_VERSION, "10.0.0");
   for (const m of ["scan", "analyze", "grant", "policy", "badge", "verify", "quote", "receipt", "handshake", "api"])
     assert.equal(typeof Aegis[m], "function", m);
   assert.equal(globalThis.Aegis, Aegis);
@@ -91,9 +91,8 @@ test("v9 playground presets run end-to-end against demo peers", async () => {
   const client = createAegis({ fetchFn: diskFetch(), requireHttps: false });
   // Presets use page-relative demo URLs; rewrite to the disk-fetch origin.
   const run = async (preset) => {
-    const payload = await presetPayload(preset, { aegis: {
-      badge: (u, o) => client.badge("http://127.0.0.1/peers/safe-peer/", o) } });
-    if (payload.url) payload.url = "http://127.0.0.1/" + payload.url;
+    const payload = await presetPayload(preset, { baseUrl: "http://127.0.0.1/?v=10", aegis: {
+      badge: (u, o) => client.badge(u, o) } });
     return runPlayground(preset.endpoint, payload, { aegis: client });
   };
   const byId = Object.fromEntries(PRESETS.map((p) => [p.id, p]));

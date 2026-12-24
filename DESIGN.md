@@ -62,3 +62,9 @@ rules: 360–430px primary, thumb targets >=48px, sticky bottom action bar with
 safe-area padding (mobile only), tables stack to ledger rows, code scrolls
 sideways with a fade, dialogs/tour become bottom sheets, motion/paint cost
 cut on small screens. Tour never shifts the page horizontally.
+
+## v10 — proof surfaces
+Attack library, timeline scrubber, share/print reuse journal stamps/ledgers;
+scrubber is a ruled range with mono ticks, outcome lines are ledger rows.
+Code blocks: solid border + ochre spine, no fade mask (read as clipping).
+Focus ring is stamp-red 3px; below-fold panels use content-visibility.

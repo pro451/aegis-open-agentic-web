@@ -120,8 +120,8 @@ test("trust badge: SVG, embed snippet, hashed attestation", async () => {
   assert.match(badgeSvg({ ...r, verdict: "BLOCK", score: 0 }), /#c93325/);
 });
 
-test("attack simulator: four scenarios, each ends blocked", () => {
-  assert.equal(ATTACK_SCENARIOS.length, 4);
+test("attack library: nine scenarios, each ends blocked", () => {
+  assert.equal(ATTACK_SCENARIOS.length, 9);
   for (const a of ATTACK_SCENARIOS) {
     const sim = simulateAttack(a.id);
     assert.ok(sim.steps.length >= 4);

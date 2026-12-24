@@ -3,6 +3,7 @@
 // index.html is a thin DOM shell over this module; execution is the SDK's
 // client-side dispatcher (Aegis.api), never a server round-trip.
 import { Aegis, createAegis } from "./aegis.js";
+import { resolvePeerUrl } from "../trust/aegis-trust.js";
 
 /** Endpoint catalogue shown in the playground picker (mirrors openapi.json). */
 export const ENDPOINTS = [
@@ -63,11 +64,20 @@ export const PRESETS = [
 export async function presetPayload(preset, deps = {}) {
   const client = deps.aegis || Aegis;
   const payload = structuredClone(preset.payload);
+  const base = deps.baseUrl || globalThis.location?.href;
+  if (payload.url) payload.url = resolvePeerUrl(payload.url, base);
   if (preset.needsAttestation) {
-    const { attestation } = await client.badge("peers/safe-peer/", deps);
+    const { attestation } = await client.badge(resolvePeerUrl("peers/safe-peer/", base), deps);
     payload.attestation = attestation;
   }
   return payload;
+}
+/** Explicit scope verdict line for the playground status/log. */
+export function scopeLine(res) {
+  const k = res?.apiKey;
+  if (!k) return res?.error?.code?.startsWith("AEGIS-KEY")
+    ? `API key scope check: FAIL (${res.error.code})` : "";
+  return `API key ${k.prefix}… · scope required: ${k.scope || "none"} · ${k.ok ? "PASS" : "FAIL" + (k.code ? " (" + k.code + ")" : "")}`;
 }
 
 /**
@@ -79,6 +89,8 @@ export async function runPlayground(endpoint, payload, deps = {}) {
   const client = deps.apiKey
     ? createAegis({ apiKey: deps.apiKey, keyRegistry: deps.keyRegistry, fetchFn: deps.fetchFn })
     : (deps.aegis || Aegis);
+  if (payload && typeof payload.url === "string" && !/^[a-z][a-z0-9+.-]*:\/\//i.test(payload.url))
+    payload = { ...payload, url: resolvePeerUrl(payload.url, deps.baseUrl || globalThis.location?.href) };
   const started = (deps.now || (() => performance.now()))();
   try {
     const res = await client.api(endpoint, payload);
@@ -86,6 +98,7 @@ export async function runPlayground(endpoint, payload, deps = {}) {
   } catch (e) {
     return { status: e.code === "unknown-endpoint" ? 404 : 422, endpoint,
       ms: Math.round(((deps.now || (() => performance.now()))() - started) * 10) / 10,
+      ...(e.apiKey || client.lastKeyCheck ? { apiKey: e.apiKey || client.lastKeyCheck } : {}),
       error: { code: e.code || "scan-failed", message: e.message, ...(e.status ? { httpStatus: e.status } : {}) },
       execution: "client-side — executed in this browser/tab, no server was contacted for the computation" };
   }
