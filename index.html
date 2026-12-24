@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aegis — Trust Firewall for the Open Agentic Web</title>
 <meta name="description" content="Before your agent connects to a peer agent site, Aegis inspects it, red-teams it in your browser, prices the risk, scopes the grant, and receipts your decision. No API key needed.">
 <meta name="theme-color" content="#f6f1e5">
@@ -18,9 +18,9 @@
 <meta name="twitter:description" content="100 ALLOW vs 0 BLOCK: inspect and red-team a peer agent site before your agent trusts it. Priced, scoped, revocable.">
 <meta name="twitter:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
 <link rel="apple-touch-icon" href="./og-image.svg">
-<link rel="stylesheet" href="./styles.css?v=8">
+<link rel="stylesheet" href="./styles.css?v=9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=8"></script>
+<script type="module" src="./site.js?v=9"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -79,6 +79,7 @@
     <a href="#scan-panel" aria-label="Demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg><span class="nav-label">Demo</span></a>
     <a href="#assistant" aria-label="Ask aegis_guardian"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg><span class="nav-label">Ask aegis_guardian</span></a>
     <a href="https://github.com/pro451/aegis-open-agentic-web" aria-label="GitHub"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg><span class="nav-label">GitHub</span></a>
+    <a href="./api.html" aria-label="API docs"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-code"/></svg><span class="nav-label">API</span></a>
     <a class="nav-artifact" href="./agent-manifest.json">agent-manifest.json</a>
     <a class="nav-artifact" href="./aegis.network.json">aegis.network.json</a>
   </nav>
@@ -88,6 +89,7 @@
   <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
   <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Trust graph</a>
   <a href="#leaderboard-panel">Leaderboard</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
+  <a href="#api-panel">API</a>
   <a href="#conformance-panel">Self-check</a>
 </nav>
 
@@ -396,6 +398,70 @@
     </div>
   </section>
 
+  <section class="panel" id="api-panel">
+    <h2><span class="step">05</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-code"/></svg>API playground <span class="muted">— the SDK, live in this tab</span></h2>
+    <p class="muted">Aegis is statically hosted, so there is <b>no server and no API key</b>:
+    the API is the client-side SDK (<code>sdk/aegis.js</code>). Pick an endpoint, edit the
+    JSON, run it — computation happens here, in your browser. Full reference:
+    <a href="./api.html">api.html</a> · <a href="./openapi.json">openapi.json</a> ·
+    <a href="./examples/gate-before-connect.html">browser example</a>.</p>
+    <div class="api-presets" id="api-presets" role="group" aria-label="API presets"></div>
+    <div class="api-grid">
+      <div class="api-editor">
+        <label class="field">Endpoint
+          <select id="api-endpoint" aria-label="API endpoint"></select>
+        </label>
+        <small id="api-blurb" class="muted"></small>
+        <label class="field">Request JSON
+          <textarea id="api-payload" rows="9" spellcheck="false" aria-label="API request JSON"></textarea>
+        </label>
+        <div class="row wrap api-actions">
+          <button id="btn-api-run" class="primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run request</button>
+          <button id="btn-api-copy-js" class="ghost" type="button">Copy as JS</button>
+          <button id="btn-api-copy-curl" class="ghost" type="button">Copy as curl</button>
+        </div>
+      </div>
+      <div class="api-response">
+        <div class="api-status" id="api-status" role="status" aria-live="polite">No request yet. Presets scan the fictional demo peers.</div>
+        <div class="code-scroll"><pre id="api-output" tabindex="0" aria-label="API response JSON">{}</pre></div>
+      </div>
+    </div>
+    <h3>Aegis API keys <span class="muted">— app identity &amp; scopes</span></h3>
+    <p class="muted">Generated locally, shown once, stored only as a SHA-256 hash on this
+    device. An Aegis key names <em>your app</em> and its scopes; it is not server auth and
+    never leaves this browser. Different from a BYOK provider key, which pays for your
+    LLM in the assistant below. Test keys scan demo data only; live keys scan real peers.</p>
+    <div class="key-grid">
+      <label class="field">Label<input id="key-label" type="text" placeholder="My agent app" autocomplete="off"></label>
+      <label class="field">Mode<select id="key-mode">
+        <option value="test">Test — demo data only</option>
+        <option value="live">Live — real peer scans</option></select></label>
+      <label class="field">Scopes<select id="key-scopes">
+        <option value="full">Full (all scopes)</option>
+        <option value="read">Read-only (scan, quote, verify)</option>
+        <option value="scan">Scan only</option></select></label>
+      <label class="field">Rate limit / min<input id="key-rate" type="number" min="1" max="600" value="30"></label>
+    </div>
+    <div class="row wrap api-actions">
+      <button id="btn-key-generate" class="primary" type="button">Generate key</button>
+      <button id="btn-key-use-generated" class="ghost" type="button" disabled>Use generated key</button>
+    </div>
+    <div id="key-once" class="status hidden" role="status" aria-live="polite"></div>
+    <label class="field">API key for playground requests
+      <input id="api-key" type="password" autocomplete="off" placeholder="aegis_test_… (blank = open workbench mode)"></label>
+    <div id="key-list" class="key-list" aria-live="polite"></div>
+    <h3>Embed it on your site</h3>
+    <p class="muted">One script tag renders a shadow-DOM trust stamp or scan button anywhere.
+    Live widget, scanning the safe demo peer on click:</p>
+    <div class="widget-demo" data-aegis-peer="./peers/safe-peer/" data-aegis-policy="balanced"
+         data-aegis-mode="button" data-aegis-label="Check Harbor Library with Aegis"></div>
+    <div class="code-scroll"><pre id="widget-snippet" tabindex="0"></pre></div>
+    <div class="row wrap"><button id="btn-copy-widget" class="ghost" type="button">Copy widget snippet</button>
+    <a class="ghost btn-link" href="./sdk/aegis.js">sdk/aegis.js</a>
+    <a class="ghost btn-link" href="./sdk/aegis-widget.js">sdk/aegis-widget.js</a>
+    <a class="ghost btn-link" href="./examples/gate-before-connect.mjs">Node example</a></div>
+  </section>
+
   <section class="panel">
     <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>How Aegis maps to the spec</h2>
     <div class="spec-grid">
@@ -429,6 +495,9 @@
 <div><h5>Receipt stub</h5><p>Inspection No. 001 · Vol. I<br><a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE</a></p><div class="barcode" aria-hidden="true"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i></div></div>
 </div></footer>
 
+<nav class="mobile-bar" aria-label="Quick actions">
+  <a href="#scan-panel">Inspect</a><a href="#api-panel">API</a><a href="#assistant">Assistant</a>
+</nav>
 <dialog id="consent-dialog">
   <h3>Consent to contact a peer origin?</h3>
   <p id="consent-text"></p>
@@ -460,6 +529,7 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=8"></script>
+<script type="module" src="./app.js?v=9"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=9"></script>
 </body>
 </html>

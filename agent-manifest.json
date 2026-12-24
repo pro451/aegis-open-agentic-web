@@ -1,5 +1,5 @@
 {
-  "brand": "Aegis — Trust Firewall for the Open Agentic Web",
+  "brand": "Aegis \u2014 Trust Firewall for the Open Agentic Web",
   "networks": [
     {
       "name": "aegis",
@@ -19,7 +19,7 @@
       "sample_queries": [
         "What does Aegis check before my agent talks to another site?",
         "Scan the safe demo peer and tell me if I should connect.",
-        "Scan the malicious demo peer — what exactly did it try to do?",
+        "Scan the malicious demo peer \u2014 what exactly did it try to do?",
         "Compare both demo peers side by side.",
         "What would it cost to insure a read-only connection to the safe demo peer?",
         "Show me the silent-purchase attack simulation.",
@@ -99,5 +99,16 @@
       "generate_badge": "read",
       "issue_receipt": "irreversible"
     }
+  },
+  "api": {
+    "type": "aegis-client-sdk/v1",
+    "execution": "client-side (static hosting, no server, no key)",
+    "sdk": "./sdk/aegis.js",
+    "widget": "./sdk/aegis-widget.js",
+    "docs": "./api.html",
+    "openapi": "./openapi.json",
+    "playground": "./index.html#api-panel",
+    "dispatcher": "Aegis.api(endpoint, payload) \u2014 routes /v1/health, /v1/scan, /v1/analyze, /v1/grant, /v1/policy, /v1/badge, /v1/verify, /v1/quote, /v1/receipt, /v1/handshake, /v1/simulate",
+    "agentCall": "Peer agents call website_scan_peer etc. through the bridge; see api.html#agents"
   }
 }

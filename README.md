@@ -45,6 +45,24 @@ pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis
 itself at 100/100.
 
 
+## v9: API layer + phone optimization
+
+The API is the SDK — static hosting, no server, no key, computation client-side:
+`sdk/aegis.js` (`Aegis.scan/analyze/grant/policy/badge/verify/quote/receipt/
+handshake/api`, versioned 9.0.0, JSDoc, stable error codes, `window.Aegis` global),
+`sdk/aegis-widget.js` (one-tag shadow-DOM trust stamp/scan button, `aegis:scan`
+event), an in-page **API playground** (presets, editable JSON, timing/status,
+copy-as-JS / copy-as-curl), `api.html` reference, `openapi.json` (OpenAPI 3.1,
+`x-aegis-execution: client-side` — dispatcher routes, not live HTTP endpoints),
+and `examples/` (browser + Node gate-before-connect, policy enforcement + audit
+webhook). Peer agents can also call `website_scan_peer` etc. through the bridge.
+Phone pass (360–430px primary): compact masthead/dateline, clamp headline,
+full-width 52px CTAs, sticky bottom action bar with safe-area padding, stacked
+ledger tables, stacked playground, bottom-sheet dialogs/tour, 16px inputs (no
+iOS zoom), reduced paint cost. v8 QA fixes: tour horizontal-overflow reset,
+tour dialog max-height with always-visible buttons, ring arc/number sync,
+darker muted labels, fainter compass/contours. **53 tests pass.**
+
 ## v8: maritime inspection-journal redesign (anti-AI)
 
 User feedback on v6 was "it looks too AI — light colors, beach and not too

@@ -53,3 +53,12 @@ No screenshot tooling in the build environment; verified by construction
 (class/ID/icon audits, tests, local server). Needs a real-browser pass at
 1440px and 390px after deploy. Vendored official runtime is untouched and
 may render its own glyphs/radii inside the assistant panel.
+
+## v9 — API surfaces + phone
+
+Playground, widget stamp and api.html reuse the journal system (paper, ink,
+stamps, ledger tables, mono machine truth) — no new visual language. Phone
+rules: 360–430px primary, thumb targets >=48px, sticky bottom action bar with
+safe-area padding (mobile only), tables stack to ledger rows, code scrolls
+sideways with a fade, dialogs/tour become bottom sheets, motion/paint cost
+cut on small screens. Tour never shifts the page horizontally.

@@ -1,0 +1,126 @@
+// Aegis API Playground logic — presets, runner, snippet generators.
+// Pure/injectable so tests can drive it without a browser. The playground on
+// index.html is a thin DOM shell over this module; execution is the SDK's
+// client-side dispatcher (Aegis.api), never a server round-trip.
+import { Aegis, createAegis } from "./aegis.js";
+
+/** Endpoint catalogue shown in the playground picker (mirrors openapi.json). */
+export const ENDPOINTS = [
+  { id: "health", label: "GET /v1/health", method: "GET", path: "/v1/health",
+    blurb: "Service identity, versions, policies, finding IDs." },
+  { id: "scan", label: "POST /v1/scan", method: "POST", path: "/v1/scan",
+    blurb: "Fetch a peer's public manifest + network and trust-scan it." },
+  { id: "analyze", label: "POST /v1/analyze", method: "POST", path: "/v1/analyze",
+    blurb: "Analyze artifacts you already hold. Offline, deterministic." },
+  { id: "grant", label: "POST /v1/grant", method: "POST", path: "/v1/grant",
+    blurb: "Least-privilege capability grant (BLOCK = denied, nothing allowed)." },
+  { id: "policy", label: "POST /v1/policy", method: "POST", path: "/v1/policy",
+    blurb: "Policy-as-code export: JSON + YAML another runtime can enforce." },
+  { id: "badge", label: "POST /v1/badge", method: "POST", path: "/v1/badge",
+    blurb: "Trust badge SVG + hashed attestation." },
+  { id: "verify", label: "POST /v1/verify", method: "POST", path: "/v1/verify",
+    blurb: "Verify an attestation's hash integrity and consistency." },
+  { id: "quote", label: "POST /v1/quote", method: "POST", path: "/v1/quote",
+    blurb: "Illustrative risk-pricing quote. BLOCK = UNINSURABLE." },
+  { id: "receipt", label: "POST /v1/receipt", method: "POST", path: "/v1/receipt",
+    blurb: "Hashed consent receipt recording the visitor's decision." },
+  { id: "handshake", label: "POST /v1/handshake", method: "POST", path: "/v1/handshake",
+    blurb: "Mediated agent-to-agent handshake under a scoped grant." },
+  { id: "simulate", label: "POST /v1/simulate", method: "POST", path: "/v1/simulate",
+    blurb: "Harmless attack simulation: injection, sly-data, silent-purchase, token-loop." },
+];
+
+/**
+ * Preset requests. Demo-peer URLs are relative so they resolve on any host
+ * (GitHub Pages, localhost, file preview server).
+ */
+export const PRESETS = [
+  { id: "scan-safe", title: "Scan the safe peer", endpoint: "POST /v1/scan",
+    payload: { url: "peers/safe-peer/", policy: "balanced" } },
+  { id: "scan-malicious", title: "Scan the malicious peer", endpoint: "POST /v1/scan",
+    payload: { url: "peers/malicious-peer/", policy: "balanced" } },
+  { id: "quote-safe", title: "Price a read-only connection", endpoint: "POST /v1/quote",
+    payload: { url: "peers/safe-peer/", policy: "balanced" } },
+  { id: "quote-malicious", title: "Price the malicious peer (UNINSURABLE)", endpoint: "POST /v1/quote",
+    payload: { url: "peers/malicious-peer/", policy: "balanced" } },
+  { id: "policy-malicious", title: "Export policy for a blocked peer", endpoint: "POST /v1/policy",
+    payload: { url: "peers/malicious-peer/", policy: "strict" } },
+  { id: "grant-safe", title: "Issue a least-privilege grant", endpoint: "POST /v1/grant",
+    payload: { url: "peers/safe-peer/", policy: "balanced", purpose: "Answer catalogue questions" } },
+  { id: "badge-safe", title: "Mint a trust badge + attestation", endpoint: "POST /v1/badge",
+    payload: { url: "peers/safe-peer/", policy: "balanced" } },
+  { id: "verify-badge", title: "Verify a fresh attestation", endpoint: "POST /v1/verify",
+    payload: { attestation: null }, needsAttestation: true },
+  { id: "simulate-injection", title: "Simulate a prompt-injection attack", endpoint: "POST /v1/simulate",
+    payload: { scenario: "injection" } },
+  { id: "health", title: "Health / identity", endpoint: "GET /v1/health", payload: {} },
+];
+
+/**
+ * Materialise a preset payload. The verify preset mints a real attestation
+ * from the safe demo peer first, so judges verify genuine bytes.
+ */
+export async function presetPayload(preset, deps = {}) {
+  const client = deps.aegis || Aegis;
+  const payload = structuredClone(preset.payload);
+  if (preset.needsAttestation) {
+    const { attestation } = await client.badge("peers/safe-peer/", deps);
+    payload.attestation = attestation;
+  }
+  return payload;
+}
+
+/**
+ * Run one playground request with timing. Never throws: errors come back in
+ * the same envelope shape with status 400/422 and the SDK error code.
+ * @returns {Promise<{status:number, endpoint:string, ms:number, data?:object, error?:object, execution:string}>}
+ */
+export async function runPlayground(endpoint, payload, deps = {}) {
+  const client = deps.apiKey
+    ? createAegis({ apiKey: deps.apiKey, keyRegistry: deps.keyRegistry, fetchFn: deps.fetchFn })
+    : (deps.aegis || Aegis);
+  const started = (deps.now || (() => performance.now()))();
+  try {
+    const res = await client.api(endpoint, payload);
+    return { ...res, ms: Math.round(((deps.now || (() => performance.now()))() - started) * 10) / 10 };
+  } catch (e) {
+    return { status: e.code === "unknown-endpoint" ? 404 : 422, endpoint,
+      ms: Math.round(((deps.now || (() => performance.now()))() - started) * 10) / 10,
+      error: { code: e.code || "scan-failed", message: e.message, ...(e.status ? { httpStatus: e.status } : {}) },
+      execution: "client-side — executed in this browser/tab, no server was contacted for the computation" };
+  }
+}
+
+const SDK_URL = "https://pro451.github.io/aegis-open-agentic-web/sdk/aegis.js";
+
+/** Copy-paste JS snippet for an endpoint + payload (the honest integration). */
+export function jsSnippet(endpoint, payload) {
+  return `import { Aegis } from "${SDK_URL}";
+
+// Client-side API: no key, no Aegis server. Runs in your visitor's browser.
+const res = await Aegis.api(${JSON.stringify(endpoint)}, ${JSON.stringify(payload, null, 2)});
+console.log(res.status, res.data);`;
+}
+
+/**
+ * Copy-paste curl snippet. Honest version: curl can fetch the peer's public
+ * artifacts and the SDK, but the scan itself is client-side computation —
+ * there is no hosted REST endpoint on static hosting to POST to.
+ */
+export function curlSnippet(endpoint, payload) {
+  const url = payload?.url && /^https?:/.test(payload.url)
+    ? payload.url.replace(/\/?$/, "/") + "agent-manifest.json"
+    : "https://partner.example/agents/agent-manifest.json";
+  return `# There is no hosted Aegis REST server (static hosting) — computation is client-side.
+# curl fetches the public artifacts; the SDK does the inspection locally:
+curl -s ${url}
+curl -sO ${SDK_URL}
+# Then, in your page or Node >= 18:
+#   const res = await Aegis.api(${JSON.stringify(endpoint)}, ${JSON.stringify(payload)});`;
+}
+
+/** One-tag widget embed snippet for a peer URL. */
+export function widgetSnippet(peerUrl = "https://partner.example/agents/", mode = "button") {
+  return `<div data-aegis-peer="${peerUrl}" data-aegis-policy="balanced" data-aegis-mode="${mode}"></div>
+<script type="module" src="https://pro451.github.io/aegis-open-agentic-web/sdk/aegis-widget.js"></script>`;
+}

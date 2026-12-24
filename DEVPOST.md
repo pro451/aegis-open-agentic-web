@@ -1,4 +1,4 @@
-# Devpost submission draft — Open Agentic Web Challenge (v8)
+# Devpost submission draft — Open Agentic Web Challenge (v9)
 
 > Draft only. Nothing has been registered, submitted or published.
 > Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
@@ -135,6 +135,15 @@ Otari/OpenRouter.
 
 ## Screenshots
 See `SCREENSHOTS.md` for the shot list and captions.
+
+## v9 additions (paste-ready delta)
+A real API layer for a static site, honestly framed: versioned client-side SDK
+(scan/analyze/grant/policy/badge/verify/quote), one-tag embeddable trust widget
+(shadow DOM), live API playground with presets and copy-as-JS/curl, OpenAPI 3.1
+contract marked client-side, gate-before-connect examples for browser and Node,
+policy-enforcement + audit-webhook example — plus a phone-first optimization
+pass (sticky action bar, stacked ledgers, bottom-sheet tour) and v8 QA fixes.
+53 tests pass; safe 100 ALLOW / malicious 0 BLOCK preserved.
 
 ## v8 additions (paste-ready delta)
 Light coastal redesign: warm sand + sea-teal ink + sea-glass, frosted glass over an animated sea-light mesh, wave divider, checks ticker, scroll-reveal, parallax verdict strip, shine/lift micro-interactions — zero emojis, AA contrast, reduced-motion safe. Same product, same conformance; it no longer looks like every other dark AI dashboard.

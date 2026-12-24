@@ -1,5 +1,7 @@
 import { analyzePeer, fetchPeer, consentReceipt, normalizePeerUrl, POLICIES, makeTrustBadge, ATTACK_SCENARIOS, simulateAttack, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS, quoteInsurance, snapshotPeer, assessDrift, mutateSafePeerV2, runCanaryProbe, REAL_PEERS, buildPolicy, policyYaml, validatePolicy, buildLeaderboard, registryExport, BYOK_PRESETS, testByokConnection } from "./trust/aegis-trust.js";
 import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trust/aegis-actions-core.js";
+import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippet, widgetSnippet } from "./sdk/playground.js";
+import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -91,7 +93,8 @@ function renderReport(report) {
   $("#counts").textContent = `${report.counts.pass} pass · ${report.counts.warn} warn · ${report.counts.fail} fail`;
   const ring = $("#ring-fg");
   ring.style.stroke = report.verdict === "BLOCK" ? "#b3311f" : report.verdict === "WARN" ? "#9a6206" : "#14663f";
-  requestAnimationFrame(() => { ring.style.strokeDashoffset = String(427 * (1 - report.score / 100)); });
+  ring.style.transition = report.score === 0 ? "none" : "";
+  ring.style.strokeDashoffset = String(427 * (1 - report.score / 100));
 
   const feed = $("#feed");
   feed.innerHTML = "";
@@ -399,7 +402,14 @@ function tourShow(i) {
   $("#tour-progress").textContent = `Step ${i + 1} of ${TOUR_STEPS.length} · arrow keys to move · Esc to skip`;
   $("#tour-back").disabled = i === 0;
   $("#tour-next").innerHTML = i === TOUR_STEPS.length - 1 ? icon("check") + "Finish" : "Next" + icon("arrow-r");
-  if (target) { target.classList.add("tour-highlight"); target.scrollIntoView({ behavior: scrollBehavior(), block: "start" }); }
+  document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0;
+  if (target) {
+    target.classList.add("tour-highlight");
+    const y = target.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: Math.max(0, y), left: 0, behavior: scrollBehavior() });
+    document.querySelector(`.subnav a[href="#${step.target}"]`)
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest", inline: "center" });
+  }
   const bar = $("#tour-progress-bar"); if (bar) bar.style.width = `${((i + 1) / TOUR_STEPS.length) * 100}%`;
   clearTimeout(tourTimer);
   if (!tourPaused && !reducedMotion()) tourTimer = setTimeout(() => tourShow(tourIdx + 1), step.seconds * 1000);
@@ -408,6 +418,10 @@ function tourEnd() {
   clearTimeout(tourTimer); tourIdx = -1; tourPaused = false;
   $("#tour-bar").classList.add("hidden");
   document.querySelectorAll(".tour-highlight").forEach((e) => e.classList.remove("tour-highlight"));
+  document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0;
+  const subnav = document.querySelector(".subnav");
+  if (subnav) subnav.scrollLeft = 0;
+  document.querySelectorAll(".subnav a[aria-current]").forEach((a) => a.removeAttribute("aria-current"));
 }
 $("#btn-tour")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Preparing tour…", async () => {
   if (!reports.safe || !reports.malicious) {
@@ -635,6 +649,122 @@ document.addEventListener("keydown", (e) => {
   const dlg = $("#keys-dialog"); if (dlg && !dlg.open) { dlg.showModal(); $("#keys-close")?.focus(); }
 });
 $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
+
+
+// ---- v9: API playground (client-side SDK dispatcher, no server) ----
+(function apiPlayground() {
+  const sel = $("#api-endpoint"); if (!sel) return;
+  const payloadEl = $("#api-payload"), outEl = $("#api-output"),
+        statusEl = $("#api-status"), blurbEl = $("#api-blurb"), presetsEl = $("#api-presets");
+  sel.innerHTML = ENDPOINTS.map((e) =>
+    `<option value="${esc(e.label)}">${esc(e.label)}</option>`).join("");
+  const syncBlurb = () => {
+    const ep = ENDPOINTS.find((e) => e.label === sel.value);
+    if (blurbEl && ep) blurbEl.textContent = ep.blurb + " Executes locally via Aegis.api().";
+  };
+  sel.addEventListener("change", syncBlurb); syncBlurb();
+
+  const setPayload = (endpoint, payload) => {
+    sel.value = endpoint; syncBlurb();
+    payloadEl.value = JSON.stringify(payload, null, 2);
+  };
+  presetsEl.innerHTML = PRESETS.map((p) =>
+    `<button type="button" class="ghost api-preset" data-preset="${esc(p.id)}">${esc(p.title)}</button>`).join("");
+  presetsEl.querySelectorAll("[data-preset]").forEach((btn) =>
+    btn.addEventListener("click", () => withBusy(btn, "Preparing…", async () => {
+      const preset = PRESETS.find((p) => p.id === btn.dataset.preset);
+      setPayload(preset.endpoint, await presetPayload(preset));
+      statusEl.textContent = `Preset loaded: ${preset.title}. Press Run request.`;
+    })));
+  setPayload(PRESETS[0].endpoint, PRESETS[0].payload);
+
+  const readPayload = () => {
+    try { return { ok: true, value: JSON.parse(payloadEl.value || "{}") }; }
+    catch (e) { return { ok: false, error: e }; }
+  };
+  $("#btn-api-run")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Running…", async () => {
+    const parsed = readPayload();
+    if (!parsed.ok) {
+      statusEl.textContent = `Request JSON is invalid: ${parsed.error.message}`;
+      outEl.textContent = JSON.stringify({ status: 400, error: { code: "bad-input",
+        message: "Request body is not valid JSON." } }, null, 2);
+      return;
+    }
+    const apiKey = $("#api-key")?.value.trim() || null;
+    const rate = Math.max(1, Number($("#key-rate")?.value) || 30);
+    keyRegistry.rateLimit = { capacity: rate, refillPerMinute: rate };
+    const res = await runPlayground(sel.value, parsed.value,
+      apiKey ? { apiKey, keyRegistry } : {});
+    renderKeyList();
+    if (apiKey) statusEl.textContent += res.apiKey
+      ? ` · key ${res.apiKey.prefix}… scope ${res.apiKey.scope || "none"}: ${res.apiKey.ok ? "pass" : "FAIL"}`
+      : ` · key check failed: ${res.error?.code || ""}`;
+    statusEl.textContent = `${res.endpoint} → ${res.status} in ${res.ms} ms · ${res.execution}`;
+    outEl.textContent = JSON.stringify(res, null, 2);
+  }));
+  $("#btn-api-copy-js")?.addEventListener("click", (e) => {
+    const parsed = readPayload();
+    if (parsed.ok) copyWithFeedback(e.currentTarget, jsSnippet(sel.value, parsed.value));
+  });
+  $("#btn-api-copy-curl")?.addEventListener("click", (e) => {
+    const parsed = readPayload();
+    if (parsed.ok) copyWithFeedback(e.currentTarget, curlSnippet(sel.value, parsed.value));
+  });
+
+  // ---- Aegis API keys: local registry, hash-only storage ----
+  const keyRegistry = new ApiKeyRegistry();
+  let generatedKey = null;
+  const SCOPE_PRESETS = { full: KEY_SCOPES,
+    read: ["scan:read", "quote:read", "badge:verify"], scan: ["scan:read"] };
+  function renderKeyList() {
+    const el = $("#key-list"); if (!el) return;
+    const keys = keyRegistry.list();
+    el.innerHTML = keys.length ? keys.map((k) => `
+      <div class="key-row${k.revokedAt ? " revoked" : ""}">
+        <div><code>${esc(k.prefix)}…</code> <b>${esc(k.label)}</b>
+        <small>${esc(k.mode)} · ${esc(k.scopes.join(", "))} · ${k.usage?.calls || 0} calls ·
+        ${k.revokedAt ? "revoked" : k.expiresAt ? "expires " + esc(k.expiresAt.slice(0, 10)) : "no expiry"}</small></div>
+        <div class="row">
+          <button type="button" class="ghost" data-key-rotate="${esc(k.id)}" ${k.revokedAt ? "disabled" : ""}>Rotate</button>
+          <button type="button" class="ghost" data-key-revoke="${esc(k.id)}" ${k.revokedAt ? "disabled" : ""}>Revoke</button>
+        </div>
+      </div>`).join("")
+      : `<p class="muted">No keys on this device yet. Generate one — the plaintext is shown once; only its hash is kept.</p>`;
+    el.querySelectorAll("[data-key-revoke]").forEach((b) => b.addEventListener("click", () => {
+      keyRegistry.revoke(b.dataset.keyRevoke); renderKeyList();
+      statusEl.textContent = "Key revoked. Requests with it now fail AEGIS-KEY-003.";
+    }));
+    el.querySelectorAll("[data-key-rotate]").forEach((b) => b.addEventListener("click", async () => {
+      const rotated = await keyRegistry.rotate(b.dataset.keyRotate);
+      if (rotated) showGenerated(rotated);
+      renderKeyList();
+    }));
+  }
+  function showGenerated({ key, record }) {
+    generatedKey = key;
+    const box = $("#key-once");
+    box.classList.remove("hidden");
+    box.innerHTML = `Copy this key now — it is shown once and only its hash is stored:<br><code>${esc(key)}</code>`;
+    const use = $("#btn-key-use-generated"); if (use) use.disabled = false;
+    statusEl.textContent = `Generated ${record.mode} key ${record.prefix}… (${record.scopes.join(", ")}).`;
+  }
+  $("#btn-key-generate")?.addEventListener("click", async () => {
+    const created = await keyRegistry.create({
+      label: $("#key-label")?.value.trim() || "Untitled key",
+      mode: $("#key-mode")?.value || "test",
+      scopes: SCOPE_PRESETS[$("#key-scopes")?.value] || KEY_SCOPES,
+    });
+    showGenerated(created); renderKeyList();
+  });
+  $("#btn-key-use-generated")?.addEventListener("click", () => {
+    if (generatedKey) { $("#api-key").value = generatedKey;
+      statusEl.textContent = "Playground requests will now present this key; scope + rate limit enforced."; }
+  });
+  renderKeyList();
+  const snippet = widgetSnippet("https://partner.example/agents/", "button");
+  const snippetEl = $("#widget-snippet"); if (snippetEl) snippetEl.textContent = snippet;
+  $("#btn-copy-widget")?.addEventListener("click", (e) => copyWithFeedback(e.currentTarget, snippet));
+})();
 
 // ---- v8 print motion: newswire ticker, page-settle reveal, scrollspy ----
 // All transform/opacity/filter only; everything below is disabled or

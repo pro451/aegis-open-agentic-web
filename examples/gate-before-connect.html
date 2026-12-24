@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aegis gate-before-connect — browser example</title>
+<style>
+  body{margin:0;background:#f6f1e5;color:#14262b;font:16px/1.55 Georgia,serif;padding:24px}
+  main{max-width:680px;margin:0 auto} h1{font-size:clamp(28px,7vw,42px);line-height:1.1}
+  label{display:block;font:600 12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;margin:18px 0 6px}
+  input{width:100%;box-sizing:border-box;padding:14px;font:16px ui-monospace,monospace;background:#fdfaf2;border:1.5px solid #14262b;border-radius:2px}
+  button{min-height:52px;width:100%;margin-top:14px;background:#14262b;color:#f6f1e5;border:1.5px solid #14262b;
+    font:600 16px "Helvetica Neue",Arial,sans-serif;box-shadow:3px 3px 0 rgba(179,49,31,.85);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  pre{background:#fdfaf2;border:1px solid rgba(20,38,43,.35);padding:14px;overflow-x:auto;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<p style="font:600 11px ui-monospace,monospace;letter-spacing:.16em">AEGIS SDK · BROWSER EXAMPLE</p>
+<h1>Inspect first.<br><em>Connect second.</em></h1>
+<p>Enter a peer agent site. Aegis fetches only its public manifest and network,
+after you press the button — that press is the consent for this exact origin.</p>
+<label for="peer">Peer URL</label>
+<input id="peer" inputmode="url" value="https://pro451.github.io/aegis-open-agentic-web/peers/malicious-peer/">
+<button id="go" type="button">Inspect, then decide</button>
+<pre id="out" aria-live="polite">No scan yet.</pre>
+<div data-aegis-peer="https://pro451.github.io/aegis-open-agentic-web/peers/safe-peer/"
+     data-aegis-mode="button" data-aegis-label="Check the safe peer (widget)"></div>
+</main>
+<script type="module">
+import { Aegis } from "../sdk/aegis.js";
+const out = document.querySelector("#out");
+document.querySelector("#go").addEventListener("click", async () => {
+  const url = document.querySelector("#peer").value.trim();
+  out.textContent = "Inspecting " + url + " …";
+  try {
+    const report = await Aegis.scan(url);
+    const { grant, riskSummary } = await Aegis.grant(report);
+    const quote = await Aegis.quote(report, { grant });
+    out.textContent = JSON.stringify({
+      peer: report.peer.brand, score: report.score, verdict: report.verdict,
+      findings: report.checks.filter(c => c.status !== "pass").map(c => c.findingId + " " + c.title),
+      grant: grant.status, allowed: grant.allowed.map(a => a.name), riskSummary,
+      quote: quote.status, premiumPerSession: quote.premiumPerSession,
+      decision: report.verdict === "BLOCK" ? "REFUSE — do not load this peer network" : "Connect under grant only",
+    }, null, 2);
+  } catch (e) { out.textContent = "Scan failed [" + (e.code || "scan-failed") + "]: " + e.message; }
+});
+</script>
+<script type="module" src="../sdk/aegis-widget.js"></script>
+</body></html>

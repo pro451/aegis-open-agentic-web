@@ -1,0 +1,772 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Aegis Trust Firewall API",
+    "version": "9.0.0",
+    "description": "Client-side API for pre-connection trust inspection on the Open Agentic Web. EXECUTION MODEL: Aegis is statically hosted (GitHub Pages) \u2014 there is NO hosted REST server and no API key. These paths describe the SDK dispatcher Aegis.api(endpoint, payload) in sdk/aegis.js, executed locally in the caller browser or Node >= 18. Only network traffic is GET of the peer public manifest + network JSON (CORS permitting, after visitor consent). Do not POST to the site origin expecting computation.",
+    "license": {
+      "name": "MIT"
+    },
+    "contact": {
+      "url": "https://github.com/pro451/aegis-open-agentic-web"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://pro451.github.io/aegis-open-agentic-web",
+      "description": "Static site + SDK host. Paths are SDK dispatcher routes, NOT live HTTP endpoints."
+    }
+  ],
+  "x-aegis-execution": "client-side",
+  "x-aegis-sdk": "https://pro451.github.io/aegis-open-agentic-web/sdk/aegis.js",
+  "x-aegis-error-codes": {
+    "empty": "No peer URL supplied",
+    "invalid-url": "URL unparseable",
+    "bad-protocol": "Only http(s)",
+    "network-url": "Network JSON pasted instead of site/manifest",
+    "insecure-origin": "Non-https peer refused",
+    "cors-or-network": "Unreachable or no CORS headers",
+    "http": "Artifact HTTP error",
+    "invalid-json": "Artifact not JSON",
+    "too-large": "Artifact over size cap",
+    "no-network": "Manifest lacks networks[0].hocon",
+    "bad-input": "Argument shape not recognised",
+    "unknown-endpoint": "No such dispatcher route",
+    "scan-failed": "Unclassified scan failure"
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Health / identity",
+        "description": "SDK + checker versions, policies, finding IDs.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/policies": {
+      "get": {
+        "summary": "Policy modes",
+        "description": "strict/balanced/developer thresholds. Critical failures block in every mode.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/scan": {
+      "post": {
+        "summary": "Scan a peer site",
+        "description": "Fetch public manifest+network, deterministic trust checks, score/verdict/evidence.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Peer site, folder or agent-manifest.json URL. Fetched GET-only, no credentials, after visitor consent."
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/analyze": {
+      "post": {
+        "summary": "Analyze held artifacts",
+        "description": "Offline analysis of manifest+network objects.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "manifest",
+                  "network"
+                ],
+                "properties": {
+                  "manifest": {
+                    "type": "object"
+                  },
+                  "network": {
+                    "type": "object"
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  },
+                  "origin": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/grant": {
+      "post": {
+        "summary": "Least-privilege grant",
+        "description": "BLOCK always yields status denied, nothing allowed.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "report": {
+                    "type": "object",
+                    "description": "Trust report from /v1/scan or /v1/analyze; or pass url instead."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Peer site, folder or agent-manifest.json URL. Fetched GET-only, no credentials, after visitor consent."
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  },
+                  "selected": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "ttlMinutes": {
+                    "type": "number",
+                    "default": 30
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/policy": {
+      "post": {
+        "summary": "Policy-as-code export",
+        "description": "aegis-policy/v1 JSON + YAML + validation.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "report": {
+                    "type": "object",
+                    "description": "Trust report from /v1/scan or /v1/analyze; or pass url instead."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Peer site, folder or agent-manifest.json URL. Fetched GET-only, no credentials, after visitor consent."
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/badge": {
+      "post": {
+        "summary": "Trust badge + attestation",
+        "description": "Embeddable SVG, HTML snippet, SHA-256 attestation.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "report": {
+                    "type": "object",
+                    "description": "Trust report from /v1/scan or /v1/analyze; or pass url instead."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Peer site, folder or agent-manifest.json URL. Fetched GET-only, no credentials, after visitor consent."
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verify": {
+      "post": {
+        "summary": "Verify attestation",
+        "description": "Hash integrity + consistency. Valid hash is not a safety guarantee.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "attestation"
+                ],
+                "properties": {
+                  "attestation": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/quote": {
+      "post": {
+        "summary": "Risk-pricing quote",
+        "description": "Illustrative premium/coverage/deductible. BLOCK = UNINSURABLE.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "report": {
+                    "type": "object",
+                    "description": "Trust report from /v1/scan or /v1/analyze; or pass url instead."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Peer site, folder or agent-manifest.json URL. Fetched GET-only, no credentials, after visitor consent."
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  },
+                  "allowWrite": {
+                    "type": "boolean"
+                  },
+                  "allowIrreversible": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/receipt": {
+      "post": {
+        "summary": "Consent receipt",
+        "description": "Hashed record of visitor decision.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "report": {
+                    "type": "object",
+                    "description": "Trust report from /v1/scan or /v1/analyze; or pass url instead."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Peer site, folder or agent-manifest.json URL. Fetched GET-only, no credentials, after visitor consent."
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "allowed",
+                      "warned-allowed",
+                      "blocked",
+                      "declined"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/handshake": {
+      "post": {
+        "summary": "Mediated handshake",
+        "description": "Discovery, inspection, consent, grant, message, receipt transcript.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "report": {
+                    "type": "object",
+                    "description": "Trust report from /v1/scan or /v1/analyze; or pass url instead."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Peer site, folder or agent-manifest.json URL. Fetched GET-only, no credentials, after visitor consent."
+                  },
+                  "policy": {
+                    "type": "string",
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "developer"
+                    ],
+                    "default": "balanced"
+                  },
+                  "caller": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulate": {
+      "post": {
+        "summary": "Attack simulation",
+        "description": "Harmless fictional attack, step-by-step block.",
+        "responses": {
+          "200": {
+            "description": "Executed client-side by the SDK; body is the result object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scenario"
+                ],
+                "properties": {
+                  "scenario": {
+                    "type": "string",
+                    "enum": [
+                      "injection",
+                      "sly-data",
+                      "silent-purchase",
+                      "token-loop"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "TrustReport": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "ALLOW",
+              "WARN",
+              "BLOCK"
+            ]
+          },
+          "policy": {
+            "type": "string"
+          },
+          "counts": {
+            "type": "object"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "AegisApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Optional aegis_live_/aegis_test_ key. Client-side identity/scoping verified against the local hash registry (scopes, expiry, revoke, rate limit); NOT server auth on static hosting. Distinct from BYOK provider keys."
+      }
+    }
+  },
+  "x-aegis-api-keys": {
+    "format": "aegis_live_<32+ base64url> | aegis_test_<32+ base64url>",
+    "storage": "SHA-256 hash only, localStorage",
+    "scopes": [
+      "scan:read",
+      "grant:write",
+      "policy:write",
+      "badge:write",
+      "badge:verify",
+      "quote:read",
+      "receipt:write"
+    ],
+    "errors": [
+      "AEGIS-KEY-001 malformed",
+      "AEGIS-KEY-002 unknown",
+      "AEGIS-KEY-003 revoked",
+      "AEGIS-KEY-004 expired",
+      "AEGIS-KEY-005 scope",
+      "AEGIS-KEY-006 test key demo only",
+      "AEGIS-KEY-007 rate limited"
+    ]
+  }
+}

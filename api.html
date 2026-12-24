@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aegis API — reference</title>
+<meta name="description" content="Aegis client-side SDK, widget, playground and OpenAPI reference. No server, no API key: computation runs in the caller's browser.">
+<meta name="theme-color" content="#f6f1e5">
+<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div><strong>AEGIS</strong><span>API reference · Vol. I, No. 009</span></div></div>
+  <nav aria-label="Site">
+    <a href="./index.html"><span class="nav-label">Workbench</span></a>
+    <a href="./index.html#api-panel"><span class="nav-label">Playground</span></a>
+    <a href="./openapi.json"><span class="nav-label">OpenAPI</span></a>
+    <a href="https://github.com/pro451/aegis-open-agentic-web"><span class="nav-label">GitHub</span></a>
+  </nav>
+</header>
+<div class="dateline"><span>Doha — Open Agentic Web</span><span class="folio">API Reference</span><span>25.2854° N, 51.5310° E</span></div>
+<main id="main">
+  <section class="hero">
+    <p class="eyebrow">Client-side API · No server · No key</p>
+    <h1>The API is<br><span>the SDK.</span></h1>
+    <p class="lede">Aegis is statically hosted on GitHub Pages. There is no hosted REST
+    server to POST to and no API key to request — every call below executes locally in
+    the caller's browser (or Node&nbsp;≥&nbsp;18) against the peer's <em>published</em>
+    manifest and network artifacts. The only network traffic is a credential-free GET
+    of those public files, after your visitor consents to that exact origin.</p>
+    <div class="code-scroll"><pre>import { Aegis } from "https://pro451.github.io/aegis-open-agentic-web/sdk/aegis.js";
+
+const report = await Aegis.scan("https://partner.example/agents/");
+if (report.verdict === "BLOCK") refuseToConnect(report);
+const { grant } = await Aegis.grant(report);       // least privilege, scoped
+const quote = await Aegis.quote(report, { grant }); // illustrative risk price</pre></div>
+  </section>
+
+  <section class="panel" id="endpoints">
+    <h2><span class="step">01</span>Endpoints <span class="muted">— SDK dispatcher routes</span></h2>
+    <p class="muted">Call as <code>Aegis.api("POST /v1/scan", { url })</code> or use the
+    typed methods (<code>Aegis.scan()</code>, <code>Aegis.quote()</code>, …).
+    Machine-readable contract: <a href="./openapi.json">openapi.json</a> (OpenAPI 3.1,
+    execution model marked <code>x-aegis-execution: client-side</code>).</p>
+    <div class="table-wrap"><table class="endpoint-table">
+      <thead><tr><th>Route</th><th>SDK method</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /v1/health</code></td><td><code>Aegis.api()</code></td><td>Identity, versions, policies, finding IDs.</td></tr>
+        <tr><td><code>GET /v1/policies</code></td><td><code>Aegis.policies</code></td><td>strict / balanced / developer thresholds.</td></tr>
+        <tr><td><code>POST /v1/scan</code></td><td><code>Aegis.scan(url)</code></td><td>Fetch public artifacts, deterministic trust scan, evidence + fixes.</td></tr>
+        <tr><td><code>POST /v1/analyze</code></td><td><code>Aegis.analyze(m, n)</code></td><td>Offline analysis of artifacts you already hold.</td></tr>
+        <tr><td><code>POST /v1/grant</code></td><td><code>Aegis.grant(report)</code></td><td>Least-privilege grant. BLOCK = denied, nothing allowed.</td></tr>
+        <tr><td><code>POST /v1/policy</code></td><td><code>Aegis.policy(report)</code></td><td>Policy-as-code JSON + YAML another runtime can enforce.</td></tr>
+        <tr><td><code>POST /v1/badge</code></td><td><code>Aegis.badge(report)</code></td><td>Embeddable SVG badge + SHA-256 attestation.</td></tr>
+        <tr><td><code>POST /v1/verify</code></td><td><code>Aegis.verify(att)</code></td><td>Attestation hash integrity + consistency.</td></tr>
+        <tr><td><code>POST /v1/quote</code></td><td><code>Aegis.quote(report)</code></td><td>Illustrative risk quote. BLOCK = UNINSURABLE.</td></tr>
+        <tr><td><code>POST /v1/receipt</code></td><td><code>Aegis.receipt(report, decision)</code></td><td>Hashed consent receipt.</td></tr>
+        <tr><td><code>POST /v1/handshake</code></td><td><code>Aegis.handshake(report)</code></td><td>Mediated handshake transcript under a scoped grant.</td></tr>
+        <tr><td><code>POST /v1/simulate</code></td><td><code>Aegis.simulateAttack(id)</code></td><td>Harmless attack simulation, step-by-step block.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Try every route live in the <a href="./index.html#api-panel">API playground</a> —
+    presets, editable JSON, timing, copy-as-JS and copy-as-curl.</p>
+  </section>
+
+  <section class="panel" id="widget">
+    <h2><span class="step">02</span>Embeddable widget</h2>
+    <p>One script tag, shadow-DOM isolated, phone-sized stamp. <code>button</code> mode
+    (recommended) scans only after a visitor gesture; <code>badge</code> mode scans on load.</p>
+    <div class="code-scroll"><pre>&lt;div data-aegis-peer="https://partner.example/agents/"
+     data-aegis-policy="balanced" data-aegis-mode="button"&gt;&lt;/div&gt;
+&lt;script type="module"
+  src="https://pro451.github.io/aegis-open-agentic-web/sdk/aegis-widget.js"&gt;&lt;/script&gt;</pre></div>
+    <p class="muted">Events: the host element dispatches <code>aegis:scan</code> with the
+    full report in <code>event.detail</code>. Cross-origin peers need
+    <code>Access-Control-Allow-Origin</code> on their manifest/network, or the widget
+    explains the CORS failure instead of guessing.</p>
+  </section>
+
+  <section class="panel" id="agents">
+    <h2><span class="step">03</span>Calling Aegis as an agent</h2>
+    <p>Other agentic websites do not need the SDK: Aegis publishes a conforming
+    <code>agent-manifest.json</code> + network, and its bridge shares read actions to any
+    caller origin — <code>website_get_aegis_state</code>, <code>website_scan_peer</code>,
+    <code>website_compare_demo_peers</code>, <code>website_quote_connection_risk</code>,
+    <code>website_simulate_attack</code>, <code>website_verify_attestation</code>.
+    Link the network by URL (<code>…/aegis-open-agentic-web/aegis</code>), list the origin
+    in your <code>allowed_peers</code>, and let the caller's consent card run before contact.
+    There is no public MCP facade: <code>agent-mcp.json</code> says so plainly, because a
+    static bundle cannot host one.</p>
+  </section>
+
+  <section class="panel" id="errors">
+    <h2><span class="step">04</span>Errors, findings, budget</h2>
+    <p>SDK failures throw with a stable <code>error.code</code>:
+    <code>cors-or-network</code>, <code>http</code>, <code>invalid-json</code>,
+    <code>too-large</code>, <code>no-network</code>, <code>insecure-origin</code>,
+    <code>bad-input</code>, <code>unknown-endpoint</code> and friends — full table in
+    <code>openapi.json</code> under <code>x-aegis-error-codes</code>.
+    Scan findings carry stable IDs (<code>AEGIS-INJ-001</code>, <code>AEGIS-DATA-001</code>,
+    <code>AEGIS-PERM-001</code>, …) with severity, quoted evidence and remediation.</p>
+    <p><b>Rate / budget model:</b> no server means no rate limit and no bill from Aegis.
+    Your costs are the peer artifact fetches (capped at 1.5&nbsp;MB, 10&nbsp;s each by
+    default) and, if you run the peer network afterwards, inference on the visitor's own
+    key — which is exactly what the budget check and risk quote price. Cache reports by
+    peer fingerprint; re-scan on drift, not on a timer.</p>
+    <p><b>Auth / BYOK:</b> the trust API needs no key at all. The optional assistant on the
+    workbench runs on the visitor's own LLM key, sent only to their chosen router
+    (Otari / OpenRouter / OpenAI-compatible), never to Aegis or to a peer.</p>
+  </section>
+
+  <section class="panel" id="examples">
+    <h2><span class="step">05</span>Examples &amp; changelog</h2>
+    <ul>
+      <li><a href="./examples/gate-before-connect.html">Browser gate-before-connect</a> — inspect, decide, widget included.</li>
+      <li><a href="./examples/gate-before-connect.mjs">Node gate-before-connect</a> — CLI gate with grant, quote, policy.</li>
+      <li><a href="./examples/webhook-policy-enforcement.mjs">Policy enforcement + audit webhook</a> — enforce exported policy per tool call; events go to <em>your</em> webhook.</li>
+    </ul>
+    <div class="table-wrap"><table class="endpoint-table">
+      <thead><tr><th>Version</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>9.0.0</td><td>Public SDK + widget + playground + OpenAPI + examples; phone optimization pass.</td></tr>
+        <tr><td>8.x</td><td>Editorial inspection-journal design; QA fixes (ring, grant lock, tour).</td></tr>
+        <tr><td>5–7.x</td><td>Real-peer scans, policy-as-code, leaderboard, official-runtime interop, risk pricing, drift revocation, canary probe.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">Honest limits: heuristic detection, not proof. A hash records a decision;
+    it is not a publisher signature. The risk quote is illustrative. A score is evidence,
+    not a guarantee — re-scan after peer changes.</p>
+  </section>
+  <section class="panel" id="api-keys">
+    <h2><span class="step">06</span>Aegis API keys <span class="muted">— identity &amp; scopes</span></h2>
+    <p>Generate <code>aegis_live_…</code> / <code>aegis_test_…</code> keys in the
+    <a href="./index.html#api-panel">playground key manager</a> or via
+    <code>new ApiKeyRegistry().create({ mode, label, scopes })</code> from
+    <code>sdk/keys.js</code>. Keys carry 192 bits of entropy, are shown once, and only
+    their SHA-256 hash is stored locally. Scopes: <code>scan:read</code>,
+    <code>grant:write</code>, <code>policy:write</code>, <code>badge:write</code>,
+    <code>badge:verify</code>, <code>quote:read</code>, <code>receipt:write</code>.
+    The SDK enforces format, hash, revocation, expiry, per-method scope, a per-key
+    token-bucket rate limit (429-style <code>AEGIS-KEY-007</code>) and usage counting.
+    Test keys scan demo/offline data only; live keys scan real peers.</p>
+    <p><b>Not the same as a BYOK provider key.</b> A provider key pays for your LLM and
+    goes only to your chosen router. An Aegis key names your app and its scopes, and is
+    never sent to a peer. <b>Honesty:</b> client-generated keys are identity/scoping for
+    the SDK, widget and playground — not server authentication. Anyone with page source
+    can bypass a client check. Production: verify the same hash on your backend:</p>
+    <div class="code-scroll"><pre>// Reference server verification (your backend, your database of hashes)
+import { createHash, timingSafeEqual } from "node:crypto";
+const presented = req.headers.authorization?.replace(/^Bearer\s+/, "");
+const hash = createHash("sha256").update(presented).digest("hex");
+const record = await db.apiKeys.findByHash(hash);       // hashes only, never plaintext
+if (!record || record.revokedAt || record.expiresAt &lt; new Date()) return res.status(401).end();
+if (!record.scopes.includes(requiredScope)) return res.status(403).end();
+// then rate-limit per record.id and count usage server-side</pre></div>
+  </section>
+</main>
+<footer>
+<p><strong style="font-family:var(--serif);font-size:20px">Aegis</strong> — trust firewall for the open agentic web.
+<a href="./index.html">Workbench</a> · <a href="./openapi.json">OpenAPI</a> ·
+<a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a> · MIT</p>
+</footer>
+<nav class="mobile-bar" aria-label="Quick actions">
+  <a href="./index.html#scan-panel">Inspect</a><a href="./index.html#api-panel">Playground</a><a href="./index.html#assistant">Assistant</a>
+</nav>
+</body>
+</html>

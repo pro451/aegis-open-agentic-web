@@ -3,5 +3,11 @@
   "network": "aegis",
   "front_man": "aegis_guardian",
   "available": false,
-  "reason": "This is a static bundle; a public MCP facade requires an application host."
+  "reason": "This is a static bundle; a public MCP facade requires an application host.",
+  "api": {
+    "sdk": "./sdk/aegis.js",
+    "docs": "./api.html",
+    "openapi": "./openapi.json",
+    "note": "No MCP facade on static hosting; use the client SDK or bridge website_* read actions."
+  }
 }

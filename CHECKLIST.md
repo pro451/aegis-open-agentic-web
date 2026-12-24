@@ -1,4 +1,4 @@
-# Remaining steps checklist — Aegis v8 / Open Agentic Web Challenge
+# Remaining steps checklist — Aegis v9 / Open Agentic Web Challenge
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
 v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
@@ -8,6 +8,33 @@ v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
       rules). Qatar is not in the excluded-country list, but the age rule still applies.
       If not eligible solo, consider an eligible team/organization entry — do not
       misrepresent age or residence.
+
+## Done locally in v9 (API layer + phone optimization, verified)
+- [x] SDK `sdk/aegis.js` 9.0.0: scan/analyze/grant/policy/badge/verify/quote/
+      receipt/handshake + REST-shaped `Aegis.api()` dispatcher; JSDoc, error codes.
+- [x] Widget `sdk/aegis-widget.js`: one-tag, shadow DOM, badge/button modes,
+      `aegis:scan` event, editorial stamp, phone-sized tap targets.
+- [x] API playground on index (presets incl. verify-fresh-attestation, editable
+      JSON, status+timing, copy JS/curl) + live widget demo + snippet copy.
+- [x] `api.html` reference + `openapi.json` (12 routes, client-side execution
+      honestly marked) + manifest `api` block; bridge agent-call documented.
+- [x] Examples: browser + Node gate-before-connect, policy enforcement + audit
+      webhook. Downloadable from the playground section.
+- [x] Phone checklist (360/390/540 by construction): compact masthead/dateline,
+      clamp headline, certificates side-by-side readable, 52px full-width CTAs,
+      sticky bottom bar (Inspect/API/Assistant, safe-area, desktop hidden),
+      leaderboard/endpoint tables stack to ledger rows, compare keeps scroll+fade,
+      playground stacks, code scrolls with fade, dialogs/tour bottom-sheet with
+      safe-area + max-height + always-visible buttons, graph/feed wrap, 16px
+      inputs, >=15px body, tap highlight, reduced mobile paint (contours off).
+- [x] v8 QA fixes: tour step/end resets scrollLeft + sub-nav, vertical-only tour
+      scroll, ring arc synced with number (0 = no arc), muted labels darkened,
+      compass/contour opacity reduced, sub-nav scroll fade strengthened.
+- [x] API key manager: generate live/test keys, shown once, hash-only storage,
+      scopes/expiry/revoke/rotate/masked list/usage, SDK scope enforcement,
+      test-key demo-only, token-bucket rate limit, BYOK distinction in UI/docs.
+- [x] 53 tests pass (11 new v9); zero emojis in owned UI; cache-bust `?v=9`.
+- [ ] Real-browser phone pass after deploy (360/390/540 + desktop), screenshots.
 
 ## Done locally in v8 (inspection-journal redesign, verified)
 - [x] Light coastal theme (sand/sea-teal/sea-glass, coral only as evidence),
