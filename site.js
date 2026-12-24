@@ -15,7 +15,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I am aegis_guardian. I can scan a peer agent site before your agent trusts it, price the connection risk, simulate attacks, and issue a hashed consent receipt. Try a demo peer, or paste a peer URL. The no-key workbench above does the same checks without a key.";
+  static GREETING = "I am aegis_guardian. Ask me to scan a peer, price a connection, or issue a receipt — or use the no-key workbench above.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

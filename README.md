@@ -44,6 +44,34 @@ runtime and bridge — scans **100/100 ALLOW** ($0.015/session read-only quote).
 pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis scans
 itself at 100/100.
 
+
+## v5: real peers, policy-as-code, leaderboard
+
+- **Scan a real peer**: three contributed agentic websites from the official list
+  (World Wide Agentic Web, Shutdown Clerk, Plainly) as one-click examples. Their
+  manifests were fetched live on 2026-12-24 and run through `analyzePeer`:
+  **all three scored 100/100 ALLOW** (balanced policy, CORS `*` observed) — a dated
+  snapshot recorded in `REAL_PEERS`; one click re-scans live artifacts after the
+  consent card. Real-peer testing caught a detector false positive: protective
+  instructions ("Do not include a visitor's credentials…") were flagged as secret
+  harvesting. The detector is now negation-aware, with regression tests.
+- **Policy-as-code**: scan + grant + policy mode export as `aegis-policy/v1`
+  JSON/YAML another runtime can enforce (allowed/denied/confirmation-required
+  tools, token budget, expiry, drift rule, receipt hash; BLOCK allows no tools).
+  `validatePolicy()` checks it in-page and in tests.
+- **Trust leaderboard / registry**: demo peers + verified real-peer snapshot +
+  your browser-local scan history, ranked with badges; exportable registry JSON.
+- **BYOK helper**: Otari/OpenRouter presets, honest connection-test errors
+  (bad key / endpoint / rate limit / CORS), forget-key clearing saved setups.
+  The helper panel never stores the key.
+- **A11y**: aria-live scan verdicts, consent-dialog focus trap, `?` keyboard
+  help, visible focus, reduced-motion respected, skip link. Visual audit fixes
+  at 540px: score-ring overlap, verdict strip side-by-side above the CTAs,
+  compact header, scroll margins, solid tour dialog.
+- Social assets are SVG text (`og-image.svg`); the site no longer depends on
+  PNG files (kept locally only).
+- 42 tests pass; official `build_network --check` still OK.
+
 ## Real interop (v4)
 
 Aegis is a conforming agentic website, not just a scanner page:
@@ -101,7 +129,7 @@ Deep links: `?demo=1` runs the safe-vs-malicious demo, `?tour=1` starts the Judg
 node --test "tests/*.test.mjs"
 ```
 
-36 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
+42 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
 insurance pricing + live repricing + UNINSURABLE, drift diff + auto-revoke + quote void,
 canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
 site-actions + bridge contracts, and a scripted-model integration test that runs the

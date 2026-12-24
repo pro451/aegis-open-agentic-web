@@ -1,7 +1,7 @@
-# Remaining steps checklist — Aegis v4 / Open Agentic Web Challenge
+# Remaining steps checklist — Aegis v5 / Open Agentic Web Challenge
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
-v4 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
+v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
 
 ## ⚠ Eligibility first
 - [ ] Confirm entrant is **at least the age of majority where they reside** (challenge
@@ -47,3 +47,12 @@ v4 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
 - [ ] Submit before Jan 11, 2027 16:00 UTC; keep the hosted site up through judging.
 - [ ] Optional: Otari credits + note any Otari problem for the submission form;
       list the site with the agentic-websites directory / NANDA registry.
+
+## Done locally in v5 (verified)
+- [x] Real peers verified live 2026-12-24 (3 sites, 100 ALLOW, CORS *); one-click
+      re-scan with consent; negation-aware detector FP fix + regression tests.
+- [x] Policy-as-code JSON/YAML + validator; leaderboard/registry export.
+- [x] BYOK presets/test/forget; a11y (aria-live, focus trap, ? help);
+      540px visual-audit fixes; SVG social assets, no PNG dependency.
+- [x] 42 tests pass; build_network --check OK; JSON validated; local serve 200s.
+- [ ] Parent: push v5, verify live, screenshots, Devpost, own-voice video.

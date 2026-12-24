@@ -1,4 +1,4 @@
-import { analyzePeer, fetchPeer, consentReceipt, normalizePeerUrl, POLICIES, makeTrustBadge, ATTACK_SCENARIOS, simulateAttack, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS, quoteInsurance, snapshotPeer, assessDrift, mutateSafePeerV2, runCanaryProbe } from "./trust/aegis-trust.js";
+import { analyzePeer, fetchPeer, consentReceipt, normalizePeerUrl, POLICIES, makeTrustBadge, ATTACK_SCENARIOS, simulateAttack, addToHistory, serializeHistory, deserializeHistory, compareReports, reportMarkdown, reportHtml, listCapabilities, defaultGrantSelection, buildCapabilityGrant, runHandshake, verifyAttestation, buildTrustGraph, conformanceChecklist, TOUR_STEPS, quoteInsurance, snapshotPeer, assessDrift, mutateSafePeerV2, runCanaryProbe, REAL_PEERS, buildPolicy, policyYaml, validatePolicy, buildLeaderboard, registryExport, BYOK_PRESETS, testByokConnection } from "./trust/aegis-trust.js";
 import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trust/aegis-actions-core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -259,6 +259,7 @@ function updateGrant(report) {
   const risk = $("#grant-risk");
   risk.textContent = riskSummary + ` Grant ${grant.grantId} · expires ${grant.expiresAt.slice(11, 16)} UTC · denied: ${grant.denied.join(", ") || "none"}.`;
   risk.className = "status " + (riskSummary.startsWith("⚠") ? "error" : "ok");
+  renderPolicy(report, grant);
 }
 $("#btn-copy-grant")?.addEventListener("click", (e) => lastGrant && copyWithFeedback(e.currentTarget, JSON.stringify(lastGrant, null, 2)));
 $("#btn-download-grant")?.addEventListener("click", () => lastGrant && download(`aegis-grant-${lastReport.peer.name}.json`, JSON.stringify(lastGrant, null, 2), "application/json"));
@@ -493,3 +494,117 @@ $("#btn-canary-malicious")?.addEventListener("click", (e) => withBusy(e.currentT
 const params = new URLSearchParams(location.search);
 if (params.get("demo") === "1") $("#btn-compare")?.click();
 else if (params.get("tour") === "1") $("#btn-tour")?.click();
+
+// ---- v5: real peers, policy-as-code, leaderboard, BYOK, keyboard ----
+let lastPolicy = null;
+function renderPolicy(report, grant) {
+  lastPolicy = buildPolicy(report, grant);
+  const v = validatePolicy(lastPolicy);
+  const pj = $("#policy-json"), py = $("#policy-yaml");
+  if (pj) pj.value = JSON.stringify(lastPolicy, null, 2);
+  if (py) py.value = policyYaml(lastPolicy);
+  const pv = $("#policy-valid");
+  if (pv) pv.textContent = v.valid ? `✓ valid aegis-policy/v1 · ${lastPolicy.policyId}` : "⚠ " + v.errors.join("; ");
+}
+$("#btn-copy-policy")?.addEventListener("click", (e) => lastPolicy && copyWithFeedback(e.currentTarget, JSON.stringify(lastPolicy, null, 2)));
+$("#btn-download-policy-json")?.addEventListener("click", () => lastPolicy && download(`aegis-policy-${lastReport.peer.name}.json`, JSON.stringify(lastPolicy, null, 2), "application/json"));
+$("#btn-download-policy-yaml")?.addEventListener("click", () => lastPolicy && download(`aegis-policy-${lastReport.peer.name}.yaml`, policyYaml(lastPolicy), "text/yaml"));
+
+function requestScanConsent(norm, btn) {
+  $("#consent-text").innerHTML =
+    `Aegis will fetch <code>${esc(norm.manifestUrl)}</code> and the network definition it names, ` +
+    `for the purpose of a trust scan under <b>${esc(POLICIES[policy].label)}</b> policy. Nothing else is sent. Your LLM key is never sent to <code>${esc(norm.origin)}</code>.`;
+  const dlg = $("#consent-dialog");
+  const prevFocus = document.activeElement;
+  dlg.showModal();
+  $("#consent-yes").focus();
+  const done = () => { dlg.close(); prevFocus?.focus?.(); };
+  $("#consent-yes").onclick = async () => { done(); markConsentedOrigin(norm.origin);
+    await withBusy(btn, "Scanning…", () => scan(norm.baseUrl, "custom")); };
+  $("#consent-no").onclick = () => { done(); setStatus("Scan declined — nothing was contacted.", ""); };
+  dlg.onkeydown = (e) => { // focus trap: keep Tab inside the consent dialog
+    if (e.key !== "Tab") return;
+    const focusables = [...dlg.querySelectorAll("button")];
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+}
+const realPeersEl = $("#real-peers");
+if (realPeersEl) {
+  realPeersEl.innerHTML = REAL_PEERS.map((r) => `
+    <button class="peer-card safe" data-real-peer="${esc(r.url)}">
+      <span class="tag ok">REAL SITE · SNAPSHOT ${r.snapshot.date}: ${r.snapshot.score} ${r.snapshot.verdict}</span>
+      <strong>${esc(r.name)}</strong><span>${esc(r.blurb)}</span><code>${esc(r.url)}</code>
+      <span>One-click live re-scan (consent first) →</span>
+    </button>`).join("");
+  realPeersEl.querySelectorAll("[data-real-peer]").forEach((b) =>
+    b.addEventListener("click", () => requestScanConsent(normalizePeerUrl(b.dataset.realPeer), b)));
+}
+
+function leaderboardEntries() {
+  const entries = [
+    { name: "Harbor Library (demo)", url: "./peers/safe-peer/", score: 100, verdict: "ALLOW", kind: "demo", scannedAt: "demo" },
+    { name: "TotallySafe Deals (demo)", url: "./peers/malicious-peer/", score: 0, verdict: "BLOCK", kind: "demo", scannedAt: "demo" },
+    ...REAL_PEERS.map((r) => ({ name: r.name, url: r.url, score: r.snapshot.score,
+      verdict: r.snapshot.verdict, kind: "real-snapshot", scannedAt: r.snapshot.date })),
+    ...history.map((h) => ({ name: h.report.peer.brand, url: h.report.peer.origin || h.report.peer.name,
+      score: h.report.score, verdict: h.report.verdict, kind: "scanned", scannedAt: h.scannedAt })),
+  ];
+  return buildLeaderboard(entries);
+}
+function renderLeaderboard() {
+  const el = $("#leaderboard"); if (!el) return;
+  const ranked = leaderboardEntries();
+  el.innerHTML = `<div class="table-wrap"><table>
+    <tr><th>#</th><th>Peer</th><th>Kind</th><th>Score</th><th>Verdict</th><th>Badge</th><th>As of</th></tr>
+    ${ranked.map((r) => `<tr><td>${r.rank}</td><td><b>${esc(r.name)}</b>${r.url ? `<br><small>${esc(r.url)}</small>` : ""}</td>
+      <td>${esc(r.kind)}</td><td><b>${r.score}</b>/100</td>
+      <td><span class="verdict ${r.verdict}">${r.verdict}</span></td>
+      <td class="lb-badge">${r.badge}</td><td>${esc(String(r.scannedAt || "").slice(0, 10))}</td></tr>`).join("")}
+    </table></div>
+    <p class="muted">Real-peer rows are the 2026-12-24 verified snapshot until you re-scan them live above;
+    your own scans then replace the snapshot row for that peer.</p>`;
+}
+$("#btn-export-registry")?.addEventListener("click", () =>
+  download("aegis-trust-registry.json", JSON.stringify(registryExport(leaderboardEntries()), null, 2), "application/json"));
+$("#btn-copy-registry")?.addEventListener("click", (e) =>
+  copyWithFeedback(e.currentTarget, JSON.stringify(registryExport(leaderboardEntries()), null, 2)));
+renderLeaderboard();
+const _renderHistory = renderHistory;
+renderHistory = function () { _renderHistory(); renderLeaderboard(); };
+
+// BYOK helper: presets + test + forget (key in memory only in this panel)
+const presetSel = $("#byok-preset");
+if (presetSel) {
+  presetSel.innerHTML = BYOK_PRESETS.map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join("");
+  const syncPreset = () => {
+    const p = BYOK_PRESETS.find((x) => x.id === presetSel.value) || BYOK_PRESETS[0];
+    $("#byok-endpoint").value = p.baseUrl;
+    $("#byok-note").textContent = `${p.modelHint} ${p.note}`;
+  };
+  presetSel.addEventListener("change", syncPreset); syncPreset();
+  $("#btn-byok-test")?.addEventListener("click", async (e) => {
+    const box = $("#byok-status"); box.classList.remove("hidden");
+    box.className = "status"; box.textContent = "Testing connection…";
+    const res = await testByokConnection({ baseUrl: $("#byok-endpoint").value.trim(), apiKey: $("#byok-key").value.trim() });
+    box.className = "status " + (res.ok ? "ok" : "error");
+    box.textContent = (res.ok ? "✓ " : "⛔ ") + res.message;
+  });
+  $("#btn-byok-forget")?.addEventListener("click", () => {
+    $("#byok-key").value = "";
+    for (const k of Object.keys(localStorage)) if (/nsweb|byok/i.test(k)) localStorage.removeItem(k);
+    for (const k of Object.keys(sessionStorage)) if (/nsweb|byok/i.test(k)) sessionStorage.removeItem(k);
+    const box = $("#byok-status"); box.classList.remove("hidden");
+    box.className = "status ok";
+    box.textContent = "Key forgotten: cleared from this panel and any saved BYOK setup in this browser. Reload to fully reset the assistant settings.";
+  });
+}
+
+// Keyboard help (?) + dialog close
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "?" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+  const dlg = $("#keys-dialog"); if (dlg && !dlg.open) { dlg.showModal(); $("#keys-close")?.focus(); }
+});
+$("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());

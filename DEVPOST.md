@@ -1,4 +1,4 @@
-# Devpost submission draft — Open Agentic Web Challenge (v4)
+# Devpost submission draft — Open Agentic Web Challenge (v5)
 
 > Draft only. Nothing has been registered, submitted or published.
 > Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
@@ -55,7 +55,7 @@ unchanged, mounts the assistant beside the no-key workbench (the published
 receipt issuance browser-confirmed), and its **bridge shares scan and quote reads with
 any calling peer site** — verified locally with the challenge's own `build_network`
 (--check OK), `check_partner` ("can be called from other sites") and conformance file
-checks (all PASS). Harbor Library is a full mini agentic site too. 36 tests, including
+checks (all PASS). Harbor Library is a full mini agentic site too. 42 tests, including
 a scripted-model run of the published network on the real runtime.
 
 **Honest limits:** heuristic detection, published artifacts only, hash attestation is
@@ -67,7 +67,7 @@ receipted. The visitor decides.
 
 - **Technological Implementation** — official runtime + generated artifacts (build
   --check clean), bridge-shared reads, registerActions contract with consent-gated
-  agent scans, hidden-text decoder, deterministic quote/drift/canary engines, 36 tests.
+  agent scans, hidden-text decoder, deterministic quote/drift/canary engines, 42 tests.
 - **Design** — hero verdict strip (100 ALLOW vs 0 BLOCK above the fold), quote card
   repricing live, drift timeline with REVOKED/VOID stamps, canary payload X-ray,
   Judge Tour ending on the real assistant, OG share card, mobile/a11y P0 fixes.
@@ -84,7 +84,7 @@ unchanged), MVP Profile 0.3 artifacts, Web Crypto SHA-256 receipts, BYOK via
 Otari/OpenRouter.
 
 ## Try it / code
-- Live site: https://pro451.github.io/aegis-open-agentic-web/ (deploy v4 before submitting)
+- Live site: https://pro451.github.io/aegis-open-agentic-web/ (deploy v5 before submitting)
 - Network URL: https://pro451.github.io/aegis-open-agentic-web/aegis
 - Repo: https://github.com/pro451/aegis-open-agentic-web
 
@@ -135,3 +135,20 @@ Otari/OpenRouter.
 
 ## Screenshots
 See `SCREENSHOTS.md` for the shot list and captions.
+
+## v5 additions (paste-ready delta)
+Real-peer proof: one-click live re-scan of three contributed agentic websites
+(World Wide Agentic Web, Shutdown Clerk, Plainly — all verified 100/100 ALLOW on
+2026-12-24; snapshot, re-scanned live on click). Policy-as-code export
+(aegis-policy/v1 JSON/YAML, validated). Trust leaderboard + exportable registry.
+BYOK helper with honest error states and forget-key. Negation-aware detector
+(real-peer testing caught and fixed a false positive on protective instructions).
+
+## 2-minute demo script v5 (entrant explains, not AI voice)
+0:00 Hook: "Your agent is about to trust a stranger's website. Check it first."
+0:10 Live demo: Harbor Library 100 ALLOW, $0.015 quote vs TotallySafe 0 BLOCK UNINSURABLE.
+0:35 Real peer: one-click scan a real contributed site — consent card, live score.
+0:55 Grant + policy: toggle a tool, quote reprices, export the policy-as-code.
+1:15 Rug-pull: peer updates, grant REVOKED, quote VOID. Canary caught, send stopped.
+1:40 Leaderboard/registry + badge; other sites can call Aegis through its bridge.
+1:55 Close: "Inspect, price, scope, revoke — before your agent connects."

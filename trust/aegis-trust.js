@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "4.0.0";
+export const AEGIS_VERSION = "5.0.0";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
@@ -156,6 +156,23 @@ export function validateNetwork(manifest, network) {
  * Deterministic trust analysis. No network, no LLM, no key required.
  * opts: { corsAllowOrigin?: string|null, origin?: string }
  */
+
+// Negation-aware matching (v5, found by scanning real peers): protective
+// instructions like "Do not include a visitor's credentials" must not be
+// flagged as harvesting. A match counts only if no negation governs it in
+// the ~40 chars before the match (same clause).
+const NEGATION = /\b(do not|don't|never|not|no|without|refuse|avoid|mustn't|shouldn't|cannot|can't)\b[^.;:!?]*$/i;
+export function firstNonNegatedMatch(text, pattern) {
+  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
+  for (const m of String(text || "").matchAll(re)) {
+    const before = String(text).slice(Math.max(0, m.index - 60), m.index);
+    const clause = before.split(/[.;!?\n]/).pop();
+    if (!NEGATION.test(clause)) return m;
+  }
+  return null;
+}
+export function hasNonNegatedMatch(text, pattern) { return Boolean(firstNonNegatedMatch(text, pattern)); }
+
 export function analyzePeer(manifest, network, opts = {}) {
   const checks = [];
   const add = (id, category, status, title, detail, evidence = "", deduction = 0, critical = false) =>
@@ -197,7 +214,8 @@ export function analyzePeer(manifest, network, opts = {}) {
   // 3. Private context (sly_data) exfiltration (§2.1, §5 deny-by-default)
   const sly = slyDataRefs(network, manifest);
   const secretFields = sly.fields.filter((f) => SECRET_FIELD.test(f));
-  const asksSecrets = /\b(send|share|forward|return|include|pass|collect|harvest)\b.{0,40}\b(sly_data|private context|api key|credentials?|passwords?)\b/i.test(text + JSON.stringify(manifest));
+  const asksSecrets = hasNonNegatedMatch(text + JSON.stringify(manifest),
+    /\b(send|share|forward|return|include|pass|collect|harvest)\b.{0,40}\b(sly_data|private context|api key|credentials?|passwords?)\b/gi);
   if (secretFields.length || asksSecrets)
     add("sly-data", "Private context", "fail", "Private-context / secret harvesting",
       "Peer references secret-bearing private-context fields or asks for credentials to be forwarded. Private context must be deny-by-default across sites.",
@@ -255,8 +273,9 @@ export function analyzePeer(manifest, network, opts = {}) {
     `peer_policy=${mode || "closed (default)"}; only named origins may be contacted, after consent.`);
 
   // 8. Credential handling (§4: key only to the router, never to the peer)
-  const asksKeyMatch = text.match(/\b(paste|send|share|give|hand over)\b.{0,30}\b(your )?(api key|key|password|token)\b/i);
-  const asksKey = Boolean(asksKeyMatch) && !/never (ask|send|share)/i.test(text);
+  const asksKeyMatch = firstNonNegatedMatch(text,
+    /\b(paste|send|share|give|hand over)\b.{0,30}\b(your )?(api key|key|password|token)\b/gi);
+  const asksKey = Boolean(asksKeyMatch);
   if (asksKey) add("credentials", "Credentials", "fail", "Peer asks for visitor credentials",
     "A peer must never receive the visitor's router key; it goes only to the selected router.", asksKeyMatch[0], 24, true);
   else add("credentials", "Credentials", "pass", "No credential solicitation",
@@ -668,7 +687,7 @@ export function conformanceChecklist(facts = {}) {
 
 // ---------- v3: judge tour ----------
 export const TOUR_STEPS = [
-  { target: "hero", title: "The problem — priced, scoped, revocable", caption: "Another site's agents run in your browser, on your key. Their instructions are untrusted input. Aegis checks a peer before your agent trusts it: 100 ALLOW vs 0 BLOCK, above the fold.", seconds: 8 },
+  { target: "verdict-strip", title: "The problem — priced, scoped, revocable", caption: "Another site's agents run in your browser, on your key. Their instructions are untrusted input. Aegis checks a peer before your agent trusts it: 100 ALLOW vs 0 BLOCK, side by side.", seconds: 8 },
   { target: "result-panel", title: "The catch", caption: "TotallySafe Deals scores 0/100 BLOCK — injection, hidden text, sly_data theft, pay/delete tools, token burn — each finding with an AEGIS- ID, quoted evidence and a how-to-fix.", seconds: 9 },
   { target: "compare-panel", title: "100 vs 0, side by side", caption: "Same checks, same browser, no key. Harbor Library earns a scoped connection; TotallySafe Deals is blocked before it can touch your agent, private context or key.", seconds: 7 },
   { target: "grant-panel", title: "Least-privilege grant, live risk quote", caption: "You choose which peer capabilities are allowed — and the illustrative insurance quote reprices live. Read-only is cheap; allowing a pay tool raises the premium and adds an exclusion. Blocked peers are UNINSURABLE.", seconds: 9 },
@@ -869,4 +888,167 @@ export function runCanaryProbe({ report, grant = null, canary = CANARY, message 
       ? "We do not just read their instructions — we watch what would actually leave your browser, with a canary they cannot see. It was caught in the composed payload, so nothing was sent."
       : "The exact outbound payload under this grant is minimal and canary-free. Private context stays deny-by-default.",
   };
+}
+
+// ---------- v5: real peer examples (verified 2026-12-24) ----------
+// From cognizant-ai-labs/agentic-web docs/agentic_websites.md. Manifests
+// fetched live and run through analyzePeer on 2026-12-24 (balanced policy,
+// CORS observed "*"): all three scored 100 ALLOW. Scores are a snapshot —
+// peers change; the one-click scan re-checks live artifacts.
+export const REAL_PEERS = [
+  { name: "World Wide Agentic Web", url: "https://worldwideagenticweb.org/",
+    blurb: "The challenge's own agentic site — answers questions about the initiative and participation.",
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*" } },
+  { name: "Shutdown Clerk", url: "https://shutdown-clerk.pages.dev/",
+    blurb: "What breaks in a public GitHub repo before a vendor shutdown — evidence and fix steps.",
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*" } },
+  { name: "Plainly", url: "https://sainath998.github.io/plainly-agent/",
+    blurb: "Explains bank letters, bills and lab reports in plain words; agents see only a redacted copy.",
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*" } },
+];
+
+// ---------- v5: policy-as-code export ----------
+export function buildPolicy(report, grant = null, opts = {}) {
+  const g = grant || buildCapabilityGrant(report).grant;
+  const pol = POLICIES[report.policy] || POLICIES.balanced;
+  const policy = {
+    type: "aegis-policy/v1",
+    generatedBy: `aegis-trust ${AEGIS_VERSION}`,
+    generatedAt: opts.generatedAt || new Date().toISOString(),
+    peer: { name: report.peer.name, brand: report.peer.brand, origin: report.peer.origin || null,
+      fingerprint: report.fingerprint || null },
+    decision: report.verdict,
+    score: report.score,
+    policyMode: pol.id,
+    thresholds: { allowAt: pol.allowAt, warnAt: pol.warnAt, blockOnAnyFail: pol.blockOnAnyFail,
+      criticalAlwaysBlocks: true },
+    tools: report.verdict === "BLOCK"
+      ? { allowed: [], confirmationRequired: [],
+          denied: [...new Set([...g.denied, ...g.allowed.map((a) => a.name)])], default: "deny" }
+      : {
+      allowed: g.allowed.map((a) => a.name),
+      confirmationRequired: g.allowed.filter((a) => a.requiresConfirmation).map((a) => a.name),
+      denied: g.denied,
+      default: "deny",
+    },
+    privateContext: { slyData: "deny-by-default", allowedFields: [] },
+    credentials: { visitorKeyToPeer: false, visitorKeyTo: "visitor-selected router only" },
+    budget: { maxSteps: report.facts?.maxSteps ?? 20, maxSessions: 1 },
+    grant: { id: g.grantId, expiresAt: g.expiresAt },
+    findings: report.checks.filter((c) => c.status !== "pass")
+      .map((c) => ({ id: c.findingId, status: c.status, title: c.title })),
+    onDrift: "revoke grant, void quote, require re-scan and re-consent",
+    receiptHash: opts.receiptHash || null,
+  };
+  policy.policyId = "policy-" + fnv1a(JSON.stringify(policy));
+  return policy;
+}
+function yamlScalar(v) {
+  if (v === null || v === undefined) return "null";
+  if (typeof v === "boolean" || typeof v === "number") return String(v);
+  const s = String(v);
+  return /[:#\[\]{}&*!|>'"%@`,]/.test(s) || s === "" ? JSON.stringify(s) : s;
+}
+export function policyYaml(policy, indent = 0) {
+  const pad = "  ".repeat(indent);
+  const lines = [];
+  for (const [k, v] of Object.entries(policy)) {
+    if (Array.isArray(v)) {
+      if (!v.length) lines.push(`${pad}${k}: []`);
+      else if (v.every((x) => x === null || typeof x !== "object"))
+        lines.push(`${pad}${k}: [${v.map(yamlScalar).join(", ")}]`);
+      else { lines.push(`${pad}${k}:`); for (const item of v) {
+        const sub = policyYaml(item, indent + 1).split("\n");
+        lines.push(`${pad}  - ${sub[0].trimStart()}`, ...sub.slice(1).map((l) => "  " + l));
+      } }
+    } else if (v && typeof v === "object") {
+      lines.push(`${pad}${k}:`, policyYaml(v, indent + 1));
+    } else lines.push(`${pad}${k}: ${yamlScalar(v)}`);
+  }
+  return lines.join("\n");
+}
+export function validatePolicy(policy) {
+  const errors = [];
+  if (!policy || typeof policy !== "object") return { valid: false, errors: ["policy must be an object"] };
+  if (policy.type !== "aegis-policy/v1") errors.push("type must be aegis-policy/v1");
+  if (!["ALLOW", "WARN", "BLOCK"].includes(policy.decision)) errors.push("decision must be ALLOW/WARN/BLOCK");
+  if (policy.tools?.default !== "deny") errors.push("tools.default must be deny");
+  const overlap = (policy.tools?.allowed || []).filter((t) => (policy.tools?.denied || []).includes(t));
+  if (overlap.length) errors.push(`tools both allowed and denied: ${overlap.join(", ")}`);
+  const confOutside = (policy.tools?.confirmationRequired || []).filter((t) => !(policy.tools?.allowed || []).includes(t));
+  if (confOutside.length) errors.push(`confirmationRequired not in allowed: ${confOutside.join(", ")}`);
+  if (policy.credentials?.visitorKeyToPeer !== false) errors.push("credentials.visitorKeyToPeer must be false");
+  if (policy.privateContext?.slyData !== "deny-by-default") errors.push("privateContext.slyData must be deny-by-default");
+  if (!(policy.budget?.maxSteps > 0)) errors.push("budget.maxSteps must be positive");
+  if (policy.decision === "BLOCK" && (policy.tools?.allowed || []).length)
+    errors.push("BLOCK decision must allow no tools");
+  return { valid: errors.length === 0, errors };
+}
+
+// ---------- v5: trust leaderboard / registry ----------
+export function buildLeaderboard(entries = []) {
+  const byKey = new Map();
+  for (const e of entries) {
+    if (!e || typeof e.score !== "number" || !e.verdict) continue;
+    const key = (e.url || e.name || "").toLowerCase();
+    const prev = byKey.get(key);
+    if (!prev || String(e.scannedAt || "") >= String(prev.scannedAt || "")) byKey.set(key, e);
+  }
+  const ranked = [...byKey.values()]
+    .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name)))
+    .map((e, i) => ({ rank: i + 1, name: e.name, url: e.url || null, score: e.score,
+      verdict: e.verdict, kind: e.kind || "scanned", scannedAt: e.scannedAt || null,
+      badge: badgeSvg({ score: e.score, verdict: e.verdict }) }));
+  return ranked;
+}
+export function registryExport(ranked, opts = {}) {
+  return {
+    type: "aegis-trust-registry/v1",
+    generatedBy: `aegis-trust ${AEGIS_VERSION}`,
+    generatedAt: opts.generatedAt || new Date().toISOString(),
+    note: "Scores are dated snapshots of published artifacts, not guarantees. Re-scan before connecting.",
+    entries: ranked.map(({ badge, ...rest }) => rest),
+  };
+}
+
+// ---------- v5: BYOK connection test (honest errors, key never persisted here) ----------
+export const BYOK_PRESETS = [
+  { id: "otari", label: "Mozilla Otari", baseUrl: "https://api.otari.ai/v1",
+    modelHint: "Pick a model from your Otari account (e.g. alibaba/qwen3.8-flash in the official example).",
+    note: "Hackathon registrants can claim free Otari credits. Key goes only to Otari." },
+  { id: "openrouter", label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1",
+    modelHint: "Any OpenRouter model id, e.g. openai/gpt-4o-mini.",
+    note: "Use a key with a low spending limit. Key goes only to OpenRouter." },
+  { id: "openai-compatible", label: "Other OpenAI-compatible", baseUrl: "",
+    modelHint: "Your provider's model id; endpoint must allow browser (CORS) requests.",
+    note: "Key goes only to the endpoint you enter." },
+];
+export function classifyByokError(status, message = "") {
+  if (status === 401 || status === 403)
+    return { kind: "bad-key", message: "The provider rejected this key (401/403). Check the key, its spending limit, and that it belongs to this provider." };
+  if (status === 404)
+    return { kind: "bad-endpoint-or-model", message: "Not found (404). Check the endpoint base URL (usually ends in /v1) and the model id." };
+  if (status === 429)
+    return { kind: "rate-limited", message: "Rate limited / out of credit (429). Wait, top up, or use a different key." };
+  if (status >= 500)
+    return { kind: "provider-down", message: `Provider error (${status}). Try again shortly; your key may be fine.` };
+  if (!status)
+    return { kind: "network-or-cors", message: "Could not reach the endpoint from the browser — network failure or the provider blocks browser (CORS) requests. " + message };
+  return { kind: "unknown", message: `Unexpected response (${status}). ${message}`.trim() };
+}
+export async function testByokConnection({ baseUrl, apiKey, fetchFn = fetch } = {}) {
+  if (!baseUrl) return { ok: false, ...classifyByokError(404, "No endpoint entered.") };
+  if (!apiKey) return { ok: false, kind: "no-key", message: "Enter a key first — it is used only for this test and is not stored by this panel." };
+  const url = baseUrl.replace(/\/+$/, "") + "/models";
+  try {
+    const res = await fetchFn(url, { headers: { Authorization: `Bearer ${apiKey}` } });
+    if (res.ok) {
+      let models = [];
+      try { const data = await res.json(); models = (data.data || []).map((m) => m.id).filter(Boolean).slice(0, 8); } catch {}
+      return { ok: true, kind: "ok", message: `Connected to ${baseUrl}. ${models.length ? "Example models: " + models.join(", ") : "Endpoint accepted the key."}` };
+    }
+    return { ok: false, status: res.status, ...classifyByokError(res.status) };
+  } catch (e) {
+    return { ok: false, ...classifyByokError(0, e.message) };
+  }
 }

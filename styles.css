@@ -263,3 +263,43 @@ body > dialog button { margin-right: 8px; }
 #agent-app{--ns-font:system-ui,sans-serif;--ns-bg:#081120;--ns-fg:#e6eefc;--ns-primary:#0e7490;--ns-accent:#1d4ed8;--ns-border:#1c2f4d;--ns-panelbg:#0b1424;--ns-msgbg:#0e1a30;--ns-muted:#93a7c4}
 #agent-app .ns-consent{background:#2a1f08;color:#fde68a}
 .assistant-note{color:var(--muted);font-size:14px}
+/* v5 */
+.lb-badge svg{width:150px;height:32px}
+kbd{background:#0b1424;border:1px solid #2b3f5f;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:.85em}
+#keys-dialog,#consent-dialog{max-width:min(92vw,480px)}
+.peer-card{text-align:left;cursor:pointer;font:inherit;color:inherit}
+
+/* v5 visual-audit fixes (540px) */
+section[id]{scroll-margin-top:96px}
+.ring-wrap{position:relative;width:170px;height:170px;margin:0 auto}
+.ring-wrap .ring{display:block}
+.score-num{position:absolute;inset:0;margin:0;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.score-num b{line-height:1}
+.score-card .verdict{position:relative;z-index:1;margin-top:12px}
+.tour-bar{background:#081120;opacity:1}
+.tour-bar .row{flex-wrap:nowrap}
+.tour-bar button{white-space:nowrap;padding:10px 14px}
+#agent-app.ns-composed-app [data-ns-slot="chat"]{height:560px}
+#agent-app .ns-agent-card,#agent-app [class*="agent-card"]{color:var(--ns-fg);overflow-wrap:anywhere;white-space:normal}
+#agent-app .ns-msg{color:var(--ns-fg)}
+@media(max-width:640px){
+  section[id]{scroll-margin-top:76px}
+  .topbar{padding:8px 14px;flex-wrap:nowrap;gap:10px}
+  .brand{gap:8px}.brand strong{font-size:16px}.shield{width:28px;height:28px}
+  nav{gap:10px;flex-wrap:nowrap}nav a{font-size:12.5px;padding:6px 0;white-space:nowrap}
+  .nav-artifact{display:none}
+  .hero{padding-top:22px}
+  .verdict-strip{grid-template-columns:1fr auto 1fr;gap:8px}
+  .verdict-card{padding:10px 12px}.verdict-card b{font-size:30px}
+  .verdict-card small{font-size:11.5px}
+  .verdict-card .verdict{font-size:11px;padding:4px 9px;letter-spacing:.08em}
+  .verdict-vs{display:block;font-size:12px}
+  .hero-actions button{flex:1 1 100%}
+  .tour-bar{bottom:10px;padding:12px}
+  .tour-bar .row{gap:6px}
+  .tour-bar button{padding:9px 10px;font-size:13.5px}
+  #agent-app.ns-composed-app [data-ns-slot="chat"]{height:480px}
+  .assistant-panels{gap:10px}
+}
+#agent-app .ns-chat{display:flex;flex-direction:column}
+#agent-app .ns-chat form{position:sticky;bottom:0;background:var(--ns-bg);padding-top:8px}
