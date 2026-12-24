@@ -161,3 +161,5 @@ not a full Neuro SAN executor:
 
 MIT — see `LICENSE`. Built for the Cognizant Open Agentic Web Challenge.
 Spec: https://github.com/cognizant-ai-labs/agentic-web (MVP Profile 0.3).
+
+<!-- Pages deploy trigger -->
