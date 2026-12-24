@@ -45,14 +45,24 @@ pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis
 itself at 100/100.
 
 
+## v7: light coastal redesign + animation pass
+
+User feedback on v6 was "it looks too AI — light colors, beach and not too
+beach, animations like hell". V7 (see DESIGN.md): warm sand canvas, deep
+sea-teal ink, sea-glass accents, coral only as risk evidence; frosted-glass
+panels over a slow animated sea-light gradient mesh; wave divider and
+checks ticker; staggered hero entrance and scroll-reveal; verdict-strip
+shine sweep with parallax-lite tilt and magnetic CTA; button shine/lift,
+card glow hovers, cascading evidence cards, flowing trust-graph edges,
+spring dialogs and tour. Transform/opacity/filter only, all
+reduced-motion safe, AA contrast verified, zero emojis in owned UI,
+inline SVG icons. Peer pages and OG image restyled to match. All
+functionality, IDs and conformance artifacts unchanged; 42 tests pass.
+
 ## v6: design system
 
-Full visual overhaul (see DESIGN.md): near-black neutrals, white primary CTA,
-one steel-blue accent, semantic color only as evidence, hairline borders,
-glass only on the sticky nav and Judge Tour bar, inline SVG icons
-(Lucide-style, no emojis anywhere in Aegis-owned UI), animated score ring
-with count-up, sticky section sub-nav, AA contrast, reduced-motion support.
-All functionality, IDs and conformance artifacts unchanged; 42 tests pass.
+Near-black neutrals, white primary CTA, one steel-blue accent, semantic
+color only as evidence, hairline borders, glass nav/tour, inline SVG icons.
 
 ## v5: real peers, policy-as-code, leaderboard
 

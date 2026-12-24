@@ -1,4 +1,4 @@
-# Remaining steps checklist — Aegis v6.1 / Open Agentic Web Challenge
+# Remaining steps checklist — Aegis v7 / Open Agentic Web Challenge
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
 v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
@@ -8,6 +8,15 @@ v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
       rules). Qatar is not in the excluded-country list, but the age rule still applies.
       If not eligible solo, consider an eligible team/organization entry — do not
       misrepresent age or residence.
+
+## Done locally in v7 (light coastal redesign, verified)
+- [x] Light coastal theme (sand/sea-teal/sea-glass, coral only as evidence),
+      frosted glass over animated sea-light mesh, wave divider, checks ticker,
+      scroll-reveal + scrollspy, parallax verdict strip, shine/lift motion.
+- [x] Peer pages + OG image restyled light; cache-busting `?v=7`.
+- [x] 42 tests pass; zero emojis in owned UI; AA contrast pairs verified.
+- [ ] Real-browser visual pass at 1440px + 390px after deploy (no screenshot
+      tooling in build env), then capture per SCREENSHOTS.md.
 
 ## Done locally in v6.1 (visual-QA polish, verified)
 - [x] 540px QA fixes: Judge Tour fits viewport, simulator renders SVG icons (no

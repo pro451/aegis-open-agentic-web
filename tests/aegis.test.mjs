@@ -117,7 +117,7 @@ test("trust badge: SVG, embed snippet, hashed attestation", async () => {
   assert.match(badge.htmlSnippet, /Aegis attestation sha256: [0-9a-f]{64}/);
   assert.match(badge.attestation.sha256, /^[0-9a-f]{64}$/);
   assert.equal(badge.attestation.score, 100);
-  assert.match(badgeSvg({ ...r, verdict: "BLOCK", score: 0 }), /#ff6b63/);
+  assert.match(badgeSvg({ ...r, verdict: "BLOCK", score: 0 }), /#c93325/);
 });
 
 test("attack simulator: four scenarios, each ends blocked", () => {
@@ -233,7 +233,7 @@ test("v3 trust graph: center node, verdict-colored deduped edges", async () => {
   assert.equal(g.nodes.length, 3);
   assert.equal(g.nodes[0].id, "aegis");
   const badEdge = g.edges.find((e) => e.verdict === "BLOCK");
-  assert.equal(badEdge.color, "#e5534b"); assert.equal(badEdge.dashed, true); assert.equal(badEdge.label, "blocked");
+  assert.equal(badEdge.color, "#e05244"); assert.equal(badEdge.dashed, true); assert.equal(badEdge.label, "blocked");
   assert.equal(g.edges.find((e) => e.verdict === "ALLOW").label, "allowed");
   assert.equal(buildTrustGraph([]).nodes.length, 1);
 });

@@ -46,10 +46,10 @@ function setStatus(msg, kind = "") {
 async function withBusy(btn, label, fn) {
   if (!btn || btn.disabled) return;
   const old = btn.innerHTML;
-  btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = label;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = label; document.body.classList.add("is-busy");
   try { return await fn(); }
   catch (e) { setStatus("Scan failed: " + e.message + " Serve this folder over HTTP (see README) — file:// blocks fetch.", "error"); }
-  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.innerHTML = old; }
+  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.innerHTML = old; document.body.classList.remove("is-busy"); }
 }
 async function copyWithFeedback(btn, text) {
   const old = btn.innerHTML;
@@ -88,7 +88,7 @@ function renderReport(report) {
   v.className = "verdict " + report.verdict;
   $("#counts").textContent = `${report.counts.pass} pass · ${report.counts.warn} warn · ${report.counts.fail} fail`;
   const ring = $("#ring-fg");
-  ring.style.stroke = report.verdict === "BLOCK" ? "#e5534b" : report.verdict === "WARN" ? "#d9a13b" : "#3fb68b";
+  ring.style.stroke = report.verdict === "BLOCK" ? "#e05244" : report.verdict === "WARN" ? "#d97706" : "#0d9488";
   requestAnimationFrame(() => { ring.style.strokeDashoffset = String(427 * (1 - report.score / 100)); });
 
   const feed = $("#feed");
@@ -342,10 +342,10 @@ function renderTrustGraph() {
     const centre = n.id === "aegis";
     const label = centre ? n.label : (n.label.length > 18 ? n.label.slice(0, 17) + "…" : n.label);
     return `
-    <g><circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="#131518" stroke="${n.color}" stroke-width="3"/>
-    <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${centre ? "#f7f8f8" : n.color}" font-size="${centre ? 13 : 15}" font-weight="800">${centre ? esc(label) : n.score}</text>
-    ${centre ? `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#9ba1a8" font-size="12">${esc(n.sub)}</text>`
-      : `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#f7f8f8" font-size="13" font-weight="700">${esc(label)}</text>
+    <g><circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="#ffffff" stroke="${n.color}" stroke-width="3"/>
+    <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${centre ? "#0c2b33" : n.color}" font-size="${centre ? 13 : 15}" font-weight="800">${centre ? esc(label) : n.score}</text>
+    ${centre ? `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#5d7a84" font-size="12">${esc(n.sub)}</text>`
+      : `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#0c2b33" font-size="13" font-weight="700">${esc(label)}</text>
     <text x="${n.x}" y="${n.y + n.r + 33}" text-anchor="middle" class="graph-label" fill="${n.color}" font-size="12">${esc(n.sub)}</text>`}</g>`;
   }).join("");
   el.innerHTML = `<svg viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" aria-label="Trust graph: ${g.edges.map((e) => `${e.to} ${e.label}`).join(", ")}">${edges}${nodes}</svg>`;
@@ -629,3 +629,87 @@ document.addEventListener("keydown", (e) => {
   const dlg = $("#keys-dialog"); if (dlg && !dlg.open) { dlg.showModal(); $("#keys-close")?.focus(); }
 });
 $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
+
+// ---- v7 coastal motion: ticker, scroll-reveal, scrollspy, parallax-lite ----
+// All transform/opacity/filter only; everything below is disabled or
+// instant under prefers-reduced-motion.
+(function v7Motion() {
+  const reduced = reducedMotion();
+
+  // Checks ticker (duplicated once for a seamless -50% loop)
+  const track = $("#ticker-track");
+  if (track) {
+    const items = [
+      ["bug", "Prompt injection"], ["eye-off", "Hidden text decoded"],
+      ["lock", "Private context deny-by-default"], ["wallet", "Pay tools gated"],
+      ["coins", "Risk priced per session"], ["sliders", "Least-privilege grants"],
+      ["history", "Drift auto-revokes"], ["eye", "Canary egress probe"],
+      ["receipt", "Hashed consent receipts"], ["network", "Callable by peer agents"],
+      ["shield-check", "Official runtime interop"], ["zap", "Bounded execution"],
+    ];
+    const html = items.map(([i, t]) => `<span>${icon(i)}${t}</span>`).join("");
+    track.innerHTML = html + html;
+  }
+
+  // Scroll-reveal: panels and cards rise in, staggered within each panel.
+  if (!reduced && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("js-reveal");
+    const targets = document.querySelectorAll(
+      "main .panel, .pillars li, .spec-grid div");
+    targets.forEach((el) => el.classList.add("reveal"));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add("revealed"); io.unobserve(e.target); }
+      }
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    targets.forEach((el, i) => {
+      el.style.setProperty("--reveal-i", String(i % 4));
+      io.observe(el);
+    });
+    // Safety: never leave content hidden if IO misbehaves.
+    setTimeout(() => targets.forEach((el) => el.classList.add("revealed")), 4000);
+  }
+
+  // Scrollspy: highlight the current section in the glass sub-nav.
+  const spyLinks = new Map();
+  document.querySelectorAll(".subnav a[href^='#']").forEach((a) => {
+    spyLinks.set(a.getAttribute("href").slice(1), a);
+  });
+  if ("IntersectionObserver" in window && spyLinks.size) {
+    const spy = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        spyLinks.forEach((a) => a.removeAttribute("aria-current"));
+        spyLinks.get(e.target.id)?.setAttribute("aria-current", "true");
+      }
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    spyLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+  }
+
+  // Parallax-lite tilt on the verdict strip + magnetic primary CTA.
+  // Fine pointers only; rAF-throttled; transform only.
+  const fine = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  const strip = $("#verdict-strip");
+  const cta = $("#btn-compare");
+  if (!reduced && fine && strip) {
+    let raf = 0, tx = 0, ty = 0;
+    const apply = () => {
+      raf = 0;
+      strip.style.transform = `perspective(1100px) rotateX(${ty.toFixed(2)}deg) rotateY(${tx.toFixed(2)}deg)`;
+      if (cta) cta.style.transform = `translate(${(tx * 1.6).toFixed(1)}px, ${(-ty * 1.6).toFixed(1)}px)`;
+    };
+    strip.addEventListener("pointermove", (e) => {
+      const r = strip.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 3.2;
+      ty = -((e.clientY - r.top) / r.height - 0.5) * 2.6;
+      if (!raf) raf = requestAnimationFrame(apply);
+    });
+    strip.addEventListener("pointerleave", () => {
+      tx = 0; ty = 0;
+      strip.style.transition = "transform 560ms cubic-bezier(.16,1,.3,1)";
+      if (cta) cta.style.transition = "transform 560ms cubic-bezier(.16,1,.3,1)";
+      if (!raf) raf = requestAnimationFrame(apply);
+      setTimeout(() => { strip.style.transition = ""; if (cta) cta.style.transition = ""; }, 580);
+    });
+  }
+})();
