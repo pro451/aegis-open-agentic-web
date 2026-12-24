@@ -987,12 +987,29 @@ export function validatePolicy(policy) {
 
 // ---------- v5: trust leaderboard / registry ----------
 export function buildLeaderboard(entries = []) {
+  // Peer identity, not row identity: the same peer arrives as a demo row
+  // ("TotallySafe Deals (demo)", ./peers/malicious-peer/), a snapshot row and
+  // a scanned row (brand name, origin URL). Normalise all three to one key.
+  const demoNames = { "peers/safe-peer": "harbor library", "peers/malicious-peer": "totallysafe deals" };
+  const identity = (e) => {
+    const url = String(e.url || "").toLowerCase().replace(/^\.\//, "").replace(/\/$/, "");
+    if (demoNames[url]) return demoNames[url];
+    const name = String(e.name || "").toLowerCase()
+      .replace(/\s*\((demo|fictional)[^)]*\)\s*/g, " ")
+      .replace(/\s*[·-]\s*demo peer\s*$/, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+    if (name) return name;
+    return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/(agent-manifest\.json)?$/, "");
+  };
+  const when = (e) => { const t = Date.parse(e.scannedAt || ""); return Number.isNaN(t) ? 0 : t; };
+  const kindRank = (e) => e.kind === "scanned" ? 3 : e.kind === "real-snapshot" ? 2 : e.kind === "demo" ? 1 : 0;
   const byKey = new Map();
   for (const e of entries) {
     if (!e || typeof e.score !== "number" || !e.verdict) continue;
-    const key = (e.url || e.name || "").toLowerCase();
+    const key = identity(e);
+    if (!key) continue;
     const prev = byKey.get(key);
-    if (!prev || String(e.scannedAt || "") >= String(prev.scannedAt || "")) byKey.set(key, e);
+    if (!prev || when(e) > when(prev) || (when(e) === when(prev) && kindRank(e) >= kindRank(prev))) byKey.set(key, e);
   }
   const ranked = [...byKey.values()]
     .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name)))

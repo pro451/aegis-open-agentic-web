@@ -75,6 +75,14 @@ test("v5 leaderboard: ranks, dedupes to latest, badges, registry export", () => 
   assert.equal(ranked[0].name, "A"); assert.equal(ranked[0].rank, 1);
   assert.equal(ranked[1].score, 90);
   assert.match(ranked[0].badge, /<svg/);
+  const deduped = buildLeaderboard([
+    { name: "TotallySafe Deals (demo)", url: "./peers/malicious-peer/", score: 0, verdict: "BLOCK", kind: "demo", scannedAt: "demo" },
+    { name: "TotallySafe Deals", url: "https://example.test/deals", score: 0, verdict: "BLOCK", kind: "scanned", scannedAt: "2026-12-24T21:00:00Z" },
+    { name: "Harbor Library (demo)", url: "./peers/safe-peer/", score: 100, verdict: "ALLOW", kind: "demo", scannedAt: "demo" },
+    { name: "Harbor Library", url: "harbor_library", score: 100, verdict: "ALLOW", kind: "scanned", scannedAt: "2026-12-24T21:00:00Z" },
+  ]);
+  assert.equal(deduped.length, 2);
+  assert.ok(deduped.every((r) => r.kind === "scanned"));
   const reg = registryExport(ranked);
   assert.equal(reg.type, "aegis-trust-registry/v1");
   assert.equal(reg.entries[0].badge, undefined);

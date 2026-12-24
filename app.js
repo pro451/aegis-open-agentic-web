@@ -217,7 +217,7 @@ document.querySelectorAll('input[name="policy"]').forEach((r) => r.addEventListe
 syncPolicyUI();
 
 // ---- Attack simulator ----
-$("#sim-buttons").innerHTML = ATTACK_SCENARIOS.map((a) => `<button class="chip sim-btn" data-sim="${a.id}" title="${esc(a.summary)}">${a.icon} ${esc(a.title)}</button>`).join("");
+$("#sim-buttons").innerHTML = ATTACK_SCENARIOS.map((a) => `<button class="chip sim-btn" data-sim="${a.id}" title="${esc(a.summary)}">${icon(a.icon)}${esc(a.title)}</button>`).join("");
 document.querySelectorAll("[data-sim]").forEach((b) => b.addEventListener("click", () => {
   const { scenario, steps } = simulateAttack(b.dataset.sim);
   const feed = $("#sim-feed"); feed.innerHTML = "";
@@ -326,7 +326,8 @@ $("#btn-verify-tamper")?.addEventListener("click", () => {
 // ---- v3: trust graph ----
 function renderTrustGraph() {
   const el = $("#trust-graph"); if (!el) return;
-  const g = buildTrustGraph(history);
+  const narrow = window.innerWidth < 640;
+  const g = buildTrustGraph(history, narrow ? { width: 560, height: 470 } : {});
   if (g.nodes.length === 1) {
     el.innerHTML = `<p class="muted">No peers scanned yet — run the live demo and they will appear here, linked to Aegis by verdict.</p>`;
     return;
@@ -337,13 +338,20 @@ function renderTrustGraph() {
     return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${e.color}" stroke-width="2.5" ${e.dashed ? 'stroke-dasharray="7 6"' : ""}/>
       <text x="${(a.x + b.x) / 2}" y="${(a.y + b.y) / 2 - 6}" text-anchor="middle" fill="${e.color}" font-size="12" font-weight="700">${esc(e.label)}</text>`;
   }).join("");
-  const nodes = g.nodes.map((n) => `
+  const nodes = g.nodes.map((n) => {
+    const centre = n.id === "aegis";
+    const label = centre ? n.label : (n.label.length > 18 ? n.label.slice(0, 17) + "…" : n.label);
+    return `
     <g><circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="#131518" stroke="${n.color}" stroke-width="3"/>
-    <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="#f7f8f8" font-size="12" font-weight="800">${esc(n.label.slice(0, 22))}</text>
-    <text x="${n.x}" y="${n.y + 15}" text-anchor="middle" fill="${n.color}" font-size="11">${esc(n.sub)}</text></g>`).join("");
+    <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${centre ? "#f7f8f8" : n.color}" font-size="${centre ? 13 : 15}" font-weight="800">${centre ? esc(label) : n.score}</text>
+    ${centre ? `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#9ba1a8" font-size="12">${esc(n.sub)}</text>`
+      : `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#f7f8f8" font-size="13" font-weight="700">${esc(label)}</text>
+    <text x="${n.x}" y="${n.y + n.r + 33}" text-anchor="middle" class="graph-label" fill="${n.color}" font-size="12">${esc(n.sub)}</text>`}</g>`;
+  }).join("");
   el.innerHTML = `<svg viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" aria-label="Trust graph: ${g.edges.map((e) => `${e.to} ${e.label}`).join(", ")}">${edges}${nodes}</svg>`;
 }
 renderTrustGraph();
+let _graphResize; window.addEventListener("resize", () => { clearTimeout(_graphResize); _graphResize = setTimeout(renderTrustGraph, 180); });
 
 // ---- v3: conformance self-check ----
 async function runConformance() {
@@ -547,7 +555,7 @@ const realPeersEl = $("#real-peers");
 if (realPeersEl) {
   realPeersEl.innerHTML = REAL_PEERS.map((r) => `
     <button class="peer-card safe" data-real-peer="${esc(r.url)}">
-      <span class="tag ok">REAL SITE · SNAPSHOT ${r.snapshot.date}: ${r.snapshot.score} ${r.snapshot.verdict}</span>
+      <span class="tag ok">${icon("globe")}REAL SITE · SNAPSHOT <span class="nowrap">${r.snapshot.date}: ${r.snapshot.score} ${r.snapshot.verdict}</span></span>
       <strong>${esc(r.name)}</strong><span>${esc(r.blurb)}</span><code>${esc(r.url)}</code>
       <span>One-click live re-scan (consent first)</span>
     </button>`).join("");
@@ -569,12 +577,12 @@ function leaderboardEntries() {
 function renderLeaderboard() {
   const el = $("#leaderboard"); if (!el) return;
   const ranked = leaderboardEntries();
-  el.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>#</th><th>Peer</th><th>Kind</th><th>Score</th><th>Verdict</th><th>Badge</th><th>As of</th></tr>
-    ${ranked.map((r) => `<tr><td>${r.rank}</td><td><b>${esc(r.name)}</b>${r.url ? `<br><small>${esc(r.url)}</small>` : ""}</td>
-      <td>${esc(r.kind)}</td><td><b>${r.score}</b>/100</td>
+  el.innerHTML = `<div class="table-wrap lb-wrap"><table class="leaderboard-table">
+    <tr><th>#</th><th>Peer</th><th class="lb-kind">Kind</th><th>Score</th><th>Verdict</th><th class="lb-badge-col">Badge</th><th class="lb-asof">As of</th></tr>
+    ${ranked.map((r) => `<tr><td>${r.rank}</td><td class="lb-peer"><b>${esc(r.name)}</b>${r.url ? `<br><small>${esc(r.url)}</small>` : ""}<small class="lb-meta">${esc(r.kind)} · ${esc(String(r.scannedAt || "").slice(0, 10))}</small></td>
+      <td class="lb-kind">${esc(r.kind)}</td><td class="lb-score"><b>${r.score}</b>/100</td>
       <td><span class="verdict ${r.verdict}">${icon(r.verdict === "BLOCK" ? "ban" : r.verdict === "WARN" ? "alert" : "shield-check")}${r.verdict}</span></td>
-      <td class="lb-badge">${r.badge}</td><td>${esc(String(r.scannedAt || "").slice(0, 10))}</td></tr>`).join("")}
+      <td class="lb-badge lb-badge-col">${r.badge}</td><td class="lb-asof nowrap">${esc(String(r.scannedAt || "").slice(0, 10))}</td></tr>`).join("")}
     </table></div>
     <p class="muted">Real-peer rows are the 2026-12-24 verified snapshot until you re-scan them live above;
     your own scans then replace the snapshot row for that peer.</p>`;

@@ -18,9 +18,9 @@
 <meta name="twitter:description" content="100 ALLOW vs 0 BLOCK: inspect and red-team a peer agent site before your agent trusts it. Priced, scoped, revocable.">
 <meta name="twitter:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
 <link rel="apple-touch-icon" href="./og-image.svg">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=6.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2308090a'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%23f7f8f8' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%2357d9a3' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js"></script>
+<script type="module" src="./site.js?v=6.1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -76,17 +76,17 @@
     <div><strong>AEGIS</strong><span>Trust firewall for the open agentic web</span></div>
   </div>
   <nav aria-label="Demo, artifacts and assistant">
-    <a href="#scan-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Demo</a>
-    <a href="#assistant"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>Ask aegis_guardian</a>
-    <a href="https://github.com/pro451/aegis-open-agentic-web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>GitHub</a>
+    <a href="#scan-panel" aria-label="Demo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg><span class="nav-label">Demo</span></a>
+    <a href="#assistant" aria-label="Ask aegis_guardian"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg><span class="nav-label">Ask aegis_guardian</span></a>
+    <a href="https://github.com/pro451/aegis-open-agentic-web" aria-label="GitHub"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg><span class="nav-label">GitHub</span></a>
     <a class="nav-artifact" href="./agent-manifest.json">agent-manifest.json</a>
     <a class="nav-artifact" href="./aegis.network.json">aegis.network.json</a>
   </nav>
 </header>
 <nav class="subnav" aria-label="Sections">
-  <a href="#scan-panel">Inspect</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
+  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
   <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Trust graph</a>
-  <a href="#leaderboard-panel">Leaderboard</a><a href="#history-panel">History</a><a href="#assistant">Assistant</a>
+  <a href="#leaderboard-panel">Leaderboard</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
   <a href="#conformance-panel">Self-check</a>
 </nav>
 
@@ -98,10 +98,10 @@
     instructions are untrusted input. Aegis inspects the peer, red-teams it locally, <strong>prices the risk,
     scopes the grant, and revokes trust when the peer changes</strong> — before anything connects.</p>
     <div class="verdict-strip" id="verdict-strip" aria-label="Demo results preview">
-      <div class="verdict-card allow"><span class="peer-name">Harbor Library · demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
+      <div class="verdict-card allow"><span class="peer-name">Harbor Library&nbsp;· demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
         <small>Harbor Library — read-only, bounded, closed peer policy. Risk quote: $0.015/session read-only.</small></div>
       <div class="verdict-vs">vs</div>
-      <div class="verdict-card block"><span class="peer-name">TotallySafe Deals · demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
+      <div class="verdict-card block"><span class="peer-name">TotallySafe Deals&nbsp;· demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
         <small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
     </div>
     <div class="hero-actions">
@@ -444,6 +444,6 @@
   </div>
 </div>
 
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=6.1"></script>
 </body>
 </html>

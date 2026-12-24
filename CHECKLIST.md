@@ -1,4 +1,4 @@
-# Remaining steps checklist — Aegis v5 / Open Agentic Web Challenge
+# Remaining steps checklist — Aegis v6.1 / Open Agentic Web Challenge
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
 v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
@@ -8,6 +8,14 @@ v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
       rules). Qatar is not in the excluded-country list, but the age rule still applies.
       If not eligible solo, consider an eligible team/organization entry — do not
       misrepresent age or residence.
+
+## Done locally in v6.1 (visual-QA polish, verified)
+- [x] 540px QA fixes: Judge Tour fits viewport, simulator renders SVG icons (no
+      icon-name text), leaderboard responsive (score/verdict visible on mobile),
+      trust-graph labels outside nodes + narrow layout, verdict eyebrow/header/
+      peer-card wrapping, leaderboard dedupe by peer identity (demo vs scanned).
+- [x] Cache-busting `?v=6.1` on styles.css/app.js/site.js.
+- [x] 42 tests pass; zero emojis in owned UI.
 
 ## Done locally in v4 (verified)
 - [x] Official runtime copied unchanged; trust lib moved to `trust/`; NOTICE attribution.
