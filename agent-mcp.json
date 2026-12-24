@@ -1,0 +1,1 @@
+{"protocol":"nsdeploy-agent-mcp/v1","network":"aegis","front_man":"aegis_guardian","available":false,"reason":"Static bundle; a public MCP facade requires an application host."}

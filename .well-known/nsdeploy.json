@@ -1,0 +1,1 @@
+{"name":"aegis","front_man":"aegis_guardian","manifest":"../agent-manifest.json","network":"../aegis.network.json","description":"Trust firewall for the open agentic web: pre-connection peer inspection, trust score, hashed consent receipt."}

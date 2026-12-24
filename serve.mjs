@@ -1,0 +1,27 @@
+// Zero-dependency static server for local testing.
+// Sends CORS headers on the public agent artifacts so other agent sites can
+// fetch them, as the Open Agentic Web MVP spec requires (§3.3/§3.4).
+// Usage: node serve.mjs [port]   (default 8080)
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL(".", import.meta.url));
+const port = Number(process.argv[2] || 8080);
+const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".hocon": "application/json", ".md": "text/markdown", ".svg": "image/svg+xml" };
+const PUBLIC_ARTIFACT = /(agent-manifest\.json|\.network\.json|links\.json|agent-mcp\.json|\.well-known\/)/;
+
+createServer(async (req, res) => {
+  try {
+    let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (path.endsWith("/")) path += "index.html";
+    const file = join(root, normalize(path).replace(/^(\.\.[/\\])+/, ""));
+    const body = await readFile(file);
+    const headers = { "Content-Type": MIME[extname(file)] || "application/octet-stream" };
+    if (PUBLIC_ARTIFACT.test(path)) headers["Access-Control-Allow-Origin"] = "*";
+    res.writeHead(200, headers).end(body);
+  } catch {
+    res.writeHead(404, { "Content-Type": "text/plain" }).end("not found");
+  }
+}).listen(port, () => console.log(`Aegis at http://127.0.0.1:${port}/  (network URL: http://127.0.0.1:${port}/aegis)`));

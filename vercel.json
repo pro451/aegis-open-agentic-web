@@ -1,0 +1,1 @@
+{"headers":[{"headers":[{"key":"Access-Control-Allow-Origin","value":"*"}],"source":"/(agent-manifest.json|aegis.network.json|links.json|agent-mcp.json)"},{"headers":[{"key":"Access-Control-Allow-Origin","value":"*"}],"source":"/.well-known/(.*)"},{"headers":[{"key":"Access-Control-Allow-Origin","value":"*"}],"source":"/peers/(.*)"}]}
