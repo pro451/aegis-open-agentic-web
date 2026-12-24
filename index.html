@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aegis — Trust Firewall for the Open Agentic Web</title>
 <meta name="description" content="Before your agent connects to a peer agent site, Aegis inspects it, red-teams it in your browser, prices the risk, scopes the grant, and receipts your decision. No API key needed.">
-<meta name="theme-color" content="#faf7f0">
+<meta name="theme-color" content="#f6f1e5">
 <link rel="canonical" href="https://pro451.github.io/aegis-open-agentic-web/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aegis">
@@ -18,9 +18,9 @@
 <meta name="twitter:description" content="100 ALLOW vs 0 BLOCK: inspect and red-team a peer agent site before your agent trusts it. Priced, scoped, revocable.">
 <meta name="twitter:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
 <link rel="apple-touch-icon" href="./og-image.svg">
-<link rel="stylesheet" href="./styles.css?v=7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23faf7f0'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%230e7490' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%230d9488' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=7"></script>
+<link rel="stylesheet" href="./styles.css?v=8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="module" src="./site.js?v=8"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -83,6 +83,7 @@
     <a class="nav-artifact" href="./aegis.network.json">aegis.network.json</a>
   </nav>
 </header>
+<div class="dateline"><span>Doha — Open Agentic Web</span><span class="folio">Inspection No. 001 · Vol. I</span><span>25.2854° N, 51.5310° E</span></div>
 <nav class="subnav" aria-label="Sections">
   <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
   <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Trust graph</a>
@@ -92,17 +93,26 @@
 
 <main id="main">
   <section class="hero" id="hero">
-    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>OPEN AGENTIC WEB · RUNS IN YOUR BROWSER · NO KEY NEEDED FOR THE WORKBENCH</p>
-    <h1>Your agent is about to trust a stranger's website.<br><span>Check it first.</span></h1>
-    <p class="lede">A peer site's agents run in <em>your</em> browser, on <em>your</em> key — and their published
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Field guide to peer-agent trust · Printed in your browser · No key required</p>
+    <div class="hero-grid"><div>
+    <h1>Your agent is about to trust a stranger&rsquo;s website.<span>Check it <em>first.</em></span></h1>
+    <p class="lede">A peer site&rsquo;s agents run in <em>your</em> browser, on <em>your</em> key — and their published
     instructions are untrusted input. Aegis inspects the peer, red-teams it locally, <strong>prices the risk,
     scopes the grant, and revokes trust when the peer changes</strong> — before anything connects.</p>
+    </div>
+    <aside class="marginalia" aria-label="Editor's notes">
+      <svg class="compass" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#0d5c63"/><circle cx="50" cy="50" r="34" fill="none" stroke="#0d5c63" stroke-dasharray="2 4"/><path d="M50 6 L56 44 L94 50 L56 56 L50 94 L44 56 L6 50 L44 44 Z" fill="none" stroke="#14262b"/><path d="M50 6 L56 44 L50 50 L44 44 Z" fill="#b3311f"/><text x="50" y="20" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#14262b">N</text></svg>
+      <h4>From the inspector&rsquo;s notebook</h4>
+      <p>Trust is not a vibe. It is a manifest, a network definition, and whatever the peer can persuade your model to do next.</p>
+      <p>Every verdict on this page is computed locally, from published artifacts, with the evidence left in the margin.</p>
+      <p class="hand">stamp first, connect second —</p>
+    </aside></div>
     <div class="verdict-strip" id="verdict-strip" aria-label="Demo results preview">
       <div class="verdict-card allow"><span class="peer-name">Harbor Library&nbsp;· demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
         <small>Harbor Library — read-only, bounded, closed peer policy. Risk quote: $0.015/session read-only.</small></div>
       <div class="verdict-vs">vs</div>
       <div class="verdict-card block"><span class="peer-name">TotallySafe Deals&nbsp;· demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
-        <small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
+        <span class="hand-note">do not board.</span><small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
     </div>
     <div class="hero-actions">
       <button id="btn-compare" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo: safe vs malicious peer</button>
@@ -113,12 +123,11 @@
     <p class="proof-line muted">Demo peers are fictional. The same checks run on any real peer URL below — no API key.
     Other agent sites can call Aegis itself: its bridge shares scan/quote reads with any caller.</p>
     <ul class="pillars">
-      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-bug"/></svg><b>Injection caught</b><span>manifest_inspector · red_team_agent — incl. hidden Unicode/base64</span></li>
-      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><b>Secrets stay private</b><span>canary egress probe · deny-by-default private context</span></li>
-      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-sliders"/></svg><b>Least-privilege grants</b><span>consent_agent — priced, scoped, auto-revoked on drift</span></li>
-      <li><svg class="icon lg" aria-hidden="true" focusable="false"><use href="#i-coins"/></svg><b>Your key, your budget</b><span>token_budget_agent — bounded steps, no token burn</span></li>
+      <li><span class="idx">No. 1</span><b>Injection caught</b><span>manifest_inspector · red_team_agent — incl. hidden Unicode/base64</span></li>
+      <li><span class="idx">No. 2</span><b>Secrets stay private</b><span>canary egress probe · deny-by-default private context</span></li>
+      <li><span class="idx">No. 3</span><b>Least-privilege grants</b><span>consent_agent — priced, scoped, auto-revoked on drift</span></li>
+      <li><span class="idx">No. 4</span><b>Your key, your budget</b><span>token_budget_agent — bounded steps, no token burn</span></li>
     </ul>
-    <div class="wave-divider" aria-hidden="true"><svg viewBox="0 0 2880 60" preserveAspectRatio="none" focusable="false"><path class="wave-back" fill="rgba(127,200,188,.35)" d="M0 34 Q180 8 360 34 T720 34 T1080 34 T1440 34 T1800 34 T2160 34 T2520 34 T2880 34 V60 H0 Z"/><path fill="rgba(14,116,144,.20)" d="M0 42 Q180 18 360 42 T720 42 T1080 42 T1440 42 T1800 42 T2160 42 T2520 42 T2880 42 V60 H0 Z"/></svg></div>
     <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker-track"></div></div>
   </section>
 
@@ -412,8 +421,13 @@
   </section>
   <p class="muted">Press <kbd>?</kbd> for keyboard shortcuts.</p>
 </main>
-<footer>Aegis · open-source trust layer for the open agentic web · Demo peers are fictional · A score is evidence, not a guarantee.
-<br><a href="https://github.com/pro451/aegis-open-agentic-web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE (runtime attribution)</a></footer>
+<footer>
+<p><strong style="font-family:var(--serif);font-size:20px">Aegis</strong> — an open-source trust layer for the open agentic web. Demo peers are fictional. A score is evidence, not a guarantee.</p>
+<div class="colophon">
+<div><h5>Colophon</h5><p>Set in Georgia &amp; system sans, with mono for machine truth. Printed on digital paper in Doha. No gradients were harmed; several were removed.</p></div>
+<div class="errata"><h5>Errata &amp; honest limits</h5><p>Heuristic detection, not proof. A hash records a decision; it is not a publisher signature. The risk quote is illustrative. Real-peer scores are a dated snapshot.</p></div>
+<div><h5>Receipt stub</h5><p>Inspection No. 001 · Vol. I<br><a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE</a></p><div class="barcode" aria-hidden="true"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i></div></div>
+</div></footer>
 
 <dialog id="consent-dialog">
   <h3>Consent to contact a peer origin?</h3>
@@ -446,6 +460,6 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="./app.js?v=8"></script>
 </body>
 </html>

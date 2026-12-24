@@ -1,4 +1,4 @@
-# Devpost submission draft — Open Agentic Web Challenge (v7)
+# Devpost submission draft — Open Agentic Web Challenge (v8)
 
 > Draft only. Nothing has been registered, submitted or published.
 > Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
@@ -84,7 +84,7 @@ unchanged), MVP Profile 0.3 artifacts, Web Crypto SHA-256 receipts, BYOK via
 Otari/OpenRouter.
 
 ## Try it / code
-- Live site: https://pro451.github.io/aegis-open-agentic-web/ (deploy v7 before submitting)
+- Live site: https://pro451.github.io/aegis-open-agentic-web/ (deploy v8 before submitting)
 - Network URL: https://pro451.github.io/aegis-open-agentic-web/aegis
 - Repo: https://github.com/pro451/aegis-open-agentic-web
 
@@ -136,7 +136,7 @@ Otari/OpenRouter.
 ## Screenshots
 See `SCREENSHOTS.md` for the shot list and captions.
 
-## v7 additions (paste-ready delta)
+## v8 additions (paste-ready delta)
 Light coastal redesign: warm sand + sea-teal ink + sea-glass, frosted glass over an animated sea-light mesh, wave divider, checks ticker, scroll-reveal, parallax verdict strip, shine/lift micro-interactions — zero emojis, AA contrast, reduced-motion safe. Same product, same conformance; it no longer looks like every other dark AI dashboard.
 
 ## v6 additions (paste-ready delta)
@@ -147,7 +147,7 @@ Real-peer proof: one-click live re-scan of three contributed agentic websites
 BYOK helper with honest error states and forget-key. Negation-aware detector
 (real-peer testing caught and fixed a false positive on protective instructions).
 
-## 2-minute demo script v7 (entrant explains, not AI voice)
+## 2-minute demo script v8 (entrant explains, not AI voice)
 0:00 Hook: "Your agent is about to trust a stranger's website. Check it first."
 0:10 Live demo: Harbor Library 100 ALLOW, $0.015 quote vs TotallySafe 0 BLOCK UNINSURABLE.
 0:35 Real peer: one-click scan a real contributed site — consent card, live score.

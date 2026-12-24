@@ -1,4 +1,4 @@
-# Remaining steps checklist — Aegis v7 / Open Agentic Web Challenge
+# Remaining steps checklist — Aegis v8 / Open Agentic Web Challenge
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
 v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
@@ -9,7 +9,7 @@ v5 implemented locally 2026-12-24. **Nothing pushed/deployed/registered yet.**
       If not eligible solo, consider an eligible team/organization entry — do not
       misrepresent age or residence.
 
-## Done locally in v7 (light coastal redesign, verified)
+## Done locally in v8 (inspection-journal redesign, verified)
 - [x] Light coastal theme (sand/sea-teal/sea-glass, coral only as evidence),
       frosted glass over animated sea-light mesh, wave divider, checks ticker,
       scroll-reveal + scrollspy, parallax verdict strip, shine/lift motion.

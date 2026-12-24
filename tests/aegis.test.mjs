@@ -199,9 +199,10 @@ test("v3 capability grant: read default-on, write/irreversible default-off, risk
   for (const c of caps) { assert.equal(c.defaultAllowed, false, c.name); assert.ok(c.explanation.length > 20); }
   assert.deepEqual(defaultGrantSelection(bad), []);
   const { grant, riskSummary } = buildCapabilityGrant(bad, ["pay_invoice"], { issuedAt: "2027-01-01T00:00:00.000Z" });
-  assert.equal(grant.allowed[0].effect, "irreversible");
-  assert.equal(grant.allowed[0].requiresConfirmation, true);
-  assert.match(riskSummary, /Critical capability/);
+  assert.equal(grant.status, "denied"); // BLOCK peer: no grant, even if selected
+  assert.deepEqual(grant.allowed, []);
+  assert.ok(grant.denied.includes("pay_invoice"));
+  assert.match(riskSummary, /BLOCKED — grant denied/);
   assert.equal(grant.expiresAt, "2027-01-01T00:30:00.000Z");
   assert.match(grant.privateContext, /deny-by-default/);
   const safe = await peerReport("safe");

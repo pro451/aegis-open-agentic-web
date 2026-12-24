@@ -45,11 +45,11 @@ pay/delete tools, `max_steps: 999` — scans **0/100 BLOCK, UNINSURABLE**. Aegis
 itself at 100/100.
 
 
-## v7: light coastal redesign + animation pass
+## v8: maritime inspection-journal redesign (anti-AI)
 
 User feedback on v6 was "it looks too AI — light colors, beach and not too
-beach, animations like hell". V7 (see DESIGN.md): warm sand canvas, deep
-sea-teal ink, sea-glass accents, coral only as risk evidence; frosted-glass
+still too ai". V8 (see DESIGN.md): printed inspection journal — serif
+masthead, stamps, ledgers, marginalia; glass/gradient/pills removed.
 panels over a slow animated sea-light gradient mesh; wave divider and
 checks ticker; staggered hero entrance and scroll-reveal; verdict-strip
 shine sweep with parallax-lite tilt and magnetic CTA; button shine/lift,

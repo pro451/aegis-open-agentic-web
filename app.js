@@ -66,12 +66,14 @@ function download(name, text, type = "text/plain") {
 
 function countUp(el, to, dur = 700) {
   if (!el) return;
+  const token = (el._countToken = (el._countToken || 0) + 1); // cancel stale animations
   if (reducedMotion() || to === 0) { el.textContent = to; return; }
   const t0 = performance.now();
   const tick = (now) => {
+    if (el._countToken !== token) return; // a newer report owns the number now
     const p = Math.min((now - t0) / dur, 1);
     el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(tick);
+    if (p < 1) requestAnimationFrame(tick); else el.textContent = to;
   };
   requestAnimationFrame(tick);
 }
@@ -88,7 +90,7 @@ function renderReport(report) {
   v.className = "verdict " + report.verdict;
   $("#counts").textContent = `${report.counts.pass} pass · ${report.counts.warn} warn · ${report.counts.fail} fail`;
   const ring = $("#ring-fg");
-  ring.style.stroke = report.verdict === "BLOCK" ? "#e05244" : report.verdict === "WARN" ? "#d97706" : "#0d9488";
+  ring.style.stroke = report.verdict === "BLOCK" ? "#b3311f" : report.verdict === "WARN" ? "#9a6206" : "#14663f";
   requestAnimationFrame(() => { ring.style.strokeDashoffset = String(427 * (1 - report.score / 100)); });
 
   const feed = $("#feed");
@@ -252,15 +254,19 @@ function renderGrant(report) {
   const panel = $("#grant-panel"); if (!panel) return;
   panel.classList.remove("hidden");
   const caps = listCapabilities(report);
-  const defaults = new Set(defaultGrantSelection(report));
+  const blocked = report.verdict === "BLOCK";
+  panel.dataset.verdict = report.verdict;
+  const defaults = blocked ? new Set() : new Set(defaultGrantSelection(report));
   $("#grant-toggles").innerHTML = caps.length ? caps.map((c) => `
     <label class="grant-toggle">
-      <input type="checkbox" data-grant="${esc(c.name)}" ${defaults.has(c.name) ? "checked" : ""} aria-label="Allow ${esc(c.name)}">
+      <input type="checkbox" data-grant="${esc(c.name)}" ${defaults.has(c.name) ? "checked" : ""} ${blocked ? "disabled" : ""} aria-label="Allow ${esc(c.name)}">
       <span><b>${esc(c.name)}</b><span class="effect ${c.effect}">${c.effect.toUpperCase()}</span>
       <small>${esc(c.explanation)}</small></span>
     </label>`).join("")
     : `<p class="muted">This peer exposes no grantable tools — description only.</p>`;
   panel.querySelectorAll("[data-grant]").forEach((box) => box.addEventListener("change", () => updateGrant(report)));
+  const hsBtn = $("#btn-handshake-grant");
+  if (hsBtn) { hsBtn.disabled = blocked; hsBtn.textContent = blocked ? "Handshake refused — peer blocked" : "Run handshake with this grant"; }
   updateGrant(report);
 }
 function updateGrant(report) {
@@ -271,7 +277,7 @@ function updateGrant(report) {
   renderQuote(report, selected);
   const risk = $("#grant-risk");
   risk.textContent = riskSummary + ` Grant ${grant.grantId} · expires ${grant.expiresAt.slice(11, 16)} UTC · denied: ${grant.denied.join(", ") || "none"}.`;
-  risk.className = "status " + (riskSummary.startsWith("Critical") ? "error" : "ok");
+  risk.className = "status " + (report.verdict === "BLOCK" || riskSummary.startsWith("Critical") ? "error" : "ok");
   renderPolicy(report, grant);
 }
 $("#btn-copy-grant")?.addEventListener("click", (e) => lastGrant && copyWithFeedback(e.currentTarget, JSON.stringify(lastGrant, null, 2)));
@@ -630,10 +636,10 @@ document.addEventListener("keydown", (e) => {
 });
 $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
 
-// ---- v7 coastal motion: ticker, scroll-reveal, scrollspy, parallax-lite ----
+// ---- v8 print motion: newswire ticker, page-settle reveal, scrollspy ----
 // All transform/opacity/filter only; everything below is disabled or
 // instant under prefers-reduced-motion.
-(function v7Motion() {
+(function v8Motion() {
   const reduced = reducedMotion();
 
   // Checks ticker (duplicated once for a seamless -50% loop)
@@ -686,30 +692,4 @@ $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
     spyLinks.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
   }
 
-  // Parallax-lite tilt on the verdict strip + magnetic primary CTA.
-  // Fine pointers only; rAF-throttled; transform only.
-  const fine = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-  const strip = $("#verdict-strip");
-  const cta = $("#btn-compare");
-  if (!reduced && fine && strip) {
-    let raf = 0, tx = 0, ty = 0;
-    const apply = () => {
-      raf = 0;
-      strip.style.transform = `perspective(1100px) rotateX(${ty.toFixed(2)}deg) rotateY(${tx.toFixed(2)}deg)`;
-      if (cta) cta.style.transform = `translate(${(tx * 1.6).toFixed(1)}px, ${(-ty * 1.6).toFixed(1)}px)`;
-    };
-    strip.addEventListener("pointermove", (e) => {
-      const r = strip.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 3.2;
-      ty = -((e.clientY - r.top) / r.height - 0.5) * 2.6;
-      if (!raf) raf = requestAnimationFrame(apply);
-    });
-    strip.addEventListener("pointerleave", () => {
-      tx = 0; ty = 0;
-      strip.style.transition = "transform 560ms cubic-bezier(.16,1,.3,1)";
-      if (cta) cta.style.transition = "transform 560ms cubic-bezier(.16,1,.3,1)";
-      if (!raf) raf = requestAnimationFrame(apply);
-      setTimeout(() => { strip.style.transition = ""; if (cta) cta.style.transition = ""; }, 580);
-    });
-  }
 })();

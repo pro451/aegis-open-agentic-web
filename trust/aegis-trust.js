@@ -559,7 +559,8 @@ function fnv1a(str) {
 }
 export function buildCapabilityGrant(report, selected = defaultGrantSelection(report), opts = {}) {
   const caps = listCapabilities(report);
-  const chosen = new Set(selected);
+  const blocked = report.verdict === "BLOCK";
+  const chosen = blocked ? new Set() : new Set(selected); // a blocked peer gets no grant, ever
   const allowed = caps.filter((c) => chosen.has(c.name));
   const denied = caps.filter((c) => !chosen.has(c.name));
   const issuedAt = opts.issuedAt || new Date().toISOString();
@@ -573,10 +574,12 @@ export function buildCapabilityGrant(report, selected = defaultGrantSelection(re
     denied: denied.map((c) => c.name),
     privateContext: "deny-by-default: no sly_data fields cross the boundary",
     credentialRule: "visitor key goes only to the visitor-selected router, never to the peer",
-    peerFingerprint: report.fingerprint || null, status: "active",
+    peerFingerprint: report.fingerprint || null, status: blocked ? "denied" : "active",
   };
   grant.grantId = "grant-" + fnv1a(JSON.stringify(grant));
-  const riskSummary = allowed.some((c) => c.risk === "critical")
+  const riskSummary = blocked
+    ? "Peer is BLOCKED — grant denied. No capabilities may be allowed until a re-scan passes."
+    : allowed.some((c) => c.risk === "critical")
     ? "Critical capability allowed — irreversible actions possible; per-call confirmation is mandatory."
     : allowed.some((c) => c.effect === "write")
       ? "Write capability allowed — every state change needs visitor confirmation."
