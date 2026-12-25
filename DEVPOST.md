@@ -257,5 +257,17 @@ two-column lede, drop caps, classifieds, fold line, full dateline — and
 opens the games page: daily trust-term scramble, harbour word search, and
 an original One-in-a-Krillion-style daily (7 prompts, 25 seconds each,
 rarer answers score 10/30/60/85/100, share score + streak). Default off,
-persisted on-device, print-friendly. Arcade: Gatekeeper prompt-injection trainer (5 levels), Attack & Defend duel, mini CTF, Aegis Uno vs AI. 144 tests pass; safe 100 ALLOW,
+persisted on-device, print-friendly. Arcade: Gatekeeper prompt-injection trainer (5 levels), Attack & Defend duel, mini CTF, Aegis Uno vs AI. 151 tests pass; safe 100 ALLOW,
 malicious 0 BLOCK.
+
+## v19 addendum (paste-ready)
+
+Guess Who — AI agents edition joins the newspaper arcade: 16 agent cards
+(Gemini, Claude, Muse, Grok, ChatGPT, Llama, Mistral, DeepSeek, Qwen and
+more), yes/no trait questions, elimination board. Play the built-in opponent
+(deterministic rule-based elimination, not a trained AI model), pass-and-play
+with a friend on one device, or send a challenge link for async guessing.
+v19 also fixes every reported overflow/overlap/clipping error sitewide
+(masthead artifact links, subnav, inspector pillars, gate-plate text, scan
+history stamps/buttons) at desktop and phone widths. 151 tests pass; safe
+peer 100 ALLOW, malicious 0 BLOCK.

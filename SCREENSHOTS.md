@@ -83,3 +83,8 @@ Gallery order v11: 1, 21, 2, 22, 23, 16, 17, 7.
 - v17: MCP panel (desktop + 390px phone) in `aegis-v18-gallery/`.
 
 | 13 | Newspaper mode | Toggle knob top corner -> hero + games page, desktop + 390px |
+
+## v19 gallery (2026-12-25, Playwright Firefox, local build)
+- `aegis-v19-gallery/01-desktop-top.png` / `01-phone-top.png` — fixed masthead + wrapped subnav
+- `02-*-history.png` — scan history stamps/buttons no overlap
+- `03/04-*-guesswho*.png` — Guess Who board + play, desktop + 390px
