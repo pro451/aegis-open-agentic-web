@@ -1,12 +1,12 @@
-# Aegis v13 — final screenshot list (Devpost gallery order)
+# Aegis v14 — final screenshot list (Devpost gallery order)
 
-Capture after v13 deploy: desktop 1440x900, phone 390x844. Hard-refresh first,
+Capture after v14 deploy: desktop 1440x900, phone 390x844. Hard-refresh first,
 wait for animations (or emulate reduced motion). Never screenshot an empty
 API-key field. Captions are paste-ready in DEVPOST.md (Gallery captions).
 
 | # | Shot | How to get it |
 |---|---|---|
-| 1 | Hero certificates | Load `/` — CTA + 100 vs 0 in first screen |
+| 1 | Hero + inspection gate | Load `/` — oversized headline, gate plate, CTA + 100 vs 0 certificates |
 | 2 | BLOCK report | Run live demo -> TotallySafe report, findings visible |
 | 3 | Story mode | Begin the story, scene 4-5 caption bar |
 | 4 | Compare diff | After demo, comparison panel winner stamp |
@@ -18,7 +18,8 @@ API-key field. Captions are paste-ready in DEVPOST.md (Gallery captions).
 | 10 | Phone hero | 390x844 load, certificates + CTA above fold |
 | 11 | Deduction ledger | Malicious scan -> Why this score, tick two fixes, projection visible |
 | 12 | Signed attestation | Sign report -> verify valid -> tamper demo invalid |
-| 13 | Benchmark ledger | Benchmark panel stats + coverage matrix + caveats |
+| 13 | Benchmark ledger | Benchmark panel stats + coverage heat matrix + caveats |
+| 14 | Chapter opener + pull quote | Scroll to a chapter rule / pull quote, ink ticker in frame |
 
 ---
 ## Archive shot lists (v11 and earlier)

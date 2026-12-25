@@ -84,3 +84,14 @@ certificates. On phones marginalia is hidden so CTA + certificates land above
 the fold; desktop keeps the inspector's notebook. Stamp vertical alignment,
 panel heading rhythm and footer spacing tightened. 404 is an inspection
 certificate ("Inspection No. 404", finding AEGIS-HOST-404) in the same system.
+
+
+## v14 — award editorial layer (user verdict on v13: "a little bland")
+Same journal, turned up. Ink bands (dateline, subnav, ticker, colophon),
+oversized serif chapters with numbered kickers and self-drawing rules,
+pull quotes, a full-width inspection-gate plate (custom inline SVG: gate,
+ship, scan beam, INSPECT stamp, compass sun), certificate scan beams,
+benchmark heat ledger, signing-desk ink plate. Palette punched to flat
+vermilion `#c22e1a` / teal `#075e63` / gold `#d99a16` on the same paper.
+Motion stays physical: beam sweep, ship bob, stamp slam, rule draw —
+all disabled under reduced motion; gate plate dropped under reduced data.
