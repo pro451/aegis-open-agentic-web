@@ -1,8 +1,8 @@
 # Aegis v16 — submission checklist (human steps only)
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
-Everything buildable is built: 151/151 tests, sixteen checks, safe/self 100 ALLOW,
-malicious 0 BLOCK, cache-bust `?v=19`, zero emojis in owned UI.
+Everything buildable is built: 151/155 tests, sixteen checks, safe/self 100 ALLOW,
+malicious 0 BLOCK, cache-bust `?v=20`, zero emojis in owned UI.
 What remains needs a human, a real browser, or an account.
 
 ## 1. Eligibility (do first, blocks everything)
@@ -59,7 +59,7 @@ What remains needs a human, a real browser, or an account.
 - v13: WebCrypto signed attestations (Ed25519/ECDSA, tamper demo), score
   deduction ledger + counterfactual fix simulator + repair plan, benchmark
   ledger (95-case corpus, coverage matrix, caveats), SDK sign/verifySigned/
-  explain. 151 tests. Local only until the push above lands.
+  explain. 155 tests. Local only until the push above lands.
 - v12: sixteen checks (+identity/lookalike, impersonation, retention, webhook,
   context-claim), 600-case seeded fuzz hardening, first-10-seconds hero,
   404/robots/sitemap/meta, paste-ready submission pack. 76 tests at v12
