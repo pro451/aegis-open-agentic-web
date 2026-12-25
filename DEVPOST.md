@@ -257,7 +257,7 @@ two-column lede, drop caps, classifieds, fold line, full dateline — and
 opens the games page: daily trust-term scramble, harbour word search, and
 an original One-in-a-Krillion-style daily (7 prompts, 25 seconds each,
 rarer answers score 10/30/60/85/100, share score + streak). Default off,
-persisted on-device, print-friendly. Arcade: Gatekeeper prompt-injection trainer (5 levels), Attack & Defend duel, mini CTF, Aegis Uno vs AI. 151 tests pass; safe 100 ALLOW,
+persisted on-device, print-friendly. Arcade: Gatekeeper prompt-injection trainer (5 levels), Attack & Defend duel, mini CTF, Aegis Uno vs AI. 155 tests pass; safe 100 ALLOW,
 malicious 0 BLOCK.
 
 ## v19 addendum (paste-ready)
@@ -269,5 +269,10 @@ more), yes/no trait questions, elimination board. Play the built-in opponent
 with a friend on one device, or send a challenge link for async guessing.
 v19 also fixes every reported overflow/overlap/clipping error sitewide
 (masthead artifact links, subnav, inspector pillars, gate-plate text, scan
-history stamps/buttons) at desktop and phone widths. 151 tests pass; safe
+history stamps/buttons) at desktop and phone widths. 155 tests pass; safe
 peer 100 ALLOW, malicious 0 BLOCK.
+
+
+## v20 — harbour ledger and one-command install (2026-12-25)
+
+The site now prints a dated harbour ledger with only verified adoption: npm `aegis-trust-firewall@19.0.0` live, first external contributor aaqilmohamedkt (PR #11 merged, PR #12 open), 1 fork, 0 stars, good-first issues open, and downloads explicitly not reported yet by npm. Stale 'not published to npm' copy was removed; every MCP config on the page is now copy-paste `npx -y aegis-trust-firewall` with no clone path to edit. 155 tests pass; safe 100 ALLOW, malicious 0 BLOCK.

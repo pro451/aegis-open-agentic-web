@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "19.0.0";
+export const AEGIS_VERSION = "20.0.0";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
