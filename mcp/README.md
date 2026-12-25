@@ -31,8 +31,9 @@ to scan first, respect BLOCK, and stay inside the grant.
 
 ## Install (honest version)
 
-This package is **not published to npm** — there is no `npx aegis-…` yet.
-Clone the repo and point your client at the file. Node ≥ 18, zero
+This package is publish-ready as `aegis-mcp` (root `package.json`) but
+**not published to npm yet** — after publish it will be `npx -y aegis-mcp`.
+Until then clone the repo and point your client at the file. Node ≥ 18, zero
 dependencies, nothing to `npm install`.
 
 ```bash

@@ -379,6 +379,19 @@ Spec: https://github.com/cognizant-ai-labs/agentic-web (MVP Profile 0.3).
 ## v15 (2026-12-25)
 Proof ledger in hero (3 real peers + Aegis self re-scanned live 2026-12-25, all 100 ALLOW 16/16, CORS *), ROT13/reversed hidden-text decoding, compact phone masthead verified at 390px. Submitted on Devpost; editable until 2027-01-11. Demo: https://youtu.be/nyN8ium7uxo
 
+## Install the MCP server (npm, once published)
+
+Package is publish-ready as `aegis-mcp` (root `package.json`, bin
+`aegis-mcp`, files whitelist, `npm pack --dry-run` verified) but **not yet
+published** — that needs the maintainer's npm login. After publish:
+
+```bash
+npx -y aegis-mcp   # MCP stdio server for Claude/Cursor/VS Code/Windsurf
+npm install aegis-mcp   # SDK: import { Aegis } from "aegis-mcp"
+```
+
+Until then, clone and run `node mcp/server.mjs` (see `mcp/README.md`).
+
 ## Contributing
 
 Aegis is open source (MIT) and contributions are welcome — detector test
