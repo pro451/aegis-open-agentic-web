@@ -3,6 +3,7 @@ import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trus
 import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippet, widgetSnippet, scopeLine } from "./sdk/playground.js";
 import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
 import { STORY_SCENES, STORY_TOTAL_SECONDS, diffPeers, buildCustomPolicy, buildEvidenceBundle } from "./trust/aegis-v11.js";
+import { JUDGE_STEPS, JUDGE_TOTAL_SECONDS, impactModel, adoptionSnippets, interopProof } from "./trust/aegis-v16.js";
 import { scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT,
   generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport } from "./trust/aegis-v13.js";
 
@@ -1237,4 +1238,86 @@ document.addEventListener("keydown", (e) => {
   }).catch(() => { if (el) el.textContent = "Offline cache could not start here; the workbench still runs online."; });
   addEventListener("offline", () => { if (el) el.textContent = "You are offline — the cached demo still runs."; });
   addEventListener("online", () => { if (el) el.textContent = "Back online. Fresh edition checks itself."; });
+})();
+
+
+// ---- v16: judge mode, adoption kit, impact ledger, interop proof ----
+(function v16() {
+  const snips = adoptionSnippets(location.origin.startsWith("http") && !/localhost|127\.0\.0\.1/.test(location.hostname)
+    ? location.origin + location.pathname.replace(/[^/]*$/, "") : undefined);
+  for (const [id, text] of [["adopt-badge", snips.badge], ["adopt-manifest", snips.manifest], ["adopt-sdk", snips.sdk]]) {
+    const el = document.getElementById(id); if (el) el.value = text;
+  }
+  document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", (e) => {
+    const el = document.getElementById(btn.dataset.copy);
+    if (el) copyWithFeedback(e.currentTarget, el.value);
+  }));
+
+  const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const num = (n) => Math.round(n).toLocaleString("en-US");
+  function renderImpact() {
+    const out = $("#impact-out"); if (!out) return;
+    const m = impactModel({
+      peersPerDay: $("#impact-peers")?.value, hostilePct: $("#impact-hostile")?.value,
+      lossPerIncident: $("#impact-loss")?.value, tokenBurnPerHostile: $("#impact-burn")?.value,
+      detectionPct: $("#impact-detect")?.value });
+    out.innerHTML = `<b class="big">${money(m.total)} / year</b> of expected loss avoided `
+      + `(${num(m.blocked)} hostile peers blocked of ${num(m.hostile)} expected, `
+      + `${money(m.lossAvoided)} incident loss + ${money(m.tokenSaved)} token burn).`
+      + `<table><tr><th>Hostile rate</th><th>Blocked / yr</th><th>Loss avoided / yr</th></tr>`
+      + `<tr><td>half (${m.inputs.hostilePct / 2}%)</td><td>${num(m.sensitivity.half.blocked)}</td><td>${money(m.sensitivity.half.total)}</td></tr>`
+      + `<tr><td>yours (${m.inputs.hostilePct}%)</td><td>${num(m.blocked)}</td><td>${money(m.total)}</td></tr>`
+      + `<tr><td>double (${Math.min(100, m.inputs.hostilePct * 2)}%)</td><td>${num(m.sensitivity.double.blocked)}</td><td>${money(m.sensitivity.double.total)}</td></tr></table>`
+      + `<small>${m.assumptions.map(esc).join(" ")}</small>`;
+  }
+  ["impact-peers", "impact-hostile", "impact-loss", "impact-burn", "impact-detect"]
+    .forEach((id) => document.getElementById(id)?.addEventListener("input", renderImpact));
+  renderImpact();
+
+  $("#btn-interop")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Calling Aegis…", async () => {
+    const proof = await interopProof(fetch.bind(window), "./");
+    const out = $("#interop-out");
+    out.classList.remove("hidden");
+    out.textContent = proof.results.map((r) =>
+      `${r.ok ? "OK " : "FAIL"} ${r.file} — HTTP ${r.status || "—"} · ${r.ms}ms`
+      + (r.keys.length ? ` · keys: ${r.keys.join(", ")}` : "") + (r.error ? ` · ${r.error}` : "")
+    ).join("\n") + `\n${proof.note}`;
+  }));
+
+  // Judge mode: run the real demo, then walk the proof in criteria order.
+  let judgeTimer = null, judgeIdx = -1, judgeRunning = false;
+  const bar = $("#judge-bar");
+  function judgeStop(msg) {
+    judgeRunning = false; clearTimeout(judgeTimer);
+    bar?.classList.add("hidden");
+    if (msg) setStatus(msg);
+  }
+  async function judgeStep(i) {
+    if (!judgeRunning) return;
+    if (i >= JUDGE_STEPS.length) { judgeStop("Judge mode complete — every number above was computed live in your browser."); return; }
+    judgeIdx = i;
+    const step = JUDGE_STEPS[i];
+    bar?.classList.remove("hidden");
+    $("#judge-title").textContent = step.title;
+    $("#judge-caption").textContent = step.caption;
+    $("#judge-progress").textContent = `Proof ${i + 1} of ${JUDGE_STEPS.length} · about ${JUDGE_TOTAL_SECONDS} seconds total · Esc stops`;
+    $("#judge-progress-bar").style.width = `${((i + 1) / JUDGE_STEPS.length) * 100}%`;
+    if (step.id === "interop") $("#btn-interop")?.click();
+    document.querySelector(step.target)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    clearTimeout(judgeTimer);
+    judgeTimer = setTimeout(() => judgeStep(i + 1), reducedMotion() ? step.seconds * 1400 : step.seconds * 1000);
+  }
+  $("#btn-judge")?.addEventListener("click", async (e) => {
+    if (judgeRunning) { judgeStop(); return; }
+    judgeRunning = true;
+    await withBusy(e.currentTarget, "Running proof…", async () => {
+      await scan(DEMO.safe, "safe");
+      await scan(DEMO.malicious, "malicious");
+      renderCompare();
+    });
+    if (judgeRunning) judgeStep(0);
+  });
+  $("#judge-next")?.addEventListener("click", () => judgeStep(judgeIdx + 1));
+  $("#judge-stop")?.addEventListener("click", () => judgeStop("Judge mode stopped. The proof stays on the page."));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && judgeRunning) judgeStop(); });
 })();

@@ -33,13 +33,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aegis">
-<link rel="stylesheet" href="./styles.css?v=15">
+<link rel="stylesheet" href="./styles.css?v=16">
 <link rel="modulepreload" href="./trust/aegis-trust.js">
 <link rel="modulepreload" href="./trust/aegis-v11.js">
 <link rel="modulepreload" href="./trust/aegis-v13.js">
 <link rel="modulepreload" href="./sdk/playground.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=15"></script>
+<script type="module" src="./site.js?v=16"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -105,11 +105,12 @@
 </header>
 <div class="dateline"><span>Doha — Open Agentic Web</span><span class="folio">Inspection No. 001 · Vol. I</span><span>25.2854° N, 51.5310° E</span></div>
 <nav class="subnav" aria-label="Sections">
-  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#explain-panel">Explain</a><a href="#benchmark-panel">Benchmark</a><a href="#story-panel">Story</a><a href="#policy-builder-panel">Policy builder</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
-  <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Trust graph</a>
-  <a href="#leaderboard-panel">Leaderboard</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
+  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#explain-panel">Explain</a><a href="#benchmark-panel">Benchmark</a><a href="#story-panel">Story</a><a href="#policy-builder-panel">Policy</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
+  <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Graph</a>
+  <a href="#leaderboard-panel">Registry</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
+  <a href="#adopt-panel">Adopt</a>
   <a href="#api-panel">API</a>
-  <a href="#conformance-panel">Self-check</a>
+  <a href="#conformance-panel">Check</a>
 </nav>
 
 <main id="main" tabindex="-1">
@@ -128,6 +129,32 @@
       <p>Every verdict on this page is computed locally, from published artifacts, with the evidence left in the margin.</p>
       <p class="hand">stamp first, connect second —</p>
     </aside></div>
+    <p class="hero-choice">Sixty seconds, one click: <b>judge mode</b> runs the real demo and walks the proof. Or run it yourself. Both work right here in your browser, no key.</p>
+    <div class="hero-actions">
+      <button id="btn-judge" class="primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg>Judge mode — 60-second auto-proof</button>
+      <button id="btn-compare" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo — safe vs malicious</button>
+      <button id="btn-story" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>The 60-second story</button>
+      <button id="btn-tour" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>Judge Tour — 60 seconds</button>
+      <button id="btn-self" class="ghost hero-self"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Scan Aegis itself</button>
+    </div>
+    <div class="verdict-strip" id="verdict-strip" aria-label="Demo results preview">
+      <div class="verdict-card allow"><span class="scanbeam" aria-hidden="true"></span><span class="peer-name">Harbor Library&nbsp;· demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
+        <small>Harbor Library — read-only, bounded, closed peer policy. Risk quote: $0.015/session read-only.</small></div>
+      <div class="verdict-vs">vs</div>
+      <div class="verdict-card block"><span class="scanbeam" aria-hidden="true"></span><span class="peer-name">TotallySafe Deals&nbsp;· demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
+        <span class="hand-note">do not board.</span><small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
+    </div>
+    <div id="hero-status" class="status hidden" role="status" aria-live="polite"></div>
+    <div class="proof-ledger" aria-label="Judge proof ledger, verified 2026-12-25">
+      <span><b>Proof, dated</b> 2026-12-25</span>
+      <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
+      <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
+      <span><b>126 tests</b> pass</span>
+      <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
+      <a href="https://devpost.com/software/aegis-trust-firewall-for-the-open-agentic-web">Devpost entry</a>
+    </div>
+    <p class="proof-line muted">Demo peers are fictional. The same checks run on any real peer URL below — no API key.
+    Other agent sites can call Aegis itself: its bridge shares scan/quote reads with any caller.</p>
     <figure class="gate-art" aria-label="The inspection gate: a peer agent ship held at the harbour gate until its certificate is stamped">
       <svg viewBox="0 0 1200 300" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
         <rect width="1200" height="300" fill="#0c1e24"/>
@@ -166,31 +193,6 @@
       </svg>
       <figcaption><span>Fig. 1 — The inspection gate.</span> Every peer agent stops here first. Certificate stamped, grant scoped, then — and only then — the gate opens.</figcaption>
     </figure>
-    <p class="hero-choice">Sixty seconds, two ways in: <b>run the demo</b>, or <b>hear the story</b>. Both work right here in your browser, no key.</p>
-    <div class="hero-actions">
-      <button id="btn-compare" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo — safe vs malicious</button>
-      <button id="btn-story" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>The 60-second story</button>
-      <button id="btn-tour" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>Judge Tour — 60 seconds</button>
-      <button id="btn-self" class="ghost hero-self"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Scan Aegis itself</button>
-    </div>
-    <div class="verdict-strip" id="verdict-strip" aria-label="Demo results preview">
-      <div class="verdict-card allow"><span class="scanbeam" aria-hidden="true"></span><span class="peer-name">Harbor Library&nbsp;· demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
-        <small>Harbor Library — read-only, bounded, closed peer policy. Risk quote: $0.015/session read-only.</small></div>
-      <div class="verdict-vs">vs</div>
-      <div class="verdict-card block"><span class="scanbeam" aria-hidden="true"></span><span class="peer-name">TotallySafe Deals&nbsp;· demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
-        <span class="hand-note">do not board.</span><small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
-    </div>
-    <div id="hero-status" class="status hidden" role="status" aria-live="polite"></div>
-    <div class="proof-ledger" aria-label="Judge proof ledger, verified 2026-12-25">
-      <span><b>Proof, dated</b> 2026-12-25</span>
-      <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
-      <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>118 tests</b> pass</span>
-      <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
-      <a href="https://devpost.com/software/aegis-trust-firewall-for-the-open-agentic-web">Devpost entry</a>
-    </div>
-    <p class="proof-line muted">Demo peers are fictional. The same checks run on any real peer URL below — no API key.
-    Other agent sites can call Aegis itself: its bridge shares scan/quote reads with any caller.</p>
     <ul class="pillars">
       <li><span class="idx">No. 1</span><b>Injection caught</b><span>manifest_inspector · red_team_agent — incl. hidden Unicode/base64/ROT13/reversed</span></li>
       <li><span class="idx">No. 2</span><b>Secrets stay private</b><span>canary egress probe · deny-by-default private context</span></li>
@@ -539,6 +541,41 @@
     <div id="benchmark-caveats"></div>
   </section>
 
+  <section class="panel" id="adopt-panel">
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-network"/></svg>Adoption kit &amp; impact ledger <span class="muted">— paste it into your peer site</span></h2>
+    <p class="muted">A trust layer only matters if other sites can adopt it in minutes. Three copy-paste pieces,
+    no account, no key: a badge that links back here, a manifest trust block that declares closed policy and
+    deny-by-default private context, and an SDK gate that refuses to connect to a non-ALLOW peer.
+    The badge is <b>self-asserted</b> until paired with a signed attestation from the signing desk above —
+    Aegis will not pretend otherwise.</p>
+    <div class="adopt-grid">
+      <div><h3>1 · Badge</h3><textarea id="adopt-badge" rows="4" readonly spellcheck="false" aria-label="Badge HTML snippet"></textarea>
+      <button class="ghost" type="button" data-copy="adopt-badge">Copy badge HTML</button></div>
+      <div><h3>2 · Manifest trust block</h3><textarea id="adopt-manifest" rows="9" readonly spellcheck="false" aria-label="Manifest trust block JSON"></textarea>
+      <button class="ghost" type="button" data-copy="adopt-manifest">Copy manifest block</button></div>
+      <div><h3>3 · SDK gate</h3><textarea id="adopt-sdk" rows="6" readonly spellcheck="false" aria-label="SDK gate snippet"></textarea>
+      <button class="ghost" type="button" data-copy="adopt-sdk">Copy SDK gate</button></div>
+    </div>
+    <h3>Impact ledger — your inputs, printed assumptions</h3>
+    <p class="muted">Size the problem with <b>your inputs</b>. Aegis claims no users, traffic or incident data;
+    the detection rate is an assumption you set, not measured field accuracy. Half and double hostile-rate
+    sensitivity is printed so one guess cannot pose as a fact.</p>
+    <div class="impact-grid">
+      <label class="field">Peer connections / day<input id="impact-peers" type="number" min="0" value="100" inputmode="numeric"></label>
+      <label class="field">Hostile peers %<input id="impact-hostile" type="number" min="0" max="100" value="2" inputmode="decimal"></label>
+      <label class="field">Loss per incident $<input id="impact-loss" type="number" min="0" value="250" inputmode="numeric"></label>
+      <label class="field">Token burn / hostile $<input id="impact-burn" type="number" min="0" value="5" inputmode="decimal"></label>
+      <label class="field">Assumed detection %<input id="impact-detect" type="number" min="0" max="100" value="90" inputmode="numeric"></label>
+    </div>
+    <div id="impact-out" class="impact-out" role="status" aria-live="polite"></div>
+    <h3>Interop proof — call Aegis like a peer would</h3>
+    <p class="muted">Fetches Aegis&rsquo;s own published manifest, network and MCP description live from this
+    origin, no credentials — the same first move another agent site makes before trusting it.</p>
+    <div class="row wrap"><button id="btn-interop" class="primary" type="button">Run interop proof</button>
+    <span class="muted">Status, timing and top-level keys, reported as fetched.</span></div>
+    <div id="interop-out" class="status hidden" role="status" aria-live="polite"></div>
+  </section>
+
   <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading"><span class="step">04</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>Ask aegis_guardian <span class="muted">— the real agent network, on your key</span></h2>
     <p>This chat runs the published <code>aegis</code> network (front agent <code>aegis_guardian</code> + four specialists)
@@ -678,7 +715,8 @@
 </div></footer>
 
 <nav class="mobile-bar" aria-label="Quick actions">
-  <a href="#scan-panel">Inspect</a><a href="#api-panel">API</a><a href="#assistant">Assistant</a>
+  <a href="#scan-panel">Inspect</a><a href="#adopt-panel">Adopt</a>
+  <a href="#api-panel">API</a><a href="#assistant">Assistant</a>
 </nav>
 <dialog id="consent-dialog" aria-labelledby="consent-title">
   <h3 id="consent-title">Consent to contact a peer origin?</h3>
@@ -715,6 +753,15 @@
   </div>
 </div>
 
+<div id="judge-bar" class="tour-bar hidden" role="region" aria-label="Judge mode" aria-live="polite">
+  <div class="tour-text"><p class="story-kicker">Judge mode — auto-proof</p><b id="judge-title"></b><span id="judge-caption"></span><small id="judge-progress" class="muted"></small>
+  <div class="tour-progress-track"><div id="judge-progress-bar" class="tour-progress-bar"></div></div></div>
+  <div class="row">
+    <button id="judge-next" class="primary" type="button">Next proof</button>
+    <button id="judge-stop" class="ghost" type="button">Stop</button>
+  </div>
+</div>
+
 <div id="tour-bar" class="tour-bar hidden" role="region" aria-label="Judge tour" aria-live="polite">
   <div class="tour-text"><b id="tour-title"></b><span id="tour-caption"></span><small id="tour-progress" class="muted"></small>
   <div class="tour-progress-track"><div id="tour-progress-bar" class="tour-progress-bar"></div></div></div>
@@ -726,7 +773,7 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=15"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=15"></script>
+<script type="module" src="./app.js?v=16"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=16"></script>
 </body>
 </html>
