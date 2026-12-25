@@ -33,13 +33,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aegis">
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 <link rel="modulepreload" href="./trust/aegis-trust.js">
 <link rel="modulepreload" href="./trust/aegis-v11.js">
 <link rel="modulepreload" href="./trust/aegis-v13.js">
 <link rel="modulepreload" href="./sdk/playground.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=18"></script>
+<script type="module" src="./site.js?v=19"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -154,14 +154,14 @@
       <span><b>Proof, dated</b> 2026-12-25</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>144 tests</b> pass</span>
+      <span><b>151 tests</b> pass</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
       <a href="https://devpost.com/software/aegis-trust-firewall-for-the-open-agentic-web">Devpost entry</a>
     </div>
     <p class="proof-line muted">Demo peers are fictional. The same checks run on any real peer URL below — no API key.
     Other agent sites can call Aegis itself: its bridge shares scan/quote reads with any caller.</p>
     <figure class="gate-art" aria-label="The inspection gate: a peer agent ship held at the harbour gate until its certificate is stamped">
-      <svg viewBox="0 0 1200 300" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <svg viewBox="0 0 1200 300" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
         <rect width="1200" height="300" fill="#0c1e24"/>
         <circle cx="1010" cy="70" r="120" fill="none" stroke="#075e63" stroke-width="2"/>
         <circle cx="1010" cy="70" r="88" fill="none" stroke="#075e63" stroke-width="2" stroke-dasharray="3 7"/>
@@ -192,8 +192,8 @@
           <text x="880" y="218" text-anchor="middle" font-family="monospace" font-size="17" letter-spacing="4" fill="#c22e1a">BEFORE CONNECTING</text>
         </g>
         <g font-family="monospace" font-size="16" letter-spacing="3" fill="#f6f1e5">
-          <text x="36" y="44">HARBOUR GATE No. 1</text>
-          <text x="36" y="70" fill="#d99a16">ALL PEERS STOP HERE</text>
+          <text x="452" y="44">HARBOUR GATE No. 1</text>
+          <text x="452" y="70" fill="#d99a16">ALL PEERS STOP HERE</text>
         </g>
       </svg>
       <figcaption><span>Fig. 1 — The inspection gate.</span> Every peer agent stops here first. Certificate stamped, grant scoped, then — and only then — the gate opens.</figcaption>
@@ -817,6 +817,35 @@ claude mcp add aegis -- node /absolute/path/to/aegis-open-agentic-web/mcp/server
           <button id="uno-new" class="ghost" type="button">New game</button></div>
           <p id="uno-log" role="status"></p>
         </article>
+        <article class="classified-box arcade-box gw-box">
+          <h3>Guess Who — AI agents edition</h3>
+          <p class="muted">Sixteen agent cards: Gemini, Muse, Muse, Grok, ChatGPT and friends.
+          Ask yes/no trait questions, eliminate cards, guess the secret.
+          Play the built-in opponent (deterministic rule-based elimination — not a
+          trained AI model), pass-and-play with a friend on this device, or send a
+          challenge link and let a friend guess yours later.</p>
+          <div class="row wrap" role="group" aria-label="Guess Who mode">
+            <button class="ghost" type="button" data-gw-mode="cpu" aria-pressed="true">Vs built-in opponent</button>
+            <button class="ghost" type="button" data-gw-mode="friends" aria-pressed="false">Pass-and-play friends</button>
+          </div>
+          <p id="gw-meta" class="krillion-count" role="status"></p>
+          <div id="gw-board" class="gw-board" aria-label="Guess Who agent cards"></div>
+          <div class="row wrap">
+            <button id="gw-start" class="primary" type="button">Lock secret &amp; start</button>
+            <button id="gw-handoff" class="primary" type="button" hidden>I am Player 2 — start guessing</button>
+          </div>
+          <div id="gw-questions" class="gw-questions" role="group" aria-label="Yes or no questions"></div>
+          <ul id="gw-log" class="gw-log" aria-live="polite"></ul>
+          <div class="gw-challenge">
+            <button id="gw-challenge-make" class="ghost" type="button">Make challenge link for a friend</button>
+            <p id="gw-challenge-out" class="krillion-share"></p>
+            <div class="row wrap">
+              <label class="visually-hidden" for="gw-challenge-code">Challenge code</label>
+              <input id="gw-challenge-code" autocomplete="off" placeholder="Paste a GW1- challenge code">
+              <button id="gw-challenge-join" class="ghost" type="button">Join challenge</button>
+            </div>
+          </div>
+        </article>
         <article class="classified-box">
           <h3>Classifieds</h3>
           <p><b>WANTED</b> — peer agents with honest manifests. Apply at the inspection gate.</p>
@@ -925,8 +954,9 @@ claude mcp add aegis -- node /absolute/path/to/aegis-open-agentic-web/mcp/server
   </div>
 </div>
 
-<script type="module" src="./app.js?v=18"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=18"></script>
-<script type="module" src="./newspaper.js?v=18"></script>
+<script type="module" src="./app.js?v=19"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=19"></script>
+<script type="module" src="./newspaper.js?v=19"></script>
+<script type="module" src="./guesswho.js?v=19"></script>
 </body>
 </html>
