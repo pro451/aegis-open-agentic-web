@@ -80,4 +80,6 @@ Gallery order v11: 1, 21, 2, 22, 23, 16, 17, 7.
 - `aegis-v16-gallery/02-phone-hero-390.png` — Judge mode CTA above fold at 390×844
 - `aegis-v16-gallery/03-desktop-adopt.png` — adoption kit + impact ledger with live-computed default
 
-- v17: MCP panel (desktop + 390px phone) in `aegis-v17-gallery/`.
+- v17: MCP panel (desktop + 390px phone) in `aegis-v18-gallery/`.
+
+| 13 | Newspaper mode | Toggle knob top corner -> hero + games page, desktop + 390px |

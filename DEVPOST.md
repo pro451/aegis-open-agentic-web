@@ -83,7 +83,7 @@ workbench (on your own key, calling the same scan/quote/receipt actions, receipt
 issuance browser-confirmed), and its **bridge shares scan and quote reads with any
 calling peer site** — verified with the challenge's own `build_network --check`,
 `check_partner` ("can be called from other sites") and conformance file checks.
-Harbor Library is a full mini agentic site too. **134 tests pass**, including a
+Harbor Library is a full mini agentic site too. **140 tests pass**, including a
 scripted-model run of the published network on the real runtime and 600 seeded
 fuzz cases proving malformed peer artifacts degrade to findings, never crashes.
 
@@ -126,7 +126,7 @@ UNINSURABLE as a verdict. A premium that reprices live when you widen a grant. A
 grant that revokes itself when the peer changes. A canary caught in the outbound
 payload. Sixteen checks with quoted evidence, including decoded hidden text.
 Other agent sites can call Aegis through its bridge before linking to a peer.
-134 tests, fuzz-hardened, offline-installable, zero emojis. A signed
+140 tests, fuzz-hardened, offline-installable, zero emojis. A signed
 attestation whose tamper demo fails verification on camera. A benchmark
 ledger that prints its own caveats.
 
@@ -152,7 +152,7 @@ service worker PWA, BYOK via Otari/OpenRouter, GitHub Pages.
 - **Technological Implementation** — official runtime + generated artifacts,
   bridge-shared reads, consent-gated agent scans, hidden-text decoder, sixteen
   deterministic checks, quote/drift/canary engines, SDK/widget/playground/keys,
-  134 tests incl. seeded fuzz, signing tamper tests and a corpus-pinned benchmark.
+  140 tests incl. seeded fuzz, signing tamper tests and a corpus-pinned benchmark.
 - **Design** — printed inspection journal, hero certificates (100 vs 0) and one
   primary CTA in the first screen on phone, 60-second story mode, Judge Tour,
   winner-stamp compare diff, print certificate.
@@ -233,7 +233,7 @@ in about 52 seconds. Verdict-first hero (100 ALLOW vs 0 BLOCK above the fold).
 Adoption kit for peer sites: copy-paste badge, manifest trust block, SDK gate.
 Impact ledger from the visitor's own inputs with printed assumptions and
 sensitivity — no invented users. Live interop proof fetching Aegis's own
-published artifacts. 134 tests pass; safe 100 ALLOW, malicious 0 BLOCK.
+published artifacts. 126 tests pass; safe 100 ALLOW, malicious 0 BLOCK.
 
 
 ## v17 addendum (paste-ready)
@@ -248,3 +248,14 @@ as SDK/API/widget and an agentic-web bridge. SSRF-guarded, https-only,
 never receives the caller's key. Honest limits: local stdio, not hosted;
 not on npm yet — clone and point the client at the file. AI without MCP
 uses the SDK/API. 134 tests pass; safe peer 100 ALLOW, malicious 0 BLOCK.
+
+## v18 addendum (paste-ready)
+
+Newspaper mode: a small knob in the top corner (or press N) turns the whole
+inspection journal into a daily paper — newsprint sepia, halftone gate,
+two-column lede, drop caps, classifieds, fold line, full dateline — and
+opens the games page: daily trust-term scramble, harbour word search, and
+an original One-in-a-Krillion-style daily (7 prompts, 25 seconds each,
+rarer answers score 10/30/60/85/100, share score + streak). Default off,
+persisted on-device, print-friendly. Arcade: Gatekeeper prompt-injection trainer (5 levels), Attack & Defend duel, mini CTF, Aegis Uno vs AI. 144 tests pass; safe 100 ALLOW,
+malicious 0 BLOCK.
