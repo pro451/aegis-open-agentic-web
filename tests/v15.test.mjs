@@ -19,5 +19,5 @@ test("v15 proof ledger and compact phone masthead present",()=>{
   const html=read("index.html"),css=read("styles.css");
   assert.match(html,/proof-ledger/); assert.match(html,/youtu\.be\/nyN8ium7uxo/);
   assert.match(html,/devpost\.com\/software\/aegis/); assert.match(css,/\.topbar \.nav-artifact\{display:none\}/);
-  assert.match(read("sw.js"),/aegis-v17/);
+  assert.match(read("sw.js"),/aegis-v18/);
 });
