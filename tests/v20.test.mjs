@@ -23,13 +23,13 @@ test("v20: harbour ledger is honest and dated", () => {
   assert.match(html, /Harbour ledger<\/b> 2026-12-25/);
   assert.match(html, /aaqilmohamedkt/);
   assert.match(html, /PR #11 merged/);
-  assert.match(html, /PR #12 open/);
+  assert.match(html, /PR #12 merged/);
   assert.match(html, /1 fork · 0 stars/);
   assert.match(html, /Downloads: not reported yet by npm — no invented numbers/);
   assert.match(css, /\.harbour-ledger\{/);
 });
 
 test("v20: version markers", () => {
-  assert.match(html, /styles\.css\?v=20/);
-  assert.match(html, /155 tests/);
+  assert.match(html, /styles\.css\?v=21/);
+  assert.match(html, /161 tests/);
 });

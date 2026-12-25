@@ -275,4 +275,20 @@ peer 100 ALLOW, malicious 0 BLOCK.
 
 ## v20 — harbour ledger and one-command install (2026-12-25)
 
-The site now prints a dated harbour ledger with only verified adoption: npm `aegis-trust-firewall@19.0.0` live, first external contributor aaqilmohamedkt (PR #11 merged, PR #12 open), 1 fork, 0 stars, good-first issues open, and downloads explicitly not reported yet by npm. Stale 'not published to npm' copy was removed; every MCP config on the page is now copy-paste `npx -y aegis-trust-firewall` with no clone path to edit. 155 tests pass; safe 100 ALLOW, malicious 0 BLOCK.
+The site now prints a dated harbour ledger with only verified adoption: npm `aegis-trust-firewall@19.0.0` live, first external contributor aaqilmohamedkt (PR #11 merged, PR #12 merged), 1 fork, 0 stars, good-first issues open, and downloads explicitly not reported yet by npm. Stale 'not published to npm' copy was removed; every MCP config on the page is now copy-paste `npx -y aegis-trust-firewall` with no clone path to edit. 155 tests pass; safe 100 ALLOW, malicious 0 BLOCK.
+
+
+## Progress update — v21 payload firewall (Dec 25 night training, Hour 1)
+
+Aegis now inspects the message, not just the peer. New payload firewall
+(`trust/aegis-v21.js`, SDK `inspectInbound`/`inspectOutbound`/`inspectPayload`,
+`POST /v1/payload`, and a sixth MCP tool `aegis_inspect_payload`): inbound
+peer/tool text is checked for instruction override, secrecy demands,
+credential/OTP solicitation, private-context exfiltration, urgent-payment
+pressure and hidden text; outbound payloads are checked for leaked API keys,
+bearer/JWT tokens, private keys, OTPs and password fields before an agent
+sends them — findings are redacted, secret values are never echoed. Site
+gains a Payload firewall panel; harbour ledger corrected (PR #11 and PR #12
+both merged). 161 tests pass; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+npm `aegis-trust-firewall@19.0.0` remains the published version until v21 is
+published and verified.

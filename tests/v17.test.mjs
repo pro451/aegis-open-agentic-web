@@ -22,11 +22,11 @@ test("mcp initialize negotiates protocol and names the server", async () => {
   assert.equal(unknown.result.protocolVersion, "2025-03-26");
 });
 
-test("mcp tools/list exposes five read-only tools with schemas; ping works", async () => {
+test("mcp tools/list exposes six read-only tools with schemas; ping works", async () => {
   const r = await handleMessage({ jsonrpc: "2.0", id: 3, method: "tools/list" });
   assert.deepEqual(r.result.tools.map((t) => t.name),
     ["aegis_scan_peer", "aegis_analyze_manifest", "aegis_explain",
-     "aegis_policy_grant", "aegis_benchmark"]);
+     "aegis_policy_grant", "aegis_benchmark", "aegis_inspect_payload"]);
   for (const t of r.result.tools) {
     assert.equal(t.annotations.readOnlyHint, true, t.name);
     assert.equal(t.inputSchema.type, "object", t.name);
