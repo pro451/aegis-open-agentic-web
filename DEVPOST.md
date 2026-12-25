@@ -289,6 +289,19 @@ pressure and hidden text; outbound payloads are checked for leaked API keys,
 bearer/JWT tokens, private keys, OTPs and password fields before an agent
 sends them — findings are redacted, secret values are never echoed. Site
 gains a Payload firewall panel; harbour ledger corrected (PR #11 and PR #12
-both merged). 161 tests pass; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+both merged). 169 tests pass; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 npm `aegis-trust-firewall@19.0.0` remains the published version until v21 is
 published and verified.
+
+
+## Pentest hardening — v21.0.1 (Dec 25 night)
+
+Self-pentest of the live site/repo found and fixed: MCP SSRF via a hostile
+manifest's network pointer and via redirects to private/metadata hosts
+(guard now runs on every hop, redirects manual, DNS answers checked);
+payload-firewall truncation bypass by padding (now full-length windowed
+scan, fail-closed oversized) plus leetspeak/newline/zero-width and
+reveal-system/role-override rules; stored XSS via trust-graph aria-label
+and tampered history/badge fields; javascript: badge href; keyed SDK
+clients bypassing scope checks on the payload route. 169 tests pass;
+safe peer 100 ALLOW, malicious peer 0 BLOCK.
