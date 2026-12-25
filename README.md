@@ -124,7 +124,7 @@ safe. SDK: `Aegis.sign()`, `Aegis.verifySigned()`, `generateSigningKey()`.
 **Why this score**: a deduction ledger (waterfall) from 100 to the filed
 score — deductions past the 0 floor are shown as clamped, not hidden — plus
 a counterfactual fix simulator and best-first repair plan projecting score
-and verdict per repair. **Benchmark ledger**: the 95-case labeled adversarial
+and verdict per repair. **Benchmark ledger**: the 101-case labeled adversarial
 corpus (28 benign / 19 borderline / 48 malicious, all sixteen checks) with
 precision/recall-style metrics, a coverage matrix and the real-peer snapshot,
 printed with its caveats; a test re-runs the corpus and asserts the published
@@ -295,7 +295,7 @@ canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
 site-actions + bridge contracts, and a scripted-model integration test that runs the
 published network on the real reference runtime (grounded read call; irreversible
 receipt hidden without confirmation and cancelled on decline), plus the
-v5-v13 suites and the 2026-12-25 training-round suites (95-case adversarial
+v5-v13 suites and the 2026-12-25 training-round suites (101-case adversarial
 corpus, judge-journey QA, API/SDK/key security probes, perf/a11y/offline,
 signed-attestation tamper tests, counterfactual projections, and a benchmark
 snapshot pinned to a fresh corpus run).

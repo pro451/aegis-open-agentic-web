@@ -73,7 +73,7 @@ a one-file evidence bundle. Every score opens into a deduction ledger with a
 counterfactual fix simulator ("repair these two findings and the verdict flips"),
 reports can be signed with a WebCrypto Ed25519/ECDSA key and verified against
 the public JWK — tampering breaks the signature — and a benchmark ledger
-publishes the 95-case labeled adversarial corpus with its caveats printed
+publishes the 101-case labeled adversarial corpus with its caveats printed
 next to the numbers. It installs as an offline PWA — the whole demo runs
 with no network — and is phone-first throughout.
 
