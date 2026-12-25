@@ -15,7 +15,7 @@
 // nothing is sent to Aegis (there is no Aegis server).
 import { Aegis } from "./aegis.js";
 
-export const WIDGET_VERSION = "14.1.0";
+export const WIDGET_VERSION = "15.0.0";
 
 /**
  * Parse widget configuration from a dataset-like object (pure, testable).
