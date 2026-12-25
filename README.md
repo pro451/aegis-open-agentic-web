@@ -1,5 +1,10 @@
 # Aegis — Trust Firewall for the Open Agentic Web
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-151%20passing-brightgreen.svg)](#contributing)
+[![Live site](https://img.shields.io/badge/live-GitHub%20Pages-blue.svg)](https://pro451.github.io/aegis-open-agentic-web/)
+[![Contributors welcome](https://img.shields.io/badge/contributors-welcome-orange.svg)](CONTRIBUTING.md)
+
 **Before your agent connects to a peer agent site, check it. Price it. Scope it. Revoke it.**
 
 On the open agentic web, a peer site's agents run in the *visitor's* browser, on the
@@ -373,3 +378,15 @@ Spec: https://github.com/cognizant-ai-labs/agentic-web (MVP Profile 0.3).
 
 ## v15 (2026-12-25)
 Proof ledger in hero (3 real peers + Aegis self re-scanned live 2026-12-25, all 100 ALLOW 16/16, CORS *), ROT13/reversed hidden-text decoding, compact phone masthead verified at 390px. Submitted on Devpost; editable until 2027-01-11. Demo: https://youtu.be/nyN8ium7uxo
+
+## Contributing
+
+Aegis is open source (MIT) and contributions are welcome — detector test
+cases, games, docs, translations, accessibility, and MCP client configs are
+all real contributions. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md),
+pick a scoped starter task from
+[`docs/GOOD_FIRST_ISSUES.md`](docs/GOOD_FIRST_ISSUES.md), and run
+`node --test tests/*.test.mjs` before opening a PR. Please follow the
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md); report vulnerabilities
+privately per [`SECURITY.md`](SECURITY.md). v19.1 is a docs/contributor
+release; product behaviour is unchanged from v19.
