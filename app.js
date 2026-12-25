@@ -502,7 +502,7 @@ function renderTrustGraph() {
   const edges = g.edges.map((e) => {
     const a = nodeById[e.from], b = nodeById[e.to];
     return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${e.color}" stroke-width="2.5" ${e.dashed ? 'stroke-dasharray="7 6"' : ""}/>
-      <text x="${(a.x + b.x) / 2}" y="${(a.y + b.y) / 2 - 6}" text-anchor="middle" fill="${e.color}" font-size="12" font-weight="700">${esc(e.label)}</text>`;
+      <text x="${e.labelX}" y="${e.labelY}" text-anchor="${e.labelAnchor}" class="graph-edge-label" fill="${e.color}" font-size="12" font-weight="700">${esc(e.label)}</text>`;
   }).join("");
   const nodes = g.nodes.map((n) => {
     const centre = n.id === "aegis";
@@ -511,8 +511,8 @@ function renderTrustGraph() {
     <g><circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="#ffffff" stroke="${n.color}" stroke-width="3"/>
     <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${centre ? "#0c2b33" : n.color}" font-size="${centre ? 13 : 15}" font-weight="800">${centre ? esc(label) : n.score}</text>
     ${centre ? `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#5d7a84" font-size="12">${esc(n.sub)}</text>`
-      : `<text x="${n.x}" y="${n.y + n.r + 17}" text-anchor="middle" class="graph-label" fill="#0c2b33" font-size="13" font-weight="700">${esc(label)}</text>
-    <text x="${n.x}" y="${n.y + n.r + 33}" text-anchor="middle" class="graph-label" fill="${n.color}" font-size="12">${esc(n.sub)}</text>`}</g>`;
+      : `<text x="${n.x}" y="${n.labelNameY}" text-anchor="middle" class="graph-label" fill="#0c2b33" font-size="13" font-weight="700">${esc(label)}</text>
+    <text x="${n.x}" y="${n.labelSubY}" text-anchor="middle" class="graph-label" fill="${n.color}" font-size="12">${esc(n.sub)}</text>`}</g>`;
   }).join("");
   el.innerHTML = `<svg viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" aria-label="Trust graph: ${g.edges.map((e) => `${e.to} ${e.label}`).join(", ")}">${edges}${nodes}</svg>`;
 }

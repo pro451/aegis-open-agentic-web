@@ -269,6 +269,7 @@ tbody tr:hover{background:rgba(201,138,18,.10)}
   padding:12px;overflow-x:auto}
 .trust-graph svg{max-width:100%;height:auto;display:block;margin:0 auto}
 .graph-label{font-family:var(--mono)}
+.graph-edge-label{font-family:var(--mono);paint-order:stroke;stroke:var(--paper2);stroke-width:5px;stroke-linejoin:round}
 .history-item{display:flex;justify-content:space-between;gap:14px;align-items:center;
   border-top:1px solid var(--hair);padding:12px 2px;flex-wrap:wrap}
 .history-item b{font-family:var(--serif);font-size:17px}

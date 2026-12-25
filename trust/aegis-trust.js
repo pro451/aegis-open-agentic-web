@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "14.0.0";
+export const AEGIS_VERSION = "14.1.0";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
@@ -1013,6 +1013,26 @@ export async function verifyAttestation(attestation) {
 }
 
 // ---------- v3: trust graph data ----------
+// Label placement: node labels face OUTWARD (away from centre) so they never
+// sit on their own edge; edge labels sit closer to the centre and offset
+// perpendicular to the edge, clear of both node-label zones.
+export function graphLabelPlacement(centre, peer) {
+  const dx = peer.x - centre.x, dy = peer.y - centre.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const px = -uy, py = ux; // perpendicular unit vector
+  const t = 0.42, off = 16;
+  const edge = {
+    x: centre.x + dx * t + px * off,
+    y: centre.y + dy * t + py * off + 4,
+    anchor: px > 0.3 ? "start" : px < -0.3 ? "end" : "middle",
+  };
+  const above = uy < -0.35;
+  const node = above
+    ? { nameY: peer.y - peer.r - 22, subY: peer.y - peer.r - 6, side: "above" }
+    : { nameY: peer.y + peer.r + 17, subY: peer.y + peer.r + 33, side: "below" };
+  return { edge, node };
+}
 export function buildTrustGraph(history = [], { width = 720, height = 420 } = {}) {
   const latest = new Map();
   for (const h of history || []) {
@@ -1027,9 +1047,13 @@ export function buildTrustGraph(history = [], { width = 720, height = 420 } = {}
   peers.forEach((r, i) => {
     const angle = peers.length === 1 ? -Math.PI / 2 : (i / peers.length) * Math.PI * 2 - Math.PI / 2;
     const x = cx + Math.cos(angle) * radius, y = cy + Math.sin(angle) * radius;
-    nodes.push({ id: r.peer.name, label: r.peer.brand.replace(/ \(.*\)$/, ""), sub: `${r.score}/100 · ${r.verdict}`, x, y, r: 26, color: color(r.verdict), verdict: r.verdict, score: r.score });
+    const peerNode = { id: r.peer.name, label: r.peer.brand.replace(/ \(.*\)$/, ""), sub: `${r.score}/100 · ${r.verdict}`, x, y, r: 26, color: color(r.verdict), verdict: r.verdict, score: r.score };
+    const place = graphLabelPlacement(nodes[0], peerNode);
+    peerNode.labelNameY = place.node.nameY; peerNode.labelSubY = place.node.subY; peerNode.labelSide = place.node.side;
+    nodes.push(peerNode);
     edges.push({ from: "aegis", to: r.peer.name, verdict: r.verdict, score: r.score, color: color(r.verdict),
-      dashed: r.verdict !== "ALLOW", label: r.verdict === "BLOCK" ? "blocked" : r.verdict === "WARN" ? "warned" : "allowed" });
+      dashed: r.verdict !== "ALLOW", label: r.verdict === "BLOCK" ? "blocked" : r.verdict === "WARN" ? "warned" : "allowed",
+      labelX: place.edge.x, labelY: place.edge.y, labelAnchor: place.edge.anchor });
   });
   return { width, height, nodes, edges };
 }
