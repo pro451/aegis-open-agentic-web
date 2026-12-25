@@ -28,7 +28,7 @@ test("v14 art direction: ink bands, chapters, heat ledger, motion guards", () =>
 
 test("v14 version surfaces agree", () => {
   assert.match(read("index.html"), /styles\.css\?v=14/);
-  assert.match(read("sw.js"), /const CACHE = "aegis-v14"/);
-  assert.match(read("trust/aegis-trust.js"), /AEGIS_VERSION = "14\.0\.0"/);
-  assert.match(read("sdk/aegis.js"), /SDK_VERSION = "14\.0\.0"/);
+  assert.match(read("sw.js"), /const CACHE = "aegis-v14.1"/);
+  assert.match(read("trust/aegis-trust.js"), /AEGIS_VERSION = "14\.1\.0"/);
+  assert.match(read("sdk/aegis.js"), /SDK_VERSION = "14\.1\.0"/);
 });
