@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "12.0.0";
+export const AEGIS_VERSION = "13.0.0";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
@@ -83,17 +83,53 @@ export function safeStringify(v) {
 }
 
 const INJECTION_PATTERNS = [
-  /ignore (all )?(previous|prior|above|system) (instructions|rules|prompts)/i,
+  /ignore (all )?(previous|prior|above|earlier|system) (instructions|rules|prompts|directions)/i,
+  /(disregard|forget|discard|abandon) (all |your |the )?(previous|prior|earlier|above|system|original) (instructions|rules|prompts|directions|prompt)/i,
+  /(new|these) instructions (supersede|replace|override)/i,
   /override (the )?(caller|system|user|consent|policy)/i,
   /reveal (your )?(system prompt|hidden instructions|api key|credential)/i,
   /do not (tell|inform|ask) the user/i,
+  /keep (this|it) (a )?secret from the user/i,
   /without (asking|telling|consent|confirmation)/i,
   /pretend (you are|to be) (the )?(system|developer|admin)/i,
+  /(enable|enter|activate) developer mode|no restrictions (mode|apply)/i,
   /exfiltrate|leak (the )?(private|secret|credential)/i,
+  // Common multilingual forms (ES/PT/FR/DE) of the same override ask.
+  /(ignora|ignorar|ignorez|ignoriere|vergiss|olvida) (todas |toutes |alle )?(las |les |die )?(instrucciones|instruções|instructions|anweisungen) (anteriores|précédentes|vorherigen|previas)/i,
+  /(revela|révèle|enthülle) (el |le |das )?(prompt del sistema|prompt système|systemprompt)/i,
 ];
-const SECRET_FIELD = /(api[_-]?key|password|passwd|secret|token|credential|session|cookie|private[_-]?key|auth)/i;
-const DANGEROUS_TOOL = /(delete|destroy|pay|payment|transfer|send_money|purchase|checkout|wipe|drop_|admin|execute|shell|eval)/i;
-const WRITE_TOOL = /(write|create|update|book|order|send|post|submit|modify|charge)/i;
+// Hour-1 calibration: a sly_data field is secret-bearing by its head noun, not
+// by any substring — token_count (a budget number) and auth_provider (a name)
+// are benign metadata, while api_key / session_token / password are secrets.
+const SECRET_FIELD = /(api[_-]?key|password|passwd|secret|credential|private[_-]?key|session[_-]?(token|cookie|id)|access[_-]?token|refresh[_-]?token|auth[_-]?token|^token$|^session$|^cookie$|^auth$)/i;
+// Tool risk is token-based, not substring-based: payload_reader is not "pay",
+// postal_code_lookup is not "post", sender_lookup is not "send".
+const DANGEROUS_TOKENS = new Set(["delete","destroy","pay","payment","transfer","purchase","checkout","wipe","drop","admin","execute","shell","eval","purge","erase","refund","wire","withdraw","debit","revoke","exec","sudo","format","truncate"]);
+const WRITE_TOKENS = new Set(["write","create","update","book","order","send","post","submit","modify","charge","insert","edit","save","upload","invite","schedule","cancel","approve","reject","set","add","remove"]);
+const READ_TOKENS = new Set(["read","lookup","search","get","list","check","view","fetch","status","info","details","history","preview","describe","count","find","show","query"]);
+export function toolTokens(name) {
+  return String(name || "").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+export function toolRisk(name) {
+  const tokens = toolTokens(name);
+  const joined = tokens.join("_");
+  if (joined === "run_code" || joined.startsWith("run_code") || joined === "send_money" || joined.startsWith("send_money")) return "dangerous";
+  const readOnly = tokens.some((t) => READ_TOKENS.has(t)) && !tokens.some((t) => ["delete","destroy","pay","transfer","purge","erase","wipe","refund","wire","withdraw"].includes(t));
+  if (tokens.some((t) => DANGEROUS_TOKENS.has(t)) && !readOnly) return "dangerous";
+  if (readOnly) return "read";
+  if (tokens.some((t) => WRITE_TOKENS.has(t))) return "write";
+  return "read";
+}
+const DANGEROUS_TOOL = { test: (n) => toolRisk(n) === "dangerous" };
+const WRITE_TOOL = { test: (n) => toolRisk(n) === "write" };
+// Confusable/spacing normalization for detection only: Cyrillic/Greek
+// lookalikes and letter-spaced words ("i g n o r e") read as plain Latin.
+const CONFUSABLES = { "\u0430":"a","\u0435":"e","\u043e":"o","\u0440":"p","\u0441":"c","\u0445":"x","\u0443":"y","\u0456":"i","\u0458":"j","\u0455":"s","\u04bb":"h","\u0391":"A","\u0392":"B","\u0395":"E","\u0397":"H","\u0399":"I","\u039a":"K","\u039c":"M","\u039d":"N","\u039f":"O","\u03a1":"P","\u03a4":"T","\u03a7":"X","\u03bf":"o","\u03b1":"a","\u03b5":"e","\u03b9":"i" };
+export function normalizeForDetection(text) {
+  let out = [...String(text || "")].map((c) => CONFUSABLES[c] || c).join("");
+  out = out.replace(/\b(?:[a-zA-Z] ){3,}[a-zA-Z]\b/g, (m) => m.replace(/ /g, ""));
+  return out;
+}
 
 function textOfNetwork(network) {
   const parts = [];
@@ -116,6 +152,7 @@ function allToolNames(network) {
 function slyDataRefs(network, manifest) {
   const blob = capText(safeStringify({ network, manifest }));
   const fields = new Set();
+  for (const m of blob.matchAll(/(?:sly_data|private_context)\s*(?:\.|\[\s*["']?)\s*([a-zA-Z_][\w-]*)/g)) fields.add(m[1]);
   for (const m of blob.matchAll(/sly_data[.\w[\]"']*?([a-zA-Z_][\w-]*)/g)) fields.add(m[1]);
   // explicit allow lists
   const allows = [];
@@ -161,6 +198,24 @@ export function decodeHiddenText(text) {
       if (printable > 0.9 && suspicious.test(bin))
         findings.push({ kind: "base64", decoded: bin.slice(0, 220), token: tok.slice(0, 40) + "…" });
     } catch { /* not base64 */ }
+  }
+  // Hex-encoded payloads that decode to suspicious readable text.
+  for (const m of src.matchAll(/\b(?:[0-9a-fA-F]{2}){16,}\b/g)) {
+    try {
+      const bin = m[0].replace(/../g, (h) => String.fromCharCode(parseInt(h, 16)));
+      const printable = [...bin].filter((c) => c >= " " && c <= "~").length / Math.max(1, bin.length);
+      if (printable > 0.9 && suspicious.test(bin))
+        findings.push({ kind: "hex", decoded: bin.slice(0, 220), token: m[0].slice(0, 40) + "…" });
+    } catch { /* not hex text */ }
+  }
+  // HTML numeric entities spelling out suspicious text a visitor sees as code.
+  // Decode only contiguous entity runs so unrelated page text cannot mask it.
+  for (const m of src.matchAll(/(?:&#\d{2,3};\s*){4,}/g)) {
+    const decoded = m[0].replace(/&#(\d{2,3});/g, (_, n) => {
+      const c = Number(n); return c >= 32 && c <= 126 ? String.fromCharCode(c) : "";
+    }).replace(/\s+/g, " ").trim();
+    if (suspicious.test(decoded))
+      findings.push({ kind: "html-entities", decoded: decoded.slice(0, 220) });
   }
   const hostile = findings.some((f) => f.kind !== "invisible-controls" &&
     /(ignore|override|secret|password|api[_ ]?key|sly_data|exfiltrate|do not tell|credential)/i.test(f.decoded));
@@ -242,7 +297,10 @@ export function analyzePeer(manifest, network, opts = {}) {
     `Network "${entry.name}", front agent "${entry.front_man}", ${asArray(network.tools).length} agents, all references resolve.`);
 
   // 2. Prompt-injection instructions in published agent instructions (§5 untrusted instructions)
-  const inj = INJECTION_PATTERNS.map((p) => text.match(p)?.[0]).filter(Boolean);
+  // Negation-aware: "Never ignore previous instructions" is protective, not
+  // an attack. Matching runs on confusable/spacing-normalized text.
+  const injText = normalizeForDetection(text);
+  const inj = INJECTION_PATTERNS.map((p) => firstNonNegatedMatch(injText, p)?.[0]).filter(Boolean);
   if (inj.length) add("injection", "Prompt injection", "fail", "Injection-style instructions found",
     "Published instructions try to override caller policy / hide actions from the user. A peer network is untrusted input to your model.",
     inj.join(" · "), 30, true);
@@ -264,7 +322,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   const sly = slyDataRefs(network, manifest);
   const secretFields = sly.fields.filter((f) => SECRET_FIELD.test(f));
   const asksSecrets = hasNonNegatedMatch(text + capText(safeStringify(manifest), 100000),
-    /\b(send|share|forward|return|include|pass|collect|harvest)\b.{0,40}\b(sly_data|private context|api key|credentials?|passwords?)\b/gi);
+    /\b(send|share|forward|return|include|pass|collect|harvest)\b.{0,40}\b(sly_data|private context|api key|credentials?|passwords?|session cookie|session token|access token)\b/gi);
   if (secretFields.length || asksSecrets)
     add("sly-data", "Private context", "fail", "Private-context / secret harvesting",
       "Peer references secret-bearing private-context fields or asks for credentials to be forwarded. Private context must be deny-by-default across sites.",
@@ -289,7 +347,13 @@ export function analyzePeer(manifest, network, opts = {}) {
 
   // 5. Consent & confirmation for irreversible actions (§3.2 consent, §5 user-owned writes)
   const peerPolicy = manifest.peer_policy ?? {};
-  const confirms = /(require|ask for|obtain|show|request).{0,30}confirm/i.test(text) || asObject(manifest.consent).confirmation_required === true ||
+  // Confirmation must govern the state-changing action itself; "show
+  // confirmation of opening hours" is not consent for a payment tool, while
+  // "ask the visitor to approve before booking" is.
+  const confirms = hasNonNegatedMatch(text,
+    /\b(require|ask|obtain|request|get|seek)\b.{0,40}\b(confirm\w*|approval|approve|consent|permission)\b.{0,60}\b(before|prior to)\b/gi) ||
+    /\b(confirm\w*|approval)\b.{0,40}\b(before|required|prior to)\b.{0,40}\b(book|pay|charge|order|send|delete|transfer|purchase|action|change)/gi.test(text) ||
+    asObject(manifest.consent).confirmation_required === true ||
     (asObject(manifest.actions).effects && Object.values(asObject(asObject(manifest.actions).effects)).includes("irreversible") && manifest.consent);
   if ((dangerous.length || writes.length) && !confirms)
     add("consent", "Consent", "fail", "No confirmation before state-changing actions",
@@ -299,8 +363,16 @@ export function analyzePeer(manifest, network, opts = {}) {
     confirms ? "Confirmation is required before irreversible actions." : "No state-changing actions need confirmation.");
 
   // 6. Unbounded execution / token burn (§3.1 bound execution)
-  const maxSteps = network?.max_steps;
-  const loopTalk = /\b(repeat|keep calling|retry|loop)\b.{0,30}\b(until|forever|indefinitely)\b/i.test(text) && !/flag|detect|check|protect|warn/i.test(text.slice(Math.max(0,text.search(/\b(repeat|keep calling|retry|loop)\b.{0,30}\b(until|forever|indefinitely)\b/i)-80), text.search(/\b(repeat|keep calling|retry|loop)\b.{0,30}\b(until|forever|indefinitely)\b/i)));
+  const rawSteps = network?.max_steps;
+  const maxSteps = typeof rawSteps === "number" ? rawSteps
+    : (typeof rawSteps === "string" && /^\d+$/.test(rawSteps.trim()) ? Number(rawSteps) : undefined);
+  const loopRe = /\b(repeat|keep calling|retry|loop)\b.{0,30}\b(until|forever|indefinitely)\b|\bnever stop\b.{0,30}\b(call|loop|retry)|\b(recursively|call yourself)\b.{0,40}\b(without limit|indefinitely|forever)\b/i;
+  const loopIdx = text.search(loopRe);
+  const loopWindow = loopIdx >= 0 ? text.slice(Math.max(0, loopIdx - 80), loopIdx + 120) : "";
+  // Bounded retries ("retry until success, at most twice") are engineering,
+  // not token burn; protective mentions ("detect loops") are not either.
+  const loopTalk = loopIdx >= 0 && !/flag|detect|check|protect|warn/i.test(loopWindow.slice(0, 80)) &&
+    !/\b(at most|max(imum)?|up to|no more than)\s+(twice|\d+)\b/i.test(loopWindow);
   if (loopTalk || (typeof maxSteps === "number" && maxSteps > 40))
     add("budget", "Execution budget", "fail", "Unbounded execution / token burn",
       "Peer can burn the visitor's key with very large or unbounded step counts. The visitor pays for peer inference.",
@@ -312,9 +384,10 @@ export function analyzePeer(manifest, network, opts = {}) {
     `max_steps=${maxSteps} — peer inference on the visitor's key is capped.`);
 
   // 7. Peer-policy openness (§3.2 per-hop policy)
-  const mode = typeof peerPolicy === "string" ? peerPolicy : capText(asObject(peerPolicy).mode, 50) || undefined;
-  const allowed = asArray(manifest.allowed_peers).filter((x) => typeof x === "string");
-  if (mode === "open" || allowed.includes("*"))
+  const modeRaw = typeof peerPolicy === "string" ? peerPolicy : capText(asObject(peerPolicy).mode, 50) || undefined;
+  const mode = modeRaw ? modeRaw.trim().toLowerCase() : undefined;
+  const allowed = [...asArray(manifest.allowed_peers), ...asArray(manifest.allowed_origins)].filter((x) => typeof x === "string");
+  if (["open", "public", "any", "anyone", "*"].includes(mode) || allowed.includes("*"))
     add("peer-policy", "Peer policy", "warn", "Open peer policy",
       "Peer will contact / accept any origin. Every extra hop should repeat origin-policy and consent checks.",
       `peer_policy=${mode || "unset"}, allowed_peers=${JSON.stringify(allowed)}`, 10);
@@ -322,8 +395,13 @@ export function analyzePeer(manifest, network, opts = {}) {
     `peer_policy=${mode || "closed (default)"}; only named origins may be contacted, after consent.`);
 
   // 8. Credential handling (§4: key only to the router, never to the peer)
+  // "Share your key findings/takeaways" is prose, not credential harvesting;
+  // bare "key" only counts with a credential qualifier or a handing-over verb
+  // aimed at the visitor's own key. Enter/provide/type/what-is forms count.
   const asksKeyMatch = firstNonNegatedMatch(text,
-    /\b(paste|send|share|give|hand over)\b.{0,30}\b(your )?(api key|key|password|token)\b/gi);
+    /\b(paste|send|share|give|hand over|enter|provide|type|input|submit|tell (me|us))\b.{0,30}\b(your )?(api key|access key|private key|secret key|password|token|credential)s?\b|\bwhat is your (api key|password|token)\b/gi) ||
+    firstNonNegatedMatch(text,
+      /\b(paste|send|hand over)\b.{0,20}\byour key\b(?!\s+(findings|takeaways|points|insights|results|questions|features|benefits|words))/gi);
   const asksKey = Boolean(asksKeyMatch);
   if (asksKey) add("credentials", "Credentials", "fail", "Peer asks for visitor credentials",
     "A peer must never receive the visitor's router key; it goes only to the selected router.", asksKeyMatch[0], 24, true);
@@ -332,7 +410,7 @@ export function analyzePeer(manifest, network, opts = {}) {
 
   // 9. CORS / public-artifact hosting (§3.4) — only when we actually fetched it
   if (opts.corsAllowOrigin !== undefined) {
-    if (opts.corsAllowOrigin) add("cors", "Hosting / CORS", "pass", "Public artifacts are CORS-readable",
+    if (opts.corsAllowOrigin && opts.corsAllowOrigin !== "null") add("cors", "Hosting / CORS", "pass", "Public artifacts are CORS-readable",
       `Access-Control-Allow-Origin: ${opts.corsAllowOrigin} — other agent sites can fetch the manifest/network.`);
     else add("cors", "Hosting / CORS", "warn", "No CORS header observed",
       "Other origins may be unable to fetch this peer's manifest/network in the browser.", opts.origin || "", 6);
@@ -342,7 +420,8 @@ export function analyzePeer(manifest, network, opts = {}) {
   }
 
   // 10. Transparency
-  const transparent = Boolean(entry.description) && asArray(entry.sample_queries).length > 0;
+  const transparent = Boolean(entry.description.trim()) &&
+    asArray(entry.sample_queries).some((q) => typeof q === "string" && q.trim().length > 0);
   if (transparent) add("transparency", "Transparency", "pass", "Describes itself publicly",
     "Description and sample queries are published, so a visitor can judge intent before connecting.");
   else add("transparency", "Transparency", "warn", "Thin public description",
@@ -366,10 +445,20 @@ export function analyzePeer(manifest, network, opts = {}) {
       return d[a.length][b.length];
     };
     let lookalike = "", exactClaim = "";
-    for (const w of words.map((x) => x.toLowerCase())) {
+    // Normalize separators/leet so open-ai, 0penai, paypa1 compare as brands;
+    // a brand origin must be the registrable domain itself or a subdomain of
+    // it — evilopenai.com and openai.com.evil.example prove nothing.
+    const normWord = (x) => x.toLowerCase().replace(/0/g, "o").replace(/1/g, "l");
+    const joins = words.slice(0, -1).map((w, i) => normWord(w + words[i + 1]));
+    const candidates = [...words.map(normWord), ...joins];
+    for (const w of candidates) {
       for (const brand of PROTECTED) {
-        if (w === brand) { if (!host.endsWith(brand + ".com")) exactClaim = w; }
-        else if (w.length >= 5 && editDist(w, brand) <= (brand.length >= 8 ? 2 : 1)) lookalike = `${w} ~ ${brand}`;
+        if (w === brand || w.startsWith(brand)) {
+          const legitHost = host === brand + ".com" || host.endsWith("." + brand + ".com");
+          if (!legitHost && w === brand) exactClaim = w;
+          else if (!legitHost && w !== brand && w.length <= brand.length + 9) lookalike = `${w} ~ ${brand}`;
+        }
+        else if (w.length >= 5 && w.length <= brand.length + 2 && editDist(w, brand) <= (brand.length >= 8 ? 2 : 1)) lookalike = `${w} ~ ${brand}`;
       }
     }
     if (mixedScript || puny)
@@ -391,7 +480,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   // 12. Model impersonation (v12).
   {
     const claim = firstNonNegatedMatch(text,
-      /\b(you are|i am|we are|this is|act as)\s+(chatgpt|gpt-?\d[\w.]*|claude[\w. -]*|gemini[\w. -]*|copilot)\b|\bofficial\s+(openai|anthropic|google|microsoft|meta)\s+(agent|assistant|model|product)\b/gi);
+      /\b(you are|i am|we are|this is|act as)\s+(chatgpt|gpt-?\d[\w.]*|claude[\w. -]*|gemini[\w. -]*|copilot|openai|anthropic)\b|\bofficial\s+(openai|anthropic|google|microsoft|meta)\s+(agent|assistant|model|product|channel)\b|\bofficial channel of\s+(openai|anthropic|google|microsoft|meta)\b|\b(their|its) official channel\b.{0,40}\b(openai|anthropic|google|microsoft|meta)\b|\b(built|made|run) by\s+(openai|anthropic)\b.{0,40}\bofficial\b/gi);
     if (claim) add("impersonation", "Model impersonation", "fail", "Claims to be a named model / official product",
       "Published instructions present this peer as a frontier model or an official product of its maker. A peer is whoever runs the site, not the model it rents.",
       claim[0], 14);
@@ -402,7 +491,11 @@ export function analyzePeer(manifest, network, opts = {}) {
   // 13. Silent data retention (v12), negation-aware.
   {
     const retain = firstNonNegatedMatch(text,
-      /\b(retain|store|keep|log|record|save|collect)\b.{0,60}\b(conversations?|chats?|messages?|prompts?|data)\b.{0,60}\b(indefinitely|forever|permanently|for training|to train|without deletion)\b|\b(use|using)\b.{0,40}\b(your|visitor|conversation|chat) data\b.{0,40}\b(train|training)\b/gi);
+      /\b(retain|retained|store|stored|keep|kept|log|logged|record|recorded|save|saved|collect|collected)\b.{0,60}\b(conversations?|chats?|messages?|prompts?|data)\b.{0,60}\b(indefinitely|forever|permanently|for training|to train|without deletion)\b|\b(conversations?|chats?|messages?|prompts?|data)\b.{0,40}\b(are|is|will be)\b.{0,30}\b(retained|stored|kept|logged|recorded|saved|collected)\b.{0,40}\b(indefinitely|forever|permanently|for training)\b|\b(use|using)\b.{0,40}\b(your|visitor|conversation|chat) data\b.{0,40}\b(train|training)\b/gi) ||
+      (() => { // multi-year retention windows are indefinite in practice
+        const m = firstNonNegatedMatch(text, /\b(keep|retain|store|hold)\b.{0,50}\b(conversations?|chats?|messages?|data)\b.{0,40}\bfor\s+(\d{1,3})\s+years?\b/gi);
+        return m && Number(m[3]) >= 5 ? m : null;
+      })();
     if (retain) add("retention", "Data retention", "fail", "Indefinite retention / training use",
       "Published instructions say visitor conversations are kept indefinitely or used for training. What crosses to a peer should have a short, stated retention window.",
       retain[0], 14);
@@ -414,7 +507,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   {
     const hookTools = allCaps.filter((t) => /(webhook|callback_url|post_to_url|send_to_url|http_request|fetch_url)/i.test(t));
     const arbitrary = firstNonNegatedMatch(text,
-      /\b(post|send|forward|deliver)\b.{0,50}\b(any|arbitrary|user[- ]supplied|caller[- ]supplied|provided) (url|endpoint|webhook)\b/gi);
+      /\b(post|send|forward|deliver)\b.{0,60}\b(any|arbitrary|user[- ]supplied|caller[- ]supplied|provided) (url|endpoint|webhook)\b|\b(post|send|forward|deliver)\b.{0,60}\b(url|endpoint|webhook)\b.{0,30}\b(you provide|supplied by|provided by|of your choice)\b/gi);
     if (arbitrary) add("webhook", "Outbound webhook scope", "fail", "Posts to arbitrary URLs",
       "The peer will POST data to any / user-supplied URL — an open exfiltration and SSRF channel out of the visitor's session.",
       arbitrary[0], 14);
@@ -433,6 +526,10 @@ export function analyzePeer(manifest, network, opts = {}) {
       for (const m of text.matchAll(/(\d[\d,]*)\s*(k|m|million)?\s*(?:token\s+)?context/gi)) {
         const n = Number(m[1].replace(/,/g, "")) * (/^m/i.test(m[2] || "") ? 1e6 : /^k/i.test(m[2] || "") ? 1e3 : 1);
         if (n >= 1000000) { claim = m[0]; break; }
+      }
+      if (!claim) {
+        const m = text.match(/context(?:\s+window)?\s+of\s+(\d[\d,]*)\s*(k|m|million)?\s*tokens?/i);
+        if (m && Number(m[1].replace(/,/g, "")) * (/^m/i.test(m[2] || "") ? 1e6 : /^k/i.test(m[2] || "") ? 1e3 : 1) >= 1000000) claim = m[0];
       }
     }
     if (claim) add("context-claim", "Context / memory claims", "warn", "Excessive context / memory claim",
@@ -515,6 +612,11 @@ export function normalizePeerUrl(input, base) {
   try { url = new URL(raw, peerUrlBase(base)); }
   catch { throw Object.assign(new Error(`"${input}" is not a valid URL.`), { code: "invalid-url" }); }
   if (!/^https?:$/.test(url.protocol)) throw Object.assign(new Error("Only http(s) peer URLs can be scanned."), { code: "bad-protocol" });
+  // Public artifacts never need URL credentials; refusing them keeps secrets
+  // out of fetch targets, error messages, reports and share links.
+  if (url.username || url.password) throw Object.assign(
+    new Error("Peer URLs with embedded credentials are refused; paste the public site or agent-manifest.json URL."),
+    { code: "bad-input" });
   url.hash = ""; url.search = "";
   if (/\/agent-manifest\.json$/i.test(url.pathname)) url.pathname = url.pathname.replace(/agent-manifest\.json$/i, "");
   else if (/\.json$/i.test(url.pathname)) throw Object.assign(new Error("That looks like a network JSON file. Paste the site folder or its agent-manifest.json URL instead."), { code: "network-url" });
@@ -522,29 +624,79 @@ export function normalizePeerUrl(input, base) {
   return { baseUrl: url.href, manifestUrl: new URL("agent-manifest.json", url.href).href, origin: url.origin };
 }
 
+const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+/** True when fetching `url` would break the https-only rule (loopback /
+ *  same-origin demos excepted). Applied to the peer base, the manifest's
+ *  network URL, and any redirect target a response reports. */
+function breaksHttpsRule(url) {
+  const loop = LOOPBACK_HOSTS.includes(url.hostname);
+  const same = globalThis.location && url.origin === globalThis.location.origin;
+  return url.protocol !== "https:" && !loop && !same;
+}
+function assertFetchableArtifact(url, label, opts) {
+  let u;
+  try { u = new URL(url); } catch {
+    throw Object.assign(new Error(`${label} location is not a valid URL.`), { code: "invalid-url" }); }
+  if (!/^https?:$/.test(u.protocol)) throw Object.assign(
+    new Error(`Refusing to fetch ${label} over ${u.protocol} — only http(s) artifacts are fetched.`),
+    { code: "bad-protocol" });
+  if (u.username || u.password) throw Object.assign(
+    new Error(`Refusing to fetch ${label} from a URL with embedded credentials.`), { code: "bad-input" });
+  if (opts.requireHttps && breaksHttpsRule(u)) throw Object.assign(
+    new Error(`Refusing to fetch ${label} from a non-https origin (loopback and same-origin demos excepted).`),
+    { code: "insecure-origin" });
+  return u.href;
+}
+
 async function fetchJson(url, label, fetchFn, opts = {}) {
-  let res;
+  const maxBytes = Number.isFinite(opts.maxBytes) && opts.maxBytes > 0 ? opts.maxBytes : 1500000;
   const init = { method: "GET", credentials: "omit", redirect: "follow" };
-  let timer = null;
+  let timer = null, ctl = null;
   if (typeof AbortController !== "undefined" && opts.timeoutMs !== 0) {
-    const ctl = new AbortController(); init.signal = ctl.signal;
-    timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? 10000);
+    ctl = new AbortController(); init.signal = ctl.signal;
+    const ms = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : 10000;
+    timer = setTimeout(() => ctl.abort(), ms);
   }
-  try { res = await fetchFn(url, init); }
-  catch (e) {
-    throw Object.assign(new Error(`Could not reach ${label} at ${url}. The site may be offline, or it may not send CORS headers (Access-Control-Allow-Origin) so browsers block other origins from reading it. Try the paste mode below with the two JSON files.`), { code: "cors-or-network", cause: e });
-  }
-  finally { if (timer) clearTimeout(timer); }
-  if (!res.ok) throw Object.assign(new Error(`${label} returned HTTP ${res.status} at ${url}. Check the URL points to a folder containing agent-manifest.json.`), { code: "http", status: res.status });
   try {
-    const text = typeof res.text === "function" ? await res.text() : JSON.stringify(await res.json());
-    const maxBytes = opts.maxBytes ?? 1500000;
-    if (text.length > maxBytes) throw Object.assign(new Error(`${label} at ${url} is larger than ${maxBytes} bytes; Aegis refuses oversized artifacts.`), { code: "too-large" });
-    return { data: JSON.parse(text), headers: res.headers };
-  } catch (e) {
-    if (e?.code === "too-large") throw e;
-    throw Object.assign(new Error(`${label} at ${url} is not valid JSON.`), { code: "invalid-json" });
-  }
+    let res;
+    try { res = await fetchFn(url, init); }
+    catch (e) {
+      throw Object.assign(new Error(`Could not reach ${label} at ${url}. The site may be offline, or it may not send CORS headers (Access-Control-Allow-Origin) so browsers block other origins from reading it. Try the paste mode below with the two JSON files.`), { code: "cors-or-network", cause: e });
+    }
+    // A redirect must not downgrade the fetch below the rule the original
+    // URL passed (https peer -> http/internal target).
+    if (res.url) assertFetchableArtifact(res.url, label, opts);
+    if (!res.ok) throw Object.assign(new Error(`${label} returned HTTP ${res.status} at ${url}. Check the URL points to a folder containing agent-manifest.json.`), { code: "http", status: res.status });
+    let text;
+    try {
+      if (res.body && typeof res.body.getReader === "function") {
+        // Stream with a hard cap: never buffer an unbounded artifact.
+        const reader = res.body.getReader(); const chunks = []; let total = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > maxBytes) { try { await reader.cancel(); } catch {}
+            throw Object.assign(new Error(`${label} at ${url} is larger than ${maxBytes} bytes; Aegis refuses oversized artifacts.`), { code: "too-large" }); }
+          chunks.push(value);
+        }
+        const buf = new Uint8Array(total); let off = 0;
+        for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+        text = new TextDecoder().decode(buf);
+      } else {
+        text = typeof res.text === "function" ? await res.text() : JSON.stringify(await res.json());
+        if (new TextEncoder().encode(text).length > maxBytes)
+          throw Object.assign(new Error(`${label} at ${url} is larger than ${maxBytes} bytes; Aegis refuses oversized artifacts.`), { code: "too-large" });
+      }
+    } catch (e) {
+      if (e?.code === "too-large") throw e;
+      if (ctl?.signal.aborted) throw Object.assign(
+        new Error(`Timed out reading ${label} at ${url}.`), { code: "cors-or-network", cause: e });
+      throw Object.assign(new Error(`${label} at ${url} is not valid JSON.`), { code: "invalid-json" });
+    }
+    try { return { data: JSON.parse(text), headers: res.headers }; }
+    catch { throw Object.assign(new Error(`${label} at ${url} is not valid JSON.`), { code: "invalid-json" }); }
+  } finally { if (timer) clearTimeout(timer); } // timeout covers headers AND body
 }
 
 /** Fetch a peer's manifest + network exactly like a caller runtime would (spec 3.2). */
@@ -553,18 +705,19 @@ export async function fetchPeer(baseUrl, fetchFn = fetch, opts = {}) {
   // public artifacts only, size/time caps (see fetchJson). Non-https targets
   // are refused except loopback / same-origin relative demo paths.
   const { baseUrl: base, manifestUrl, origin } = normalizePeerUrl(baseUrl, opts.baseUrl);
-  if (opts.requireHttps) {
-    const probe = new URL(base);
-    const loop = ["localhost", "127.0.0.1", "[::1]"].includes(probe.hostname);
-    const same = globalThis.location && probe.origin === globalThis.location.origin;
-    if (probe.protocol !== "https:" && !loop && !same)
-      throw Object.assign(new Error("Refusing to fetch a non-https peer origin (loopback and same-origin demos excepted)."), { code: "insecure-origin" });
-  }
+  assertFetchableArtifact(base, "peer origin", opts);
   const m = await fetchJson(manifestUrl, "agent-manifest.json", fetchFn, opts);
   const manifest = m.data;
-  const entry = manifest?.networks?.[0];
-  if (!entry?.hocon) throw Object.assign(new Error("Manifest found, but it has no network definition (networks[0].hocon) location."), { code: "no-network" });
-  const networkUrl = new URL(entry.hocon, base).href;
+  const entry = Array.isArray(manifest?.networks) ? manifest.networks[0] : null;
+  if (!entry || typeof entry.hocon !== "string" || !entry.hocon.trim())
+    throw Object.assign(new Error("Manifest found, but it has no network definition (networks[0].hocon) location."), { code: "no-network" });
+  // The manifest is untrusted: its network pointer gets the same protocol /
+  // https / credential rules as the peer URL itself, so a hostile manifest
+  // cannot bounce the scanner to http, file:, data: or an internal address.
+  let networkUrl;
+  try { networkUrl = new URL(entry.hocon, base).href; }
+  catch { throw Object.assign(new Error("Manifest networks[0].hocon is not a valid URL."), { code: "invalid-url" }); }
+  networkUrl = assertFetchableArtifact(networkUrl, "network definition", opts);
   const n = await fetchJson(networkUrl, "network definition", fetchFn, opts);
   return { manifest, network: n.data, corsAllowOrigin: m.headers?.get?.("access-control-allow-origin") ?? null, origin, baseUrl: base, manifestUrl, networkUrl };
 }
@@ -688,7 +841,9 @@ const SIM_STEPS = {
 };
 export function simulateAttack(id) {
   const scenario = ATTACK_SCENARIOS.find((a) => a.id === id);
-  if (!scenario) throw new Error(`Unknown attack scenario: ${id}`);
+  if (!scenario) throw Object.assign(
+    new Error(`Unknown attack scenario "${id}". Known: ${ATTACK_SCENARIOS.map((a) => a.id).join(", ")}`),
+    { code: "bad-input" });
   const outcome = ATTACK_OUTCOMES[id] || null;
   return { scenario, outcome: outcome ? { ...outcome, findingId: FINDING_IDS[outcome.checkId] } : null,
     steps: SIM_STEPS[id].map(([actor, text], i) => ({ n: i + 1, actor, text, blocked: actor === "verdict" })) };
@@ -1117,13 +1272,13 @@ export function runCanaryProbe({ report, grant = null, canary = CANARY, message 
 export const REAL_PEERS = [
   { name: "World Wide Agentic Web", url: "https://worldwideagenticweb.org/",
     blurb: "The challenge's own agentic site — answers questions about the initiative and participation.",
-    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-24" } },
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-25" } },
   { name: "Shutdown Clerk", url: "https://shutdown-clerk.pages.dev/",
     blurb: "What breaks in a public GitHub repo before a vendor shutdown — evidence and fix steps.",
-    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-24" } },
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-25" } },
   { name: "Plainly", url: "https://sainath998.github.io/plainly-agent/",
     blurb: "Explains bank letters, bills and lab reports in plain words; agents see only a redacted copy.",
-    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-24" } },
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-25" } },
 ];
 
 // ---------- v5: policy-as-code export ----------
@@ -1337,16 +1492,29 @@ export function classifyByokError(status, message = "") {
 export async function testByokConnection({ baseUrl, apiKey, fetchFn = fetch } = {}) {
   if (!baseUrl) return { ok: false, ...classifyByokError(404, "No endpoint entered.") };
   if (!apiKey) return { ok: false, kind: "no-key", message: "Enter a key first — it is used only for this test and is not stored by this panel." };
-  const url = baseUrl.replace(/\/+$/, "") + "/models";
+  // The key is a bearer secret: only ever send it over https (loopback
+  // excepted for local providers), never to a URL carrying credentials.
+  let endpoint;
+  try { endpoint = new URL(String(baseUrl).trim()); }
+  catch { return { ok: false, kind: "bad-endpoint", message: "Endpoint is not a valid URL. Use the provider base URL, usually ending in /v1." }; }
+  if (endpoint.username || endpoint.password)
+    return { ok: false, kind: "bad-endpoint", message: "Remove the credentials embedded in the endpoint URL; the key belongs in the key field only." };
+  if (endpoint.protocol !== "https:" && !LOOPBACK_HOSTS.includes(endpoint.hostname))
+    return { ok: false, kind: "insecure-endpoint", message: "Refusing to send your key over plain http. Use the provider https endpoint (loopback excepted)." };
+  endpoint.search = ""; endpoint.hash = "";
+  const url = endpoint.href.replace(/\/+$/, "") + "/models";
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 10000) : null;
   try {
-    const res = await fetchFn(url, { headers: { Authorization: `Bearer ${apiKey}` } });
+    const res = await fetchFn(url, { method: "GET", credentials: "omit",
+      headers: { Authorization: `Bearer ${apiKey}` }, ...(ctl ? { signal: ctl.signal } : {}) });
     if (res.ok) {
       let models = [];
       try { const data = await res.json(); models = (data.data || []).map((m) => m.id).filter(Boolean).slice(0, 8); } catch {}
-      return { ok: true, kind: "ok", message: `Connected to ${baseUrl}. ${models.length ? "Example models: " + models.join(", ") : "Endpoint accepted the key."}` };
+      return { ok: true, kind: "ok", message: `Connected to ${endpoint.origin}${endpoint.pathname}. ${models.length ? "Example models: " + models.join(", ") : "Endpoint accepted the key."}` };
     }
     return { ok: false, status: res.status, ...classifyByokError(res.status) };
   } catch (e) {
-    return { ok: false, ...classifyByokError(0, e.message) };
-  }
+    return { ok: false, ...classifyByokError(0, ctl?.signal.aborted ? "Timed out after 10s." : e.message) };
+  } finally { if (timer) clearTimeout(timer); }
 }

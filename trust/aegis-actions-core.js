@@ -78,6 +78,13 @@ async function consentGate(peerUrl) {
 }
 
 async function scanPeer(peerUrl, policy, { requireConsent }) {
+  // Bridge callers are other sites' models: validate inputs here, not just
+  // in the JSON schema, so a malformed call refuses cleanly (ok:false)
+  // instead of throwing through the bridge.
+  if (typeof peerUrl !== "string" || !peerUrl.trim() || peerUrl.length > 500)
+    return { ok: false, reason: "peer_url must be a URL string of at most 500 characters.", code: "bad-input" };
+  if (policy !== undefined && !["strict", "balanced", "developer"].includes(policy))
+    return { ok: false, reason: "policy must be strict, balanced or developer.", code: "bad-input" };
   if (requireConsent) {
     const gate = await consentGate(peerUrl);
     if (!gate.ok) return gate;
@@ -124,7 +131,7 @@ export function aegisActionDefinitions({ bridge = false, requireConsent = false 
       description: "Trust-scan a peer agent site the visitor named: fetch only its public manifest + network (GET, no credentials) and run deterministic checks. Call website_get_aegis_state first for demo peer URLs. Returns score, verdict and findings with evidence and fixes. On Aegis's own page the visitor is asked to approve a new origin before anything is fetched; if they decline, report that and do not retry.",
       inputSchema: { type: "object", additionalProperties: false, required: ["peer_url"],
         properties: { peer_url: peerUrlProp, policy: policyProp } },
-      execute: async ({ peer_url, policy }) => {
+      execute: async ({ peer_url, policy } = {}) => {
         const r = await scanPeer(peer_url, policy, { requireConsent });
         return r.ok ? { ok: true, ...summarizeReport(r.report) } : r;
       },
@@ -133,7 +140,7 @@ export function aegisActionDefinitions({ bridge = false, requireConsent = false 
       name: "compare_demo_peers", effect: "read", ...shared,
       description: "Scan both fictional demo peers (Harbor Library safe, TotallySafe Deals malicious) and return both verdicts side by side. Call this when the visitor wants the demo or a comparison.",
       inputSchema: { type: "object", additionalProperties: false, properties: { policy: policyProp } },
-      execute: async ({ policy }) => {
+      execute: async ({ policy } = {}) => {
         const safe = await scanPeer(DEMO_PEERS.safe, policy, { requireConsent: false });
         const malicious = await scanPeer(DEMO_PEERS.malicious, policy, { requireConsent: false });
         if (!safe.ok || !malicious.ok) return { ok: false, reason: "A demo peer could not be scanned from here." };
@@ -147,7 +154,7 @@ export function aegisActionDefinitions({ bridge = false, requireConsent = false 
         properties: { peer_url: peerUrlProp, policy: policyProp,
           allow_write_tools: { type: "boolean", description: "Price the grant as if write tools were allowed too." },
           allow_irreversible_tools: { type: "boolean", description: "Price the grant as if irreversible tools were allowed too." } } },
-      execute: async ({ peer_url, policy, allow_write_tools, allow_irreversible_tools }) => {
+      execute: async ({ peer_url, policy, allow_write_tools, allow_irreversible_tools } = {}) => {
         const r = await scanPeer(peer_url, policy, { requireConsent });
         if (!r.ok) return r;
         const { listCapabilities, defaultGrantSelection } = await import("./aegis-trust.js");
@@ -170,7 +177,10 @@ export function aegisActionDefinitions({ bridge = false, requireConsent = false 
         properties: { scenario: { type: "string",
           enum: ["injection", "sly-data", "silent-purchase", "token-loop"],
           description: "Which attack to simulate." } } },
-      execute: async ({ scenario }) => ({ ok: true, ...simulateAttack(scenario) }),
+      execute: async ({ scenario } = {}) => {
+        try { return { ok: true, ...simulateAttack(scenario) }; }
+        catch (e) { return { ok: false, reason: e.message, code: e.code || "bad-input" }; }
+      },
     },
     {
       name: "verify_attestation", effect: "read", ...shared,
@@ -178,7 +188,11 @@ export function aegisActionDefinitions({ bridge = false, requireConsent = false 
       inputSchema: { type: "object", additionalProperties: false, required: ["attestation_json"],
         properties: { attestation_json: { type: "string", minLength: 2, maxLength: 8000,
           description: "The attestation JSON text." } } },
-      execute: async ({ attestation_json }) => ({ ok: true, ...(await verifyAttestation(attestation_json)) }),
+      execute: async ({ attestation_json } = {}) => {
+        if (typeof attestation_json !== "string" || attestation_json.length < 2 || attestation_json.length > 8000)
+          return { ok: false, reason: "attestation_json must be the attestation JSON text (max 8000 characters).", code: "bad-input" };
+        return { ok: true, ...(await verifyAttestation(attestation_json)) };
+      },
     },
   ];
   if (!bridge) {
@@ -188,7 +202,7 @@ export function aegisActionDefinitions({ bridge = false, requireConsent = false 
         description: "Scan a peer and generate its trust-badge attestation (hash, score, verdict). The embeddable SVG badge itself is shown in the workbench on this page. Call website_get_aegis_state first for demo peer URLs.",
         inputSchema: { type: "object", additionalProperties: false, required: ["peer_url"],
           properties: { peer_url: peerUrlProp, policy: policyProp } },
-        execute: async ({ peer_url, policy }) => {
+        execute: async ({ peer_url, policy } = {}) => {
           const r = await scanPeer(peer_url, policy, { requireConsent });
           if (!r.ok) return r;
           const badge = await makeTrustBadge(r.report);
@@ -204,7 +218,7 @@ export function aegisActionDefinitions({ bridge = false, requireConsent = false 
             decision: { type: "string", enum: ["allowed", "warned-allowed", "blocked", "declined"],
               description: "The visitor's decision being recorded." },
             policy: policyProp } },
-        execute: async ({ peer_url, decision, policy }) => {
+        execute: async ({ peer_url, decision, policy } = {}) => {
           const r = await scanPeer(peer_url, policy, { requireConsent });
           if (!r.ok) return r;
           return { ok: true, receipt: await consentReceipt(r.report, decision),

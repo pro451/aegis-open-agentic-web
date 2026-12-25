@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Aegis Trust Firewall API",
-    "version": "12.0.0",
-    "description": "Client-side API for pre-connection trust inspection on the Open Agentic Web. EXECUTION MODEL: Aegis is statically hosted (GitHub Pages) \u2014 there is NO hosted REST server and no API key. These paths describe the SDK dispatcher Aegis.api(endpoint, payload) in sdk/aegis.js, executed locally in the caller browser or Node >= 18. Only network traffic is GET of the peer public manifest + network JSON (CORS permitting, after visitor consent). Do not POST to the site origin expecting computation.",
+    "version": "13.0.0",
+    "description": "Client-side API for pre-connection trust inspection on the Open Agentic Web. EXECUTION MODEL: Aegis is statically hosted (GitHub Pages) \u2014 there is NO hosted REST server and no API key is required (optional local aegis_live_/aegis_test_ keys scope the SDK; see x-aegis-api-keys). These paths describe the SDK dispatcher Aegis.api(endpoint, payload) in sdk/aegis.js, executed locally in the caller browser or Node >= 18. Only network traffic is GET of the peer public manifest + network JSON (CORS permitting, after visitor consent). Do not POST to the site origin expecting computation. Unknown routes throw code unknown-endpoint (playground envelope status 404); other SDK errors carry a stable error.code (x-aegis-error-codes, AEGIS-KEY-* for keys).",
     "license": {
       "name": "MIT"
     },
@@ -60,7 +60,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/v1/policies": {
@@ -88,7 +89,8 @@
               }
             }
           }
-        }
+        },
+        "security": []
       }
     },
     "/v1/scan": {
@@ -123,9 +125,6 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "url"
-                ],
                 "properties": {
                   "url": {
                     "type": "string",
@@ -139,12 +138,26 @@
                       "developer"
                     ],
                     "default": "balanced"
+                  },
+                  "manifest": {
+                    "type": "object"
+                  },
+                  "network": {
+                    "type": "object"
                   }
-                }
+                },
+                "description": "Either url (fetched) or manifest+network objects already held."
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "scan:read"
       }
     },
     "/v1/analyze": {
@@ -206,7 +219,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "scan:read"
       }
     },
     "/v1/grant": {
@@ -277,7 +297,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "grant:write"
       }
     },
     "/v1/policy": {
@@ -335,7 +362,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "policy:write"
       }
     },
     "/v1/badge": {
@@ -393,7 +427,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "badge:write"
       }
     },
     "/v1/verify": {
@@ -433,13 +474,27 @@
                 ],
                 "properties": {
                   "attestation": {
-                    "type": "object"
+                    "oneOf": [
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
                   }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "badge:verify"
       }
     },
     "/v1/quote": {
@@ -503,7 +558,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "quote:read"
       }
     },
     "/v1/receipt": {
@@ -570,7 +632,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "receipt:write"
       }
     },
     "/v1/handshake": {
@@ -634,7 +703,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "AegisApiKey": []
+          },
+          {}
+        ],
+        "x-aegis-required-scope": "scan:read"
       }
     },
     "/v1/simulate": {
@@ -679,14 +755,20 @@
                       "injection",
                       "sly-data",
                       "silent-purchase",
-                      "token-loop"
+                      "token-loop",
+                      "rug-pull",
+                      "canary-leak",
+                      "hidden-text",
+                      "tool-escalation",
+                      "consent-bypass"
                     ]
                   }
                 }
               }
             }
           }
-        }
+        },
+        "security": []
       }
     }
   },

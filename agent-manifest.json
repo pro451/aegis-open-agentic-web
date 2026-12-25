@@ -102,13 +102,13 @@
   },
   "api": {
     "type": "aegis-client-sdk/v1",
-    "execution": "client-side (static hosting, no server, no key)",
+    "execution": "client-side (static hosting, no server, no key required; optional local keys scope the SDK)",
     "sdk": "./sdk/aegis.js",
     "widget": "./sdk/aegis-widget.js",
     "docs": "./api.html",
     "openapi": "./openapi.json",
     "playground": "./index.html#api-panel",
-    "dispatcher": "Aegis.api(endpoint, payload) \u2014 routes /v1/health, /v1/scan, /v1/analyze, /v1/grant, /v1/policy, /v1/badge, /v1/verify, /v1/quote, /v1/receipt, /v1/handshake, /v1/simulate",
+    "dispatcher": "Aegis.api(endpoint, payload) \u2014 routes /v1/health, /v1/policies, /v1/scan, /v1/analyze, /v1/grant, /v1/policy, /v1/badge, /v1/verify, /v1/quote, /v1/receipt, /v1/handshake, /v1/simulate",
     "agentCall": "Peer agents call website_scan_peer etc. through the bridge; see api.html#agents"
   }
 }
