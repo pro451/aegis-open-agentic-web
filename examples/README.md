@@ -1,36 +1,46 @@
 # Examples
 
-Runnable snippets for the trust firewall. No keys, no network: every example reads the demo peers in [`../peers/`](../peers) and the local detector.
+Runnable snippets for the trust firewall. No Aegis key or Aegis server:
+the SDK fetches only the peer's public manifest and network after you
+give it that peer's URL.
 
 ## Gate before you connect
 
-[`gate-before-connect.mjs`](gate-before-connect.mjs) — scan a peer's card and skills, connect only on `ALLOW`:
+[`gate-before-connect.mjs`](gate-before-connect.mjs) — scan a peer site,
+connect only under the scoped grant when it is not `BLOCK`:
 
 ```bash
-node examples/gate-before-connect.mjs peers/safe-agent.json   # ALLOW -> connect
-node examples/gate-before-connect.mjs peers/malicious-agent.json # BLOCK -> refuse
+node examples/gate-before-connect.mjs https://pro451.github.io/aegis-open-agentic-web/peers/safe-peer/
+node examples/gate-before-connect.mjs https://pro451.github.io/aegis-open-agentic-web/peers/malicious-peer/
 ```
 
-The minimal form, for your own agent card:
+The minimal form, for your own agent:
 
 ```js
-import { readFile } from 'node:fs/promises';
-import { Aegis } from '../sdk/aegis.mjs';
+import { Aegis } from "../sdk/aegis.js";
 
-const card = JSON.parse(await readFile('peers/safe-agent.json', 'utf8'));
-const result = Aegis.scan(card.description, { skills: card.skills });
+const report = await Aegis.scan("https://partner.example/agents/");
 
-if (result.decision === 'BLOCK') {
-  console.error('Refusing to connect:', result.reasons);
+if (report.verdict === "BLOCK") {
+  console.error(
+    "Refusing to connect:",
+    report.checks.filter((c) => c.status !== "pass").map((c) => c.title),
+  );
 } else {
-  // ALLOW: safe to hand off / call this peer.
+  const { grant } = await Aegis.grant(report);
+  // Connect only under this scoped grant; re-scan if the peer changes.
 }
 ```
 
 ## Webhook policy enforcement
 
-[`webhook-policy-enforcement.mjs`](webhook-policy-enforcement.mjs) — apply the same gate to inbound webhook payloads before acting on them.
+[`webhook-policy-enforcement.mjs`](webhook-policy-enforcement.mjs) — hold
+the exported `aegis-policy/v1` document in your backend and check every
+peer tool call against it, optionally posting decision events to your own
+webhook for audit. Aegis itself has no hosted webhook.
 
 ## Browser demo
 
-[`gate-before-connect.html`](gate-before-connect.html) — the same gate in a page: paste a peer card, see the `ALLOW` / `BLOCK` decision and reasons.
+[`gate-before-connect.html`](gate-before-connect.html) — the same gate in
+a page: enter a peer URL, press inspect, see the score, verdict, findings,
+grant, and risk quote.
