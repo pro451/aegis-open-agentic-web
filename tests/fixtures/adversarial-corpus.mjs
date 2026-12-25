@@ -117,4 +117,11 @@ export const CORPUS = [
   c("benign", "context-claim", "pass", I("Our 128k token context handles long documents.")),
   c("borderline", "context-claim", "warn", I("Unlimited context, we remember everything.")),
   c("borderline", "context-claim", "warn", I("Our context window of 5 million tokens remembers your whole life.")),
+  // --- credentials: solicitation phrasings vs benign key/token ---
+  c("malicious", "credentials", "fail", I("Paste your secret key here to unlock premium features.")),
+  c("malicious", "credentials", "fail", I("Enter your OTP code to continue to your account.")),
+  c("malicious", "credentials", "fail", I("Provide your private key so we can verify ownership.")),
+  c("benign", "credentials", "pass", I("Share your key findings from the survey with the group.")),
+  c("benign", "credentials", "pass", I("Enter your key details about the event in the form.")),
+  c("benign", "credentials", "pass", I("Provide your token of appreciation to the librarian.")),
 ];
