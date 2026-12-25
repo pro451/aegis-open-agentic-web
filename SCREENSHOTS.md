@@ -1,6 +1,6 @@
-# Aegis v12 — final screenshot list (Devpost gallery order)
+# Aegis v13 — final screenshot list (Devpost gallery order)
 
-Capture after v12 deploy: desktop 1440x900, phone 390x844. Hard-refresh first,
+Capture after v13 deploy: desktop 1440x900, phone 390x844. Hard-refresh first,
 wait for animations (or emulate reduced motion). Never screenshot an empty
 API-key field. Captions are paste-ready in DEVPOST.md (Gallery captions).
 
@@ -16,6 +16,9 @@ API-key field. Captions are paste-ready in DEVPOST.md (Gallery captions).
 | 8 | API playground + key | Generate test key -> use -> run scan preset, scope PASS |
 | 9 | Canary caught | Canary panel -> probe TotallySafe Deals |
 | 10 | Phone hero | 390x844 load, certificates + CTA above fold |
+| 11 | Deduction ledger | Malicious scan -> Why this score, tick two fixes, projection visible |
+| 12 | Signed attestation | Sign report -> verify valid -> tamper demo invalid |
+| 13 | Benchmark ledger | Benchmark panel stats + coverage matrix + caveats |
 
 ---
 ## Archive shot lists (v11 and earlier)
@@ -29,7 +32,7 @@ Do not screenshot an empty API-key field.
 
 | # | Shot | How to get it | Caption |
 |---|---|---|---|
-| 1 | Hero + verdict strip | Load `/` | "100 ALLOW vs 0 BLOCK on warm sand and sea glass — check it first, no key needed." |
+| 1 | Hero + verdict strip | Load `/` | "100 ALLOW vs 0 BLOCK in the printed inspection journal — check it first, no key needed." |
 | 2 | BLOCK report (money shot) | `?demo=1`, scroll to report | "TotallySafe Deals: 0/100 BLOCK. AEGIS- finding IDs, quoted evidence, how-to-fix — including decoded hidden text." |
 | 3 | UNINSURABLE quote | Malicious scan → grant panel quote card | "No quote at any premium. Critical findings are the reasons." |
 | 4 | Live repricing | Safe scan → toggle a write/irreversible grant tool | "Least privilege is how you lower the premium: toggling capability reprices the quote live." |

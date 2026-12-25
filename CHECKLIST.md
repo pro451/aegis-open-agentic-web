@@ -1,8 +1,8 @@
-# Aegis v12 — submission checklist (human steps only)
+# Aegis v13 — submission checklist (human steps only)
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
-Everything buildable is built: 76/76 tests, sixteen checks, safe/self 100 ALLOW,
-malicious 0 BLOCK, cache-bust `?v=12`, zero emojis in owned UI.
+Everything buildable is built: 108/108 tests, sixteen checks, safe/self 100 ALLOW,
+malicious 0 BLOCK, cache-bust `?v=13`, zero emojis in owned UI.
 What remains needs a human, a real browser, or an account.
 
 ## 1. Eligibility (do first, blocks everything)
@@ -12,11 +12,14 @@ What remains needs a human, a real browser, or an account.
       misrepresent age or residence.
 
 ## 2. Deploy + verify live
-- [ ] Parent pushes v12 to github.com/pro451/aegis-open-agentic-web; wait for
-      GitHub Pages; hard-refresh https://pro451.github.io/aegis-open-agentic-web/
-      and confirm the v12 hero (primary CTA above the certificates).
+- [ ] Push the training + v13 build (108 tests) to
+      github.com/pro451/aegis-open-agentic-web — live is still v12 (76 tests)
+      until this happens; wait for GitHub Pages; hard-refresh
+      https://pro451.github.io/aegis-open-agentic-web/ and confirm the hero
+      (primary CTA above the certificates) plus the fixed Judge Tour.
 - [ ] Phone pass (real device, 360–430px): hero above-fold, demo, story mode,
-      tour dialog fit, API playground + generate/use a test key, bottom bar
+      tour dialog fit, explain ledger + fix simulator, sign/verify/tamper,
+      benchmark ledger, API playground + generate/use a test key, bottom bar
       not covering content. Desktop pass at ~1440px.
 - [ ] Confirm live: `agent-manifest.json` + `aegis.network.json` 200 with
       `Access-Control-Allow-Origin: *`; `api.html`, `openapi.json`, `404.html`
@@ -26,7 +29,8 @@ What remains needs a human, a real browser, or an account.
       Expect PASS; real-request step skipped without a CONFORMANCE key.
 - [ ] Optional: assistant with a low-limit BYOK key (sample queries, receipt
       decline + confirm), then delete saved setup and close the tab.
-- [ ] PWA: install prompt + airplane-mode demo. Note: PNG icons could not be
+- [ ] PWA: install prompt + airplane-mode demo (service-worker cache
+      `aegis-v13`; bump it on any further asset change). Note: PNG icons could not be
       pushed through the text connector in earlier versions — if install is
       degraded, upload `icon-192.png`/`icon-512.png` via GitHub web UI.
 
@@ -51,9 +55,14 @@ What remains needs a human, a real browser, or an account.
       list the site with the agentic-websites directory / NANDA registry.
 
 ## Archive (done, for the record)
+- v13: WebCrypto signed attestations (Ed25519/ECDSA, tamper demo), score
+  deduction ledger + counterfactual fix simulator + repair plan, benchmark
+  ledger (95-case corpus, coverage matrix, caveats), SDK sign/verifySigned/
+  explain. 108 tests. Local only until the push above lands.
 - v12: sixteen checks (+identity/lookalike, impersonation, retention, webhook,
   context-claim), 600-case seeded fuzz hardening, first-10-seconds hero,
-  404/robots/sitemap/meta, paste-ready submission pack. 76 tests.
+  404/robots/sitemap/meta, paste-ready submission pack. 76 tests at v12
+  (the live build); 101 after the 2026-12-25 training rounds; 108 at v13.
 - v11: story mode, compare diff, policy builder, evidence bundle, offline PWA. 66 tests.
 - v10: attack library, timeline scrubber, shareable reports, print certificate,
   real peers re-verified 2026-12-24 (all 100 ALLOW). 60 tests.
