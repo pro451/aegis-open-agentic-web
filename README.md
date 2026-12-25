@@ -62,8 +62,25 @@ findings, never crashes. Hero reordered for the first ten seconds (one primary
 CTA + story choice above the certificates; marginalia desktop-only). Editorial
 `404.html`, `robots.txt`, `sitemap.xml`, complete OG/Twitter/robots meta.
 `DEVPOST.md` is paste-ready end to end (incl. 90-second video script + shot
-list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 15.0.0,
-cache-bust `?v=15`. **118 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
+list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 16.0.0,
+cache-bust `?v=16`. **126 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
+
+## v16: judge mode, adoption kit, impact ledger, interop proof
+
+**Judge mode** (hero, one click): runs the real safe-vs-malicious demo, then
+walks the proof in judging order — verdict, why-this-score, benchmark with
+caveats, adoption/impact, live interop, self-check — in about 52 seconds,
+Esc/Stop anytime. The hero was reordered verdict-first: CTA, 100 ALLOW vs
+0 BLOCK certificates and the dated proof ledger now sit above the gate plate,
+so the first screen is proof, not just a poster. **Adoption kit**
+(`#adopt-panel`): copy-paste badge (labelled self-asserted until signed),
+manifest trust block, and SDK gate snippet. **Impact ledger**: sizes expected
+loss avoided from the visitor's own inputs only, with printed assumptions and
+half/double sensitivity — no invented users or metrics. **Interop proof**
+fetches Aegis's own manifest/network/MCP files live, no credentials, and
+reports status/timing as fetched. Pure logic in `trust/aegis-v16.js`, pinned
+by `tests/v16.test.mjs`. Submitted on Devpost 2026-12-25; editable to
+2027-01-11. Demo: https://youtu.be/nyN8ium7uxo
 
 ## v13: signed attestations, explainability, benchmark ledger
 
@@ -242,7 +259,7 @@ Deep links: `?demo=1` runs the safe-vs-malicious demo, `?tour=1` starts the Judg
 node --test "tests/*.test.mjs"
 ```
 
-118 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
+126 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
 insurance pricing + live repricing + UNINSURABLE, drift diff + auto-revoke + quote void,
 canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
 site-actions + bridge contracts, and a scripted-model integration test that runs the

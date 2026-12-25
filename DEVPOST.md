@@ -83,7 +83,7 @@ workbench (on your own key, calling the same scan/quote/receipt actions, receipt
 issuance browser-confirmed), and its **bridge shares scan and quote reads with any
 calling peer site** — verified with the challenge's own `build_network --check`,
 `check_partner` ("can be called from other sites") and conformance file checks.
-Harbor Library is a full mini agentic site too. **118 tests pass**, including a
+Harbor Library is a full mini agentic site too. **126 tests pass**, including a
 scripted-model run of the published network on the real runtime and 600 seeded
 fuzz cases proving malformed peer artifacts degrade to findings, never crashes.
 
@@ -126,7 +126,7 @@ UNINSURABLE as a verdict. A premium that reprices live when you widen a grant. A
 grant that revokes itself when the peer changes. A canary caught in the outbound
 payload. Sixteen checks with quoted evidence, including decoded hidden text.
 Other agent sites can call Aegis through its bridge before linking to a peer.
-118 tests, fuzz-hardened, offline-installable, zero emojis. A signed
+126 tests, fuzz-hardened, offline-installable, zero emojis. A signed
 attestation whose tamper demo fails verification on camera. A benchmark
 ledger that prints its own caveats.
 
@@ -152,7 +152,7 @@ service worker PWA, BYOK via Otari/OpenRouter, GitHub Pages.
 - **Technological Implementation** — official runtime + generated artifacts,
   bridge-shared reads, consent-gated agent scans, hidden-text decoder, sixteen
   deterministic checks, quote/drift/canary engines, SDK/widget/playground/keys,
-  118 tests incl. seeded fuzz, signing tamper tests and a corpus-pinned benchmark.
+  126 tests incl. seeded fuzz, signing tamper tests and a corpus-pinned benchmark.
 - **Design** — printed inspection journal, hero certificates (100 vs 0) and one
   primary CTA in the first screen on phone, 60-second story mode, Judge Tour,
   winner-stamp compare diff, print certificate.
@@ -224,3 +224,13 @@ service worker PWA, BYOK via Otari/OpenRouter, GitHub Pages.
 6. Back to hero certificates for the close (1:15).
 Fallback if a real peer is slow/CORS-blocked on recording day: skip shot 5's live
 scan, show the dated 100 ALLOW snapshot + playground preset instead, and say so.
+
+
+## v16 update (paste-ready addendum)
+
+Judge mode: one click runs the real demo and walks the proof in judging order
+in about 52 seconds. Verdict-first hero (100 ALLOW vs 0 BLOCK above the fold).
+Adoption kit for peer sites: copy-paste badge, manifest trust block, SDK gate.
+Impact ledger from the visitor's own inputs with printed assumptions and
+sensitivity — no invented users. Live interop proof fetching Aegis's own
+published artifacts. 126 tests pass; safe 100 ALLOW, malicious 0 BLOCK.
