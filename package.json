@@ -24,6 +24,7 @@
     "sdk/keys.js",
     "trust/aegis-trust.js",
     "trust/aegis-v13.js",
+    "trust/aegis-v21.js",
     "LICENSE",
     "README.md"
   ],
@@ -54,5 +55,5 @@
     "test": "node --test tests/*.test.mjs"
   },
   "type": "module",
-  "version": "20.0.0"
+  "version": "21.0.0"
 }

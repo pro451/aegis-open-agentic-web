@@ -4,6 +4,7 @@ import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippe
 import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
 import { STORY_SCENES, STORY_TOTAL_SECONDS, diffPeers, buildCustomPolicy, buildEvidenceBundle } from "./trust/aegis-v11.js";
 import { JUDGE_STEPS, JUDGE_TOTAL_SECONDS, impactModel, adoptionSnippets, interopProof } from "./trust/aegis-v16.js";
+import { inspectPayload } from "./trust/aegis-v21.js";
 import { scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT,
   generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport } from "./trust/aegis-v13.js";
 
@@ -1321,3 +1322,18 @@ document.addEventListener("keydown", (e) => {
   $("#judge-stop")?.addEventListener("click", () => judgeStop("Judge mode stopped. The proof stays on the page."));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && judgeRunning) judgeStop(); });
 })();
+
+// v21 payload firewall panel
+for (const dir of ["inbound", "outbound"]) {
+  document.querySelector(`#payload-${dir}`)?.addEventListener("click", () => {
+    const text = document.querySelector("#payload-text")?.value || "";
+    const out = document.querySelector("#payload-out");
+    if (!out) return;
+    const r = inspectPayload(text, dir);
+    const lines = r.findings.length
+      ? r.findings.map((f) => `[${f.findingId}] ${f.title} (${f.severity})`).join(" · ")
+      : "No findings.";
+    out.textContent = `${dir.toUpperCase()} ${r.score !== undefined ? r.score + "/100 " : ""}${r.verdict} — ${lines} ${r.decision}`;
+    out.className = "status " + (r.verdict === "BLOCK" ? "error" : "ok");
+  });
+}

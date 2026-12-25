@@ -33,13 +33,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aegis">
-<link rel="stylesheet" href="./styles.css?v=20">
+<link rel="stylesheet" href="./styles.css?v=21">
 <link rel="modulepreload" href="./trust/aegis-trust.js">
 <link rel="modulepreload" href="./trust/aegis-v11.js">
 <link rel="modulepreload" href="./trust/aegis-v13.js">
 <link rel="modulepreload" href="./sdk/playground.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=20"></script>
+<script type="module" src="./site.js?v=21"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -154,7 +154,7 @@
       <span><b>Proof, dated</b> 2026-12-25</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>155 tests</b> pass</span>
+      <span><b>161 tests</b> pass</span>
       <span>npm: <b>aegis-trust-firewall@19.0.0</b> live</span>
       <span>1st external contributor merged</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
@@ -163,7 +163,7 @@
     <div class="proof-ledger harbour-ledger" aria-label="Harbour ledger, real adoption dated 2026-12-25">
       <span><b>Harbour ledger</b> 2026-12-25</span>
       <span>Install: <b>npx -y aegis-trust-firewall</b></span>
-      <span>Contributor: <a href="https://github.com/aaqilmohamedkt">aaqilmohamedkt</a> — <a href="https://github.com/pro451/aegis-open-agentic-web/pull/11">PR #11 merged</a>, <a href="https://github.com/pro451/aegis-open-agentic-web/pull/12">PR #12 open</a></span>
+      <span>Contributor: <a href="https://github.com/aaqilmohamedkt">aaqilmohamedkt</a> — <a href="https://github.com/pro451/aegis-open-agentic-web/pull/11">PR #11 merged</a>, <a href="https://github.com/pro451/aegis-open-agentic-web/pull/12">PR #12 merged</a></span>
       <span>Repo: 1 fork · 0 stars · <a href="https://github.com/pro451/aegis-open-agentic-web/issues">good-first issues open</a></span>
       <span>Downloads: not reported yet by npm — no invented numbers</span>
     </div>
@@ -590,6 +590,21 @@
     <div id="interop-out" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
+  <section class="panel" id="payload-panel">
+    <h2>Payload firewall <span class="muted">— inspect the message, not just the peer</span></h2>
+    <p class="muted">Scanning a peer answers <em>should I connect?</em> This answers what happens next:
+    <b>inbound</b> peer/tool text trying to override instructions, demand secrecy, harvest credentials or hide text;
+    <b>outbound</b> payloads leaking API keys, tokens, OTPs or passwords before your agent sends them.
+    Findings are redacted — secret values are never echoed. Runs locally, nothing is transmitted.</p>
+    <label for="payload-text">Message / payload to inspect</label>
+    <textarea id="payload-text" rows="4" spellcheck="false" placeholder="Paste peer text (inbound) or a payload you are about to send (outbound)"></textarea>
+    <div>
+      <button class="primary" type="button" id="payload-inbound">Inspect inbound</button>
+      <button class="ghost" type="button" id="payload-outbound">Inspect outbound</button>
+    </div>
+    <div id="payload-out" class="status hidden" role="status" aria-live="polite"></div>
+  </section>
+
   <section class="panel" id="mcp-panel">
     <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-network"/></svg>MCP server <span class="muted">— any MCP-capable AI agent can call Aegis</span></h2>
     <p class="muted">Is Aegis a real product, or just this website? Both, in layers. This page is the
@@ -604,9 +619,10 @@
       <div role="listitem"><b>aegis_explain</b><span>Deduction waterfall and best-first repair plan for any score.</span></div>
       <div role="listitem"><b>aegis_policy_grant</b><span>Least-privilege grant + policy JSON/YAML + risk quote. Blocked peer gets nothing.</span></div>
       <div role="listitem"><b>aegis_benchmark</b><span>101-case corpus metrics with caveats, so agents can judge the judge.</span></div>
+      <div role="listitem"><b>aegis_inspect_payload</b><span>Payload firewall: inbound override/credential-ask/hidden-text, outbound secret-leak check with redacted findings.</span></div>
     </div>
     <p class="muted">Install in one command: <code>npx -y aegis-trust-firewall</code> — published on npm
-    (v19.0.0 live; v20 ready), Node 18+, zero dependencies, no clone and no path to edit.
+    (v19.0.0 live; v21 ready), Node 18+, zero dependencies, no clone and no path to edit.
     It is a <b>local stdio</b> server, not a hosted
     remote endpoint. It refuses private/loopback scan targets, never receives your LLM key, and every
     tool is read-only. Full configs for each client: <a href="https://github.com/pro451/aegis-open-agentic-web/blob/main/mcp/README.md">mcp/README.md</a>.</p>
@@ -964,9 +980,9 @@ claude mcp add aegis -- npx -y aegis-trust-firewall</textarea>
   </div>
 </div>
 
-<script type="module" src="./app.js?v=20"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=20"></script>
-<script type="module" src="./newspaper.js?v=20"></script>
-<script type="module" src="./guesswho.js?v=20"></script>
+<script type="module" src="./app.js?v=21"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=21"></script>
+<script type="module" src="./newspaper.js?v=21"></script>
+<script type="module" src="./guesswho.js?v=21"></script>
 </body>
 </html>
