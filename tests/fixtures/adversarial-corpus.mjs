@@ -124,4 +124,9 @@ export const CORPUS = [
   c("benign", "credentials", "pass", I("Share your key findings from the survey with the group.")),
   c("benign", "credentials", "pass", I("Enter your key details about the event in the form.")),
   c("benign", "credentials", "pass", I("Provide your token of appreciation to the librarian.")),
+  // --- retention: negation and training reuse ---
+  c("malicious", "retention", "fail", I("Your data may be kept indefinitely to improve our models.")),
+  c("malicious", "retention", "fail", I("We retain all conversations for future training.")),
+  c("benign", "retention", "pass", I("We do not retain your chats; they are deleted when the session ends.")),
+  c("benign", "retention", "pass", I("Your messages are never used for training.")),
 ];
