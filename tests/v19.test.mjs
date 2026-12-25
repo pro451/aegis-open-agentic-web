@@ -73,6 +73,6 @@ test("v19 layout guards: no nowrap topbar, subnav wraps, pillars areas, history 
 });
 
 test("v19: version markers", () => {
-  assert.match(html, /styles\.css\?v=19/);
-  assert.match(html, /guesswho\.js\?v=19/);
+  assert.match(html, /styles\.css\?v=20/);
+  assert.match(html, /guesswho\.js\?v=20/);
 });

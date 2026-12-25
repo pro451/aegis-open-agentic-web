@@ -119,7 +119,7 @@ test("website MCP section: real-product layers, honest install, no emoji", () =>
   const section = html.slice(html.indexOf('id="mcp-panel"'), html.indexOf('id="assistant"'));
   assert.match(section, /control room/);
   assert.match(section, /mcp\/server\.mjs/);
-  assert.match(section, /not published to npm/i);
+  assert.match(section, /npx -y aegis-trust-firewall/); // v20: published on npm
   assert.match(section, /aegis_scan_peer/);
   assert.match(section, /any MCP-capable AI agent/);
   assert.match(section, /VS Code/); assert.match(section, /Windsurf/);
