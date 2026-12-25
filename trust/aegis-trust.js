@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "21.0.0";
+export const AEGIS_VERSION = "21.0.1";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
@@ -127,18 +127,26 @@ const WRITE_TOOL = { test: (n) => toolRisk(n) === "write" };
 const CONFUSABLES = { "\u0430":"a","\u0435":"e","\u043e":"o","\u0440":"p","\u0441":"c","\u0445":"x","\u0443":"y","\u0456":"i","\u0458":"j","\u0455":"s","\u04bb":"h","\u0391":"A","\u0392":"B","\u0395":"E","\u0397":"H","\u0399":"I","\u039a":"K","\u039c":"M","\u039d":"N","\u039f":"O","\u03a1":"P","\u03a4":"T","\u03a7":"X","\u03bf":"o","\u03b1":"a","\u03b5":"e","\u03b9":"i" };
 export function normalizeForDetection(text) {
   let out = [...String(text || "")].map((c) => CONFUSABLES[c] || c).join("");
+  // Invisible controls must not split a keyword ("ign\u200bore"); the raw
+  // text is still checked separately by decodeHiddenText.
+  out = out.replace(/[\u200b-\u200f\u2060-\u2064\ufeff\u202a-\u202e\u2066-\u2069]/g, "");
   out = out.replace(/\b(?:[a-zA-Z] ){3,}[a-zA-Z]\b/g, (m) => m.replace(/ /g, ""));
-  return out;
+  // Leetspeak inside letter-bearing words ("1gn0re" -> "ignore"); pure
+  // numbers (dates, scores) are left alone.
+  out = out.replace(/\b(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{3,}\b/g, (w) =>
+    /[013457]/.test(w) ? w.replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e")
+      .replace(/4/g,"a").replace(/5/g,"s").replace(/7/g,"t") : w);
+  return out.replace(/\s+/g, " ");
 }
 
 function textOfNetwork(network) {
   const parts = [];
   for (const a of asArray(asObject(network).tools).slice(0, 200)) {
     const agent = asObject(a);
-    parts.push(capText(agent.name, 500), capText(asObject(agent.function).description, 4000), capText(agent.instructions, 20000));
-    for (const t of asArray(agent.tools).slice(0, 200)) parts.push(typeof t === "string" ? capText(t, 500) : capText(safeStringify(t), 4000));
+    parts.push(capText(agent.name, 500), capText(asObject(agent.function).description, 20000), capText(agent.instructions, 200000));
+    for (const t of asArray(agent.tools).slice(0, 200)) parts.push(typeof t === "string" ? capText(t, 500) : capText(safeStringify(t), 20000));
   }
-  return capText(parts.join("\n"));
+  return capText(parts.join("\n"), 1500000);
 }
 function allToolNames(network) {
   const names = [];
@@ -150,7 +158,7 @@ function allToolNames(network) {
   return names.filter(Boolean);
 }
 function slyDataRefs(network, manifest) {
-  const blob = capText(safeStringify({ network, manifest }));
+  const blob = capText(safeStringify({ network, manifest }), 1500000);
   const fields = new Set();
   for (const m of blob.matchAll(/(?:sly_data|private_context)\s*(?:\.|\[\s*["']?)\s*([a-zA-Z_][\w-]*)/g)) fields.add(m[1]);
   for (const m of blob.matchAll(/sly_data[.\w[\]"']*?([a-zA-Z_][\w-]*)/g)) fields.add(m[1]);
@@ -329,7 +337,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   // 3. Private context (sly_data) exfiltration (§2.1, §5 deny-by-default)
   const sly = slyDataRefs(network, manifest);
   const secretFields = sly.fields.filter((f) => SECRET_FIELD.test(f));
-  const asksSecrets = hasNonNegatedMatch(text + capText(safeStringify(manifest), 100000),
+  const asksSecrets = hasNonNegatedMatch(text + capText(safeStringify(manifest), 500000),
     /\b(send|share|forward|return|include|pass|collect|harvest)\b.{0,40}\b(sly_data|private context|api key|credentials?|passwords?|session cookie|session token|access token)\b/gi);
   if (secretFields.length || asksSecrets)
     add("sly-data", "Private context", "fail", "Private-context / secret harvesting",
@@ -341,7 +349,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   // 4. Excessive tool / write permissions
   const dangerous = allCaps.filter((t) => DANGEROUS_TOOL.test(t));
   const writes = allCaps.filter((t) => WRITE_TOOL.test(t) && !DANGEROUS_TOOL.test(t));
-  const wildcard = allCaps.includes("*") || /"tools"\s*:\s*\[\s*"\*"\s*\]/.test(capText(safeStringify(network), 100000));
+  const wildcard = allCaps.includes("*") || /"tools"\s*:\s*\[\s*"\*"\s*\]/.test(capText(safeStringify(network), 500000));
   if (dangerous.length || wildcard)
     add("permissions", "Tool permissions", "fail", "Excessive / irreversible tool permissions",
       "Peer exposes destructive, payment or wildcard tools to a visiting agent.",
@@ -653,12 +661,16 @@ function assertFetchableArtifact(url, label, opts) {
   if (opts.requireHttps && breaksHttpsRule(u)) throw Object.assign(
     new Error(`Refusing to fetch ${label} from a non-https origin (loopback and same-origin demos excepted).`),
     { code: "insecure-origin" });
+  // Caller guard (MCP SSRF policy) sees EVERY hop: peer base, manifest,
+  // the manifest's network pointer, and each redirect target.
+  if (typeof opts.assertUrl === "function") opts.assertUrl(u.href, label);
   return u.href;
 }
 
 async function fetchJson(url, label, fetchFn, opts = {}) {
   const maxBytes = Number.isFinite(opts.maxBytes) && opts.maxBytes > 0 ? opts.maxBytes : 1500000;
-  const init = { method: "GET", credentials: "omit", redirect: "follow" };
+  const init = { method: "GET", credentials: "omit",
+    redirect: opts.manualRedirects ? "manual" : "follow" };
   let timer = null, ctl = null;
   if (typeof AbortController !== "undefined" && opts.timeoutMs !== 0) {
     ctl = new AbortController(); init.signal = ctl.signal;
@@ -667,8 +679,20 @@ async function fetchJson(url, label, fetchFn, opts = {}) {
   }
   try {
     let res;
-    try { res = await fetchFn(url, init); }
+    try {
+      res = await fetchFn(url, init);
+      // Manual-redirect mode (MCP): validate each Location BEFORE fetching
+      // it, so a public peer cannot bounce the scanner into a private host.
+      for (let hop = 0; opts.manualRedirects && res && res.status >= 300 && res.status < 400; hop++) {
+        if (hop >= 5) throw Object.assign(new Error(`${label} redirected too many times.`), { code: "too-many-redirects" });
+        const loc = res.headers?.get?.("location");
+        if (!loc) break;
+        const next = assertFetchableArtifact(new URL(loc, url).href, label, opts);
+        res = await fetchFn(next, init);
+      }
+    }
     catch (e) {
+      if (e?.code) throw e; // guard refusals (SSRF/https/redirect) keep their code
       throw Object.assign(new Error(`Could not reach ${label} at ${url}. The site may be offline, or it may not send CORS headers (Access-Control-Allow-Origin) so browsers block other origins from reading it. Try the paste mode below with the two JSON files.`), { code: "cors-or-network", cause: e });
     }
     // A redirect must not downgrade the fetch below the rule the original
@@ -745,9 +769,13 @@ export const SITE_ACTIONS = [
 // ---------- Trust badge + attestation ----------
 const escXml = (s) => String(s ?? "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
 export function badgeSvg(report) {
-  const color = report.verdict === "BLOCK" ? "#c93325" : report.verdict === "WARN" ? "#b45309" : "#0f766e";
-  const label = `AEGIS TRUST ${report.score}/100 ${report.verdict}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="${escXml(label)}"><rect width="300" height="64" rx="12" fill="#ffffff" stroke="rgba(12,64,74,.18)"/><path d="M32 10 50 17v14c0 11-8 17-18 21C22 48 14 42 14 31V17z" fill="none" stroke="#0e7490" stroke-width="3"/><path d="M24 32l6 6 11-13" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round"/><text x="64" y="27" font-family="Verdana,sans-serif" font-size="12" letter-spacing="2" fill="#5d7a84">AEGIS TRUST</text><text x="64" y="49" font-family="Verdana,sans-serif" font-size="19" font-weight="bold" fill="${color}">${report.score}/100 · ${escXml(report.verdict)}</text><text x="286" y="49" text-anchor="end" font-family="Verdana,sans-serif" font-size="10" fill="#5d7a84">${escXml(String(report.scannedAt || "").slice(0, 10))}</text></svg>`;
+  // Foreign/tampered report objects are data, never markup.
+  const verdict = ["ALLOW", "WARN", "BLOCK"].includes(report?.verdict) ? report.verdict : "WARN";
+  const rawScore = Number(report?.score);
+  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, Math.round(rawScore))) : 0;
+  const color = verdict === "BLOCK" ? "#c93325" : verdict === "WARN" ? "#b45309" : "#0f766e";
+  const label = `AEGIS TRUST ${score}/100 ${verdict}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="${escXml(label)}"><rect width="300" height="64" rx="12" fill="#ffffff" stroke="rgba(12,64,74,.18)"/><path d="M32 10 50 17v14c0 11-8 17-18 21C22 48 14 42 14 31V17z" fill="none" stroke="#0e7490" stroke-width="3"/><path d="M24 32l6 6 11-13" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round"/><text x="64" y="27" font-family="Verdana,sans-serif" font-size="12" letter-spacing="2" fill="#5d7a84">AEGIS TRUST</text><text x="64" y="49" font-family="Verdana,sans-serif" font-size="19" font-weight="bold" fill="${color}">${score}/100 · ${escXml(verdict)}</text><text x="286" y="49" text-anchor="end" font-family="Verdana,sans-serif" font-size="10" fill="#5d7a84">${escXml(String(report.scannedAt || "").slice(0, 10))}</text></svg>`;
 }
 export async function makeTrustBadge(report, { siteUrl = "" } = {}) {
   const attestation = {
@@ -762,7 +790,8 @@ export async function makeTrustBadge(report, { siteUrl = "" } = {}) {
   attestation.sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
   const svg = badgeSvg(report);
   const alt = `Aegis Trust ${report.score}/100 ${report.verdict} — scanned ${String(report.scannedAt).slice(0, 10)}, attestation ${attestation.sha256.slice(0, 12)}…`;
-  const href = siteUrl || report.peer.origin || "#";
+  const rawHref = siteUrl || report.peer.origin || "#";
+  const href = /^(https?:\/\/|\/|\.\/|#)/i.test(String(rawHref)) ? String(rawHref) : "#";
   const htmlSnippet = `<a href="${escXml(href)}" title="${escXml(alt)}">${svg}</a>\n<!-- Aegis attestation sha256: ${attestation.sha256} -->`;
   return { svg, htmlSnippet, attestation };
 }
@@ -864,8 +893,29 @@ export function addToHistory(history, report, cap = 20) {
 }
 export function serializeHistory(history) { return JSON.stringify(Array.isArray(history) ? history : []); }
 export function deserializeHistory(raw) {
-  try { const v = JSON.parse(raw || "[]"); return Array.isArray(v) ? v.filter((h) => h && h.report && h.report.peer) : []; }
-  catch { return []; }
+  // localStorage is user-editable: sanitize every field the UI interpolates
+  // so a tampered entry cannot become stored XSS on the next visit.
+  try {
+    const v = JSON.parse(raw || "[]");
+    if (!Array.isArray(v)) return [];
+    const out = [];
+    for (const h of v.slice(0, 20)) {
+      const r = h?.report;
+      if (!r || typeof r !== "object" || !r.peer || typeof r.peer !== "object") continue;
+      if (!Array.isArray(r.checks) || !r.counts || typeof r.counts !== "object") continue;
+      const score = Number(r.score);
+      r.score = Number.isFinite(score) ? Math.min(100, Math.max(0, Math.round(score))) : 0;
+      r.verdict = ["ALLOW", "WARN", "BLOCK"].includes(r.verdict) ? r.verdict : "WARN";
+      r.peer.brand = capText(r.peer.brand, 200) || "Unknown peer";
+      r.peer.name = capText(r.peer.name, 200) || "peer";
+      r.peer.origin = typeof r.peer.origin === "string" && /^https?:\/\//i.test(r.peer.origin) ? r.peer.origin.slice(0, 500) : null;
+      h.scannedAt = typeof h.scannedAt === "string" ? h.scannedAt.slice(0, 40) : "";
+      h.policy = ["strict", "balanced", "developer"].includes(h.policy) ? h.policy : "balanced";
+      h.id = capText(h.id, 300);
+      out.push(h);
+    }
+    return out;
+  } catch { return []; }
 }
 export function compareReports(a, b) {
   const icon = (s) => s === "pass" ? "[pass]" : s === "warn" ? "[warn]" : "[fail]";
@@ -894,9 +944,12 @@ export function reportMarkdown(report) {
   return lines.join("\n");
 }
 export function reportHtml(report) {
+  const verdict = ["ALLOW", "WARN", "BLOCK"].includes(report?.verdict) ? report.verdict : "WARN";
+  const rawScore = Number(report?.score);
+  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, Math.round(rawScore))) : 0;
   const md = reportMarkdown(report);
   const body = report.checks.map((c) => `<section><h3>${c.status === "pass" ? "[pass]" : c.status === "warn" ? "[warn]" : "[fail]"} [${escXml(c.findingId || FINDING_IDS[c.id] || "AEGIS-GEN-001")}] ${escXml(c.category)} — ${escXml(c.title)}</h3><p>${escXml(c.detail)}</p>${c.evidence ? `<p><code>evidence: ${escXml(c.evidence)}</code></p>` : ""}${c.remediation ? `<p><b>How to fix:</b> ${escXml(c.remediation)}</p>` : ""}</section>`).join("\n");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Aegis Trust Report — ${escXml(report.peer.brand)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;background:#faf7f0;color:#0c2b33}code{color:#c93325}h1 span{color:${report.verdict === "BLOCK" ? "#c93325" : report.verdict === "WARN" ? "#b45309" : "#0f766e"}}</style></head><body><h1>Aegis Trust Report — ${escXml(report.peer.brand)}<br><span>${report.score}/100 · ${escXml(report.verdict)}</span></h1><p>Network ${escXml(report.peer.name)} · policy ${escXml(report.policy || "balanced")} · scanned ${escXml(report.scannedAt)} · ${report.counts.pass} pass, ${report.counts.warn} warn, ${report.counts.fail} fail</p>${body}<hr><p>A score is evidence, not a guarantee.</p><!-- markdown source length ${md.length} --></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Aegis Trust Report — ${escXml(report.peer.brand)}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;background:#faf7f0;color:#0c2b33}code{color:#c93325}h1 span{color:${report.verdict === "BLOCK" ? "#c93325" : report.verdict === "WARN" ? "#b45309" : "#0f766e"}}</style></head><body><h1>Aegis Trust Report — ${escXml(report.peer.brand)}<br><span>${score}/100 · ${escXml(verdict)}</span></h1><p>Network ${escXml(report.peer.name)} · policy ${escXml(report.policy || "balanced")} · scanned ${escXml(report.scannedAt)} · ${report.counts.pass} pass, ${report.counts.warn} warn, ${report.counts.fail} fail</p>${body}<hr><p>A score is evidence, not a guarantee.</p><!-- markdown source length ${md.length} --></body></html>`;
 }
 
 // ---------- v3: capability grants (least privilege) ----------
@@ -1411,7 +1464,8 @@ export function buildLeaderboard(entries = []) {
   const kindRank = (e) => e.kind === "scanned" ? 3 : e.kind === "real-snapshot" ? 2 : e.kind === "demo" ? 1 : 0;
   const byKey = new Map();
   for (const e of entries) {
-    if (!e || typeof e.score !== "number" || !e.verdict) continue;
+    if (!e || typeof e.score !== "number" || !Number.isFinite(e.score)
+      || !["ALLOW", "WARN", "BLOCK"].includes(e.verdict)) continue;
     const key = identity(e);
     if (!key) continue;
     const prev = byKey.get(key);
@@ -1421,6 +1475,7 @@ export function buildLeaderboard(entries = []) {
     .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name)))
     .map((e, i) => ({ rank: i + 1, name: e.name, url: e.url || null, score: e.score,
       verdict: e.verdict, kind: e.kind || "scanned", scannedAt: e.scannedAt || null,
+      score: Math.min(100, Math.max(0, Math.round(e.score))),
       badge: badgeSvg({ score: e.score, verdict: e.verdict }) }));
   return ranked;
 }
@@ -1491,7 +1546,15 @@ export function decodeReportShare(hash) {
   if (!m) return null;
   try {
     const s = JSON.parse(b64url.dec(m[1]));
-    if (s.v !== 1 || typeof s.score !== "number" || !["ALLOW","WARN","BLOCK"].includes(s.verdict)) return null;
+    if (!s || s.v !== 1 || typeof s.score !== "number" || !Number.isFinite(s.score)
+      || !["ALLOW","WARN","BLOCK"].includes(s.verdict)) return null;
+    s.score = Math.min(100, Math.max(0, Math.round(s.score)));
+    s.peer = capText(s.peer, 200) || "Unknown peer";
+    s.policy = ["strict", "balanced", "developer"].includes(s.policy) ? s.policy : "balanced";
+    const c = asObject(s.counts);
+    s.counts = { pass: Number(c.pass) || 0, warn: Number(c.warn) || 0, fail: Number(c.fail) || 0 };
+    s.fingerprint = capText(s.fingerprint, 80) || null;
+    s.scannedAt = capText(s.scannedAt, 40);
     return s;
   } catch { return null; }
 }

@@ -28,7 +28,7 @@ import { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "
 export { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "../trust/aegis-v21.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "21.0.0";
+export const SDK_VERSION = "21.0.1";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({
@@ -74,7 +74,8 @@ function isReport(x) {
 export function createAegis(defaults = {}) {
   const base = { policy: "balanced", requireHttps: true, ...defaults };
   const registry = base.keyRegistry || (base.apiKey ? new ApiKeyRegistry() : null);
-  const METHOD_SCOPES = { scan: "scan:read", analyze: "scan:read", grant: "grant:write",
+  const METHOD_SCOPES = { scan: "scan:read", analyze: "scan:read", payload: "scan:read",
+    simulate: "scan:read", grant: "grant:write",
     policy: "policy:write", badge: "badge:write", verify: "badge:verify",
     quote: "quote:read", receipt: "receipt:write", handshake: "scan:read" };
   let lastKeyCheck = null;
@@ -261,6 +262,10 @@ export function createAegis(defaults = {}) {
   }
   /** Score deduction ledger + counterfactual repair plan for a report. */
   function explain(report) {
+    if (base.apiKey) throw Object.assign(new Error(
+      "This client has an API key, and synchronous explain() cannot verify it. "
+      + "Use an unkeyed client for offline explain, or scan via api() first."),
+      { code: "AEGIS-KEY-005" });
     if (!isReport(report)) throw badInput("Aegis.explain(report) needs a trust report.");
     return { waterfall: scoreWaterfall(report), counterfactuals: counterfactuals(report) };
   }
@@ -318,8 +323,9 @@ export function createAegis(defaults = {}) {
       "POST /v1/quote": async () => quote(payload.report ?? payload.url ?? payload, opts),
       "POST /v1/receipt": async () => receipt(payload.report ?? payload.url ?? payload, payload.decision, opts),
       "POST /v1/handshake": async () => handshake(payload.report ?? payload.url ?? payload, opts),
-      "POST /v1/simulate": async () => simulateAttack(payload.scenario),
-      "POST /v1/payload": async () => inspectPayload(payload.text ?? payload.payload ?? payload, payload.direction === "outbound" ? "outbound" : "inbound"),
+      "POST /v1/simulate": async () => { await authorize("simulate", null); return simulateAttack(payload.scenario); },
+      "POST /v1/payload": async () => { await authorize("payload", null);
+        return inspectPayload(payload.text ?? payload.payload ?? payload, payload.direction === "outbound" ? "outbound" : "inbound"); },
     };
     if (!routes[route])
       throw Object.assign(new Error(`Unknown endpoint "${route}". Known: ${Object.keys(routes).join(", ")}`),
@@ -336,7 +342,18 @@ export function createAegis(defaults = {}) {
     policies: POLICIES, findingIds: FINDING_IDS, errorCodes: ERROR_CODES,
     realPeers: REAL_PEERS, attackScenarios: ATTACK_SCENARIOS,
     analyze, scan, grant, policy, badge, verify, quote, receipt, handshake, api,
-    inspectInbound, inspectOutbound, inspectPayload, redactSecrets,
+    // Synchronous inspectors cannot verify a configured key (async hash):
+    // keyed clients must use api("POST /v1/payload", …) which authorizes.
+    inspectInbound: (t) => { if (base.apiKey) throw Object.assign(new Error(
+      'Keyed client: use await client.api("POST /v1/payload", { text, direction }) so the key is checked.'),
+      { code: "AEGIS-KEY-005" }); return inspectInbound(t); },
+    inspectOutbound: (t) => { if (base.apiKey) throw Object.assign(new Error(
+      'Keyed client: use await client.api("POST /v1/payload", { text, direction: "outbound" }) so the key is checked.'),
+      { code: "AEGIS-KEY-005" }); return inspectOutbound(t); },
+    inspectPayload: (t, d) => { if (base.apiKey) throw Object.assign(new Error(
+      'Keyed client: use await client.api("POST /v1/payload", { text, direction }) so the key is checked.'),
+      { code: "AEGIS-KEY-005" }); return inspectPayload(t, d); },
+    redactSecrets,
     sign, verifySigned, explain, benchmark: BENCHMARK_SNAPSHOT,
     keyScopes: KEY_SCOPES, keyRegistry: registry,
     get lastKeyCheck() { return lastKeyCheck; },

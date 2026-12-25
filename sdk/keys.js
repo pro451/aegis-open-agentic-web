@@ -127,7 +127,10 @@ export class ApiKeyRegistry {
     return found;
   }
   async rotate(idOrPrefix) {
-    const old = this.list().find((r) => r.id === idOrPrefix || r.prefix === idOrPrefix);
+    const records = this.list();
+    let old = records.find((r) => r.id === idOrPrefix) || null;
+    if (!old) { const byPrefix = records.filter((r) => r.prefix === idOrPrefix);
+      if (byPrefix.length === 1) old = byPrefix[0]; }
     if (!old) return null;
     this.revoke(old.id);
     return this.create({ mode: old.mode, label: old.label, scopes: old.scopes,

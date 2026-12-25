@@ -166,7 +166,7 @@ async function renderBadge(report) {
 function renderHistory() {
   const list = $("#history-list"); if (!list) return;
   if (!history.length) { list.innerHTML = `<div class="empty-state">The ledger is blank. Run the live demo or the 60-second story, and every peer you inspect will be filed here.</div>`; }
-  else list.innerHTML = history.map((h, i) => `<div class="history-item"><span class="verdict ${h.report.verdict}">${icon(h.report.verdict === "BLOCK" ? "ban" : h.report.verdict === "WARN" ? "alert" : "shield-check")}${h.report.score} ${h.report.verdict}</span><div><b>${esc(h.report.peer.brand)}</b><small>${esc(h.scannedAt.slice(0,19).replace("T"," "))} UTC · ${esc(h.policy)} policy</small></div><button class="ghost" data-history="${i}">Re-open</button></div>`).join("");
+  else list.innerHTML = history.map((h, i) => `<div class="history-item"><span class="verdict ${esc(h.report.verdict)}">${icon(h.report.verdict === "BLOCK" ? "ban" : h.report.verdict === "WARN" ? "alert" : "shield-check")}${esc(h.report.score)} ${esc(h.report.verdict)}</span><div><b>${esc(h.report.peer.brand)}</b><small>${esc(h.scannedAt.slice(0,19).replace("T"," "))} UTC · ${esc(h.policy)} policy</small></div><button class="ghost" data-history="${i}">Re-open</button></div>`).join("");
   list.querySelectorAll("[data-history]").forEach((b) => b.addEventListener("click", () => renderReport(history[Number(b.dataset.history)].report)));
   // Compare pickers: one entry per distinct result (latest scan wins), with
   // the scan time in the label — re-running the demo must not list the same
@@ -179,7 +179,7 @@ function renderHistory() {
   });
   for (const sel of ["#compare-a", "#compare-b"]) {
     const el = $(sel); const cur = el.value;
-    el.innerHTML = distinct.map(({ h, i }) => `<option value="${i}">${esc(h.report.peer.brand)} — ${h.report.score} ${h.report.verdict} · ${esc(h.scannedAt.slice(11,19))} UTC</option>`).join("");
+    el.innerHTML = distinct.map(({ h, i }) => `<option value="${i}">${esc(h.report.peer.brand)} — ${esc(h.report.score)} ${esc(h.report.verdict)} · ${esc(h.scannedAt.slice(11,19))} UTC</option>`).join("");
     if (cur && distinct.some(({ i }) => String(i) === cur)) el.value = cur;
   }
   if (distinct.length > 1 && $("#compare-a").value === $("#compare-b").value)
@@ -516,7 +516,7 @@ function renderTrustGraph() {
       : `<text x="${n.x}" y="${n.labelNameY}" text-anchor="middle" class="graph-label" fill="#0c2b33" font-size="13" font-weight="700">${esc(label)}</text>
     <text x="${n.x}" y="${n.labelSubY}" text-anchor="middle" class="graph-label" fill="${n.color}" font-size="12">${esc(n.sub)}</text>`}</g>`;
   }).join("");
-  el.innerHTML = `<svg viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" aria-label="Trust graph: ${g.edges.map((e) => `${e.to} ${e.label}`).join(", ")}">${edges}${nodes}</svg>`;
+  el.innerHTML = `<svg viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" aria-label="Trust graph: ${esc(g.edges.map((e) => `${e.to} ${e.label}`).join(", "))}">${edges}${nodes}</svg>`;
 }
 renderTrustGraph();
 let _graphResize; window.addEventListener("resize", () => { clearTimeout(_graphResize); _graphResize = setTimeout(renderTrustGraph, 180); });
@@ -767,7 +767,7 @@ function renderLeaderboard() {
     <tr><th>#</th><th>Peer</th><th class="lb-kind">Kind</th><th>Score</th><th>Verdict</th><th class="lb-badge-col">Badge</th><th class="lb-asof">As of</th></tr>
     ${ranked.map((r) => `<tr><td>${r.rank}</td><td class="lb-peer"><b>${esc(r.name)}</b>${r.url ? `<br><small>${esc(r.url)}</small>` : ""}<small class="lb-meta">${esc(r.kind)} · ${esc(String(r.scannedAt || "").slice(0, 10))}</small></td>
       <td class="lb-kind">${esc(r.kind)}</td><td class="lb-score"><b>${r.score}</b>/100</td>
-      <td><span class="verdict ${r.verdict}">${icon(r.verdict === "BLOCK" ? "ban" : r.verdict === "WARN" ? "alert" : "shield-check")}${r.verdict}</span></td>
+      <td><span class="verdict ${esc(r.verdict)}">${icon(r.verdict === "BLOCK" ? "ban" : r.verdict === "WARN" ? "alert" : "shield-check")}${esc(r.verdict)}</span></td>
       <td class="lb-badge lb-badge-col">${r.badge}</td><td class="lb-asof nowrap">${esc(String(r.scannedAt || "").slice(0, 10))}</td></tr>`).join("")}
     </table></div>
     <p class="muted">Real-peer rows are the 2026-12-24 verified snapshot until you re-scan them live above;

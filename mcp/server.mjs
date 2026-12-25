@@ -11,6 +11,7 @@
 // package is published on npm as aegis-trust-firewall. Run it with:
 //   npx -y aegis-trust-firewall
 import { createInterface } from "node:readline";
+import { lookup } from "node:dns/promises";
 import { pathToFileURL } from "node:url";
 import {
   AEGIS_VERSION, POLICIES, analyzePeer, fetchPeer, normalizePeerUrl,
@@ -52,32 +53,81 @@ function policyOf(args) {
 }
 
 // SSRF guard: an agent asking Aegis to scan a URL must not turn the local
-// server into a probe of the user's LAN/metadata endpoints. Hostname
-// literals in private/reserved ranges are refused outright; DNS rebinding
-// to a private address is a documented residual risk (see mcp/README.md).
-export function assertPublicPeerUrl(rawUrl) {
-  const { baseUrl, origin } = normalizePeerUrl(rawUrl);
-  const u = new URL(baseUrl);
-  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  const loopback = host === "localhost" || host === "::1" || /^127\./.test(host);
-  if (loopback && allowLoopback()) return { baseUrl, origin };
+// server into a probe of the user's LAN/metadata endpoints. The guard runs
+// on EVERY hop (peer base, manifest, the manifest's network pointer, each
+// redirect — redirects are manual here) and on DNS answers for the peer
+// host. Residual risk: DNS rebinding between lookup and connect (TOCTOU)
+// cannot be fully closed without pinning the socket; see mcp/README.md.
+function isPrivateV4(host) {
+  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const [a, b, c] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  return a === 0 || a === 10 || a === 127 || a >= 224
+    || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254)
+    || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
+    || (a === 192 && b === 0 && c === 0) || (a === 192 && b === 0 && c === 2)
+    || (a === 192 && b === 88 && c === 99) || (a === 198 && (b === 18 || b === 19))
+    || (a === 198 && b === 51 && c === 100) || (a === 203 && b === 0 && c === 113);
+}
+function expandV6(host) {
+  let h = host.toLowerCase();
+  const v4 = h.match(/(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4) { const o = v4[1].split(".").map(Number);
+    h = h.slice(0, -v4[1].length) + ((o[0] << 8) | o[1]).toString(16) + ":" + ((o[2] << 8) | o[3]).toString(16); }
+  const [left, right] = h.split("::");
+  const L = left ? left.split(":").filter(Boolean) : [];
+  const R = right ? right.split(":").filter(Boolean) : [];
+  if (!h.includes("::") && L.length !== 8) return null;
+  const groups = [...L, ...Array(Math.max(0, 8 - L.length - R.length)).fill("0"), ...R];
+  return groups.length === 8 ? groups.map((g) => parseInt(g, 16)) : null;
+}
+export function isPrivateHost(rawHost) {
+  const host = String(rawHost || "").toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (!host || host === "localhost" || host.endsWith(".localhost")
+    || host.endsWith(".local") || host.endsWith(".internal")) return true;
+  if (isPrivateV4(host)) return true;
+  if (host.includes(":")) {
+    const g = expandV6(host);
+    if (!g) return true; // unparseable IPv6 literal: fail closed
+    const embeddedV4 = [g[6] >> 8, g[6] & 255, g[7] >> 8, g[7] & 255].join(".");
+    if (g.every((x) => x === 0)) return true;                       // ::
+    if (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) return true; // ::1
+    if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return isPrivateV4(embeddedV4);
+    if (g.slice(0, 6).every((x) => x === 0)) return isPrivateV4(embeddedV4); // v4-compatible
+    if ((g[0] & 0xffc0) === 0xfe80) return true;                    // fe80::/10 link-local
+    if ((g[0] & 0xfe00) === 0xfc00) return true;                    // fc00::/7 unique-local
+    if ((g[0] & 0xff00) === 0xff00) return true;                    // multicast
+    if (g[0] === 0x2001 && g[1] === 0x0db8) return true;            // documentation
+    if (g[0] === 0x0100 && g[1] === 0 && g[2] === 0 && g[3] === 0) return true; // discard
+    if (g[0] === 0x0064 && g[1] === 0xff9b) return isPrivateV4(embeddedV4); // NAT64 embed
+  }
+  return false;
+}
+export function assertPublicUrl(rawUrl, label = "peer") {
+  const u = new URL(rawUrl);
+  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  const loopback = host === "localhost" || host.endsWith(".localhost")
+    || host === "::1" || /^127\./.test(host);
+  if (loopback && allowLoopback()) return u.href;
   if (u.protocol !== "https:")
     throw fail("Only https peer URLs are scanned (loopback http needs AEGIS_MCP_ALLOW_LOOPBACK=1).", "insecure-origin");
-  const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  const privateV4 = v4 && (() => {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127) || a >= 224;
-  })();
-  const privateV6 = host.includes(":") &&
-    (host === "::1" || host.startsWith("fe8") || host.startsWith("fe9") ||
-     host.startsWith("fea") || host.startsWith("feb") ||
-     host.startsWith("fc") || host.startsWith("fd") || host.startsWith("::ffff:127.") ||
-     host.startsWith("::ffff:10.") || host.startsWith("::ffff:192.168."));
-  if (loopback || privateV4 || privateV6 || host.endsWith(".local") || host.endsWith(".internal"))
-    throw fail(`Refusing to scan private/loopback host "${host}".`, "private-host");
+  if (isPrivateHost(host))
+    throw fail(`Refusing to scan private/loopback host "${host}" (${label}).`, "private-host");
+  return u.href;
+}
+export function assertPublicPeerUrl(rawUrl) {
+  const { baseUrl, origin } = normalizePeerUrl(rawUrl);
+  assertPublicUrl(baseUrl, "peer origin");
   return { baseUrl, origin };
+}
+async function assertDnsPublic(hostname) {
+  const host = hostname.replace(/^\[|\]$/g, "");
+  if (isPrivateHost(host) || /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(":")) return;
+  try {
+    const answers = await lookup(host, { all: true, verbatim: true });
+    if (answers.some((a) => isPrivateHost(a.address)))
+      throw fail(`Refusing to scan "${host}": DNS resolves to a private address.`, "private-host");
+  } catch (e) { if (e?.code === "private-host") throw e; /* fetch will surface DNS errors */ }
 }
 
 function summarize(report, extra = {}) {
@@ -189,9 +239,11 @@ export async function callTool(name, args = {}, deps = {}) {
     case "aegis_scan_peer": {
       if (typeof args.url !== "string" || !args.url.trim()) throw fail("url is required.");
       const { baseUrl, origin } = assertPublicPeerUrl(args.url.trim());
+      if (!deps.fetchFn && !allowLoopback()) await assertDnsPublic(new URL(baseUrl).hostname);
       const fetched = await fetchPeer(baseUrl, deps.fetchFn || fetch, {
         requireHttps: !allowLoopback(), timeoutMs: FETCH_TIMEOUT_MS,
-        maxBytes: MAX_INPUT_BYTES,
+        maxBytes: MAX_INPUT_BYTES, manualRedirects: true,
+        assertUrl: (url, label) => assertPublicUrl(url, label),
       });
       const report = analyzePeer(fetched.manifest, fetched.network,
         { policy: policyOf(args), origin, corsAllowOrigin: fetched.corsAllowOrigin });
