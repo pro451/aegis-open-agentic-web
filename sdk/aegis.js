@@ -24,9 +24,11 @@ import { generateSigningKey, signTrustReport, verifySignedAttestation, signingSu
 export { generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport,
   scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
 export { ApiKeyRegistry, parseApiKey, generateApiKey, hashApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
+import { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "../trust/aegis-v21.js";
+export { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "../trust/aegis-v21.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "20.0.0";
+export const SDK_VERSION = "21.0.0";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({
@@ -317,6 +319,7 @@ export function createAegis(defaults = {}) {
       "POST /v1/receipt": async () => receipt(payload.report ?? payload.url ?? payload, payload.decision, opts),
       "POST /v1/handshake": async () => handshake(payload.report ?? payload.url ?? payload, opts),
       "POST /v1/simulate": async () => simulateAttack(payload.scenario),
+      "POST /v1/payload": async () => inspectPayload(payload.text ?? payload.payload ?? payload, payload.direction === "outbound" ? "outbound" : "inbound"),
     };
     if (!routes[route])
       throw Object.assign(new Error(`Unknown endpoint "${route}". Known: ${Object.keys(routes).join(", ")}`),
@@ -333,6 +336,7 @@ export function createAegis(defaults = {}) {
     policies: POLICIES, findingIds: FINDING_IDS, errorCodes: ERROR_CODES,
     realPeers: REAL_PEERS, attackScenarios: ATTACK_SCENARIOS,
     analyze, scan, grant, policy, badge, verify, quote, receipt, handshake, api,
+    inspectInbound, inspectOutbound, inspectPayload, redactSecrets,
     sign, verifySigned, explain, benchmark: BENCHMARK_SNAPSHOT,
     keyScopes: KEY_SCOPES, keyRegistry: registry,
     get lastKeyCheck() { return lastKeyCheck; },

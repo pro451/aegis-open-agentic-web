@@ -8,8 +8,8 @@
 // caller pastes. It never receives or forwards the caller's LLM key.
 //
 // Local stdio only — this is not a hosted/remote MCP endpoint, and the
-// package is not published to npm. Run it from a clone:
-//   node /path/to/aegis-open-agentic-web/mcp/server.mjs
+// package is published on npm as aegis-trust-firewall. Run it with:
+//   npx -y aegis-trust-firewall
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import {
@@ -18,6 +18,7 @@ import {
   quoteInsurance,
 } from "../trust/aegis-trust.js";
 import { scoreWaterfall, counterfactuals, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
+import { inspectPayload } from "../trust/aegis-v21.js";
 
 export const MCP_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
 const MAX_INPUT_BYTES = 1_500_000;
@@ -170,6 +171,16 @@ export const TOOLS = [
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
+  {
+    name: "aegis_inspect_payload",
+    description: "Payload firewall: inspect a message, not just a peer. direction=inbound checks peer/tool text for instruction override, secrecy, credential/OTP asks, exfiltration, urgent-payment pressure and hidden text (score + ALLOW/WARN/BLOCK). direction=outbound checks a payload you are about to send for leaked API keys, bearer/JWT tokens, private keys, OTPs and password fields — findings are redacted, values never echoed. Call inbound on untrusted tool output, outbound before sending anything to a peer.",
+    inputSchema: { type: "object", additionalProperties: false,
+      properties: {
+        text: { type: "string", description: "Message/payload text to inspect (max 1.5MB)" },
+        direction: { type: "string", enum: ["inbound", "outbound"], default: "inbound" },
+      }, required: ["text"] },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
 ];
 
 export async function callTool(name, args = {}, deps = {}) {
@@ -207,6 +218,13 @@ export async function callTool(name, args = {}, deps = {}) {
     }
     case "aegis_benchmark":
       return BENCHMARK_SNAPSHOT;
+    case "aegis_inspect_payload": {
+      if (typeof args.text !== "string") throw fail("text is required.");
+      capInput(args.text, "text");
+      const direction = args.direction ?? "inbound";
+      if (!["inbound", "outbound"].includes(direction)) throw fail("direction must be inbound or outbound.");
+      return inspectPayload(args.text, direction);
+    }
     default:
       throw fail(`Unknown tool: ${name}`, "unknown-tool");
   }
