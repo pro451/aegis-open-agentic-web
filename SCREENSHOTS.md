@@ -74,3 +74,8 @@ Gallery order v10: 1, 2, 16, 15, 3, 17, 7, 11.
 | 24 | Evidence bundle | Badge panel -> evidence bundle, open file | "The whole case in one file." |
 | 25 | Installed PWA offline | Install, airplane mode, run demo | "Offline demo: stamp first, connect second." |
 Gallery order v11: 1, 21, 2, 22, 23, 16, 17, 7.
+
+## v16 gallery (2026-12-25, Playwright Firefox, local build)
+- `aegis-v16-gallery/01-desktop-hero.png` — verdict-first hero, Judge mode CTA above fold (1440×1000)
+- `aegis-v16-gallery/02-phone-hero-390.png` — Judge mode CTA above fold at 390×844
+- `aegis-v16-gallery/03-desktop-adopt.png` — adoption kit + impact ledger with live-computed default
