@@ -5,24 +5,33 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aegis API — reference</title>
-<meta name="description" content="Aegis client-side SDK, widget, playground and OpenAPI reference. No server, no API key: computation runs in the caller's browser.">
+<meta name="description" content="Aegis client-side SDK, widget, playground and OpenAPI reference. No server, no API key required: computation runs in the caller's browser.">
 <meta name="theme-color" content="#f6f1e5">
+<link rel="canonical" href="https://pro451.github.io/aegis-open-agentic-web/api.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aegis">
+<meta property="og:title" content="Aegis API — the API is the SDK">
+<meta property="og:description" content="Client-side SDK, widget, playground and OpenAPI reference. No server, no API key required.">
+<meta property="og:url" content="https://pro451.github.io/aegis-open-agentic-web/api.html">
+<meta property="og:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css?v=12">
+<link rel="stylesheet" href="./styles.css?v=13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
+<a class="skip" href="#main">Skip to API reference</a>
 <header class="topbar">
   <div class="brand"><div><strong>AEGIS</strong><span>API reference · Vol. I, No. 009</span></div></div>
   <nav aria-label="Site">
-    <a href="./index.html"><span class="nav-label">Workbench</span></a>
-    <a href="./index.html#api-panel"><span class="nav-label">Playground</span></a>
-    <a href="./openapi.json"><span class="nav-label">OpenAPI</span></a>
-    <a href="https://github.com/pro451/aegis-open-agentic-web"><span class="nav-label">GitHub</span></a>
+    <a href="./index.html"><span>Workbench</span></a>
+    <a href="./index.html#api-panel"><span>Playground</span></a>
+    <a href="./openapi.json"><span>OpenAPI</span></a>
+    <a href="https://github.com/pro451/aegis-open-agentic-web"><span>GitHub</span></a>
   </nav>
 </header>
 <div class="dateline"><span>Doha — Open Agentic Web</span><span class="folio">API Reference</span><span>25.2854° N, 51.5310° E</span></div>
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="hero">
     <p class="eyebrow">Client-side API · No server · No key</p>
     <h1>The API is<br><span>the SDK.</span></h1>
@@ -122,6 +131,7 @@ const quote = await Aegis.quote(report, { grant }); // illustrative risk price</
     <div class="table-wrap"><table class="endpoint-table">
       <thead><tr><th>Version</th><th>Change</th></tr></thead>
       <tbody>
+        <tr><td>13.0.0</td><td>Signed attestations (<code>Aegis.sign()</code> / <code>verifySigned()</code>, Ed25519/ECDSA WebCrypto, public JWK export), score explainability (<code>Aegis.explain()</code>: deduction waterfall + counterfactual repairs), benchmark ledger snapshot (<code>Aegis.benchmark</code>).</td></tr>
         <tr><td>12.0.0</td><td>Sixteen checks: identity/lookalike, model impersonation, silent retention, unscoped webhook, excessive context claims; malformed-artifact fuzz hardening.</td></tr>
         <tr><td>11.0.0</td><td>60-second story mode, peer diff with winner stamp, policy builder, evidence bundle, installable offline PWA.</td></tr>
         <tr><td>10.0.0</td><td>Attack library, timeline scrubber, shareable report links, print certificate, relative-URL fix, a11y/perf pass.</td></tr>
@@ -131,7 +141,7 @@ const quote = await Aegis.quote(report, { grant }); // illustrative risk price</
       </tbody>
     </table></div>
     <p class="muted">Honest limits: heuristic detection, not proof. A hash records a decision;
-    it is not a publisher signature. The risk quote is illustrative. A score is evidence,
+    a signature proves who signed the claims, not that the peer is safe. The risk quote is illustrative. A score is evidence,
     not a guarantee — re-scan after peer changes.</p>
   </section>
   <section class="panel" id="api-keys">
@@ -145,7 +155,11 @@ const quote = await Aegis.quote(report, { grant }); // illustrative risk price</
     <code>badge:verify</code>, <code>quote:read</code>, <code>receipt:write</code>.
     The SDK enforces format, hash, revocation, expiry, per-method scope, a per-key
     token-bucket rate limit (429-style <code>AEGIS-KEY-007</code>) and usage counting.
-    Test keys scan demo/offline data only; live keys scan real peers.</p>
+    Test keys scan demo/offline data only; live keys scan real peers. On a keyed
+    client every fetching method is authorized once (scope + test-key rule), and
+    offline analysis goes through <code>Aegis.api("POST /v1/analyze", …)</code> —
+    synchronous <code>analyze()</code> refuses on a keyed client rather than
+    skipping verification it cannot perform.</p>
     <p><b>Not the same as a BYOK provider key.</b> A provider key pays for your LLM and
     goes only to your chosen router. An Aegis key names your app and its scopes, and is
     never sent to a peer. <b>Honesty:</b> client-generated keys are identity/scoping for

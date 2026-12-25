@@ -17,6 +17,9 @@
 <meta property="og:description" content="100 ALLOW vs 0 BLOCK: inspect, price, scope and revoke trust in a peer agent site before your agent connects. Runs in your browser, no key needed.">
 <meta property="og:url" content="https://pro451.github.io/aegis-open-agentic-web/">
 <meta property="og:image" content="https://pro451.github.io/aegis-open-agentic-web/og-image.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Aegis inspection certificates: Harbor Library 100 ALLOW versus TotallySafe Deals 0 BLOCK">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
@@ -30,9 +33,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aegis">
-<link rel="stylesheet" href="./styles.css?v=12">
+<link rel="stylesheet" href="./styles.css?v=13">
+<link rel="modulepreload" href="./trust/aegis-trust.js">
+<link rel="modulepreload" href="./trust/aegis-v11.js">
+<link rel="modulepreload" href="./trust/aegis-v13.js">
+<link rel="modulepreload" href="./sdk/playground.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=12"></script>
+<script type="module" src="./site.js?v=13"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -98,14 +105,14 @@
 </header>
 <div class="dateline"><span>Doha — Open Agentic Web</span><span class="folio">Inspection No. 001 · Vol. I</span><span>25.2854° N, 51.5310° E</span></div>
 <nav class="subnav" aria-label="Sections">
-  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#story-panel">Story</a><a href="#policy-builder-panel">Policy builder</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
+  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#explain-panel">Explain</a><a href="#benchmark-panel">Benchmark</a><a href="#story-panel">Story</a><a href="#policy-builder-panel">Policy builder</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
   <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Trust graph</a>
   <a href="#leaderboard-panel">Leaderboard</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
   <a href="#api-panel">API</a>
   <a href="#conformance-panel">Self-check</a>
 </nav>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="hero" id="hero">
     <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Field guide to peer-agent trust · Printed in your browser · No key required</p>
     <div class="hero-grid"><div>
@@ -116,12 +123,12 @@
     </div>
     <aside class="marginalia" aria-label="Editor's notes">
       <svg class="compass" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#0d5c63"/><circle cx="50" cy="50" r="34" fill="none" stroke="#0d5c63" stroke-dasharray="2 4"/><path d="M50 6 L56 44 L94 50 L56 56 L50 94 L44 56 L6 50 L44 44 Z" fill="none" stroke="#14262b"/><path d="M50 6 L56 44 L50 50 L44 44 Z" fill="#b3311f"/><text x="50" y="20" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#14262b">N</text></svg>
-      <h4>From the inspector&rsquo;s notebook</h4>
+      <h2>From the inspector&rsquo;s notebook</h2>
       <p>Trust is not a vibe. It is a manifest, a network definition, and whatever the peer can persuade your model to do next.</p>
       <p>Every verdict on this page is computed locally, from published artifacts, with the evidence left in the margin.</p>
       <p class="hand">stamp first, connect second —</p>
     </aside></div>
-    <p class="hero-choice">Sixty seconds, two ways in: <b>run the demo</b>, or <b>hear the story</b>. Both work on this phone, no key.</p>
+    <p class="hero-choice">Sixty seconds, two ways in: <b>run the demo</b>, or <b>hear the story</b>. Both work right here in your browser, no key.</p>
     <div class="hero-actions">
       <button id="btn-compare" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo — safe vs malicious</button>
       <button id="btn-story" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>The 60-second story</button>
@@ -183,9 +190,9 @@
         <code>peers/malicious-peer/agent-manifest.json</code>
       </button>
     </div>
-    <h3>Scan a real peer <span class="muted">— contributed agentic websites, re-verified live 2026-12-24</span></h3>
+    <h3>Scan a real peer <span class="muted">— contributed agentic websites, re-verified live 2026-12-25</span></h3>
     <p class="muted">These are real sites from the official contributed list. Aegis fetched their manifests on
-    2026-12-24 and all three scored <b>100 ALLOW</b> (CORS <code>*</code>) — a dated snapshot, not a guarantee.
+    2026-12-24, re-verified live 2026-12-25, and all three scored <b>100 ALLOW</b> (CORS <code>*</code>) — a dated snapshot, not a guarantee.
     One click re-scans the live artifacts now; you still get the consent card naming the exact origin first.
     If a peer has changed or blocks CORS, Aegis says so honestly and offers paste mode.</p>
     <div class="peer-grid" id="real-peers"></div>
@@ -250,6 +257,21 @@
       </div>
       <small class="muted">SHA-256 over what was inspected and decided. A receipt records a decision — it is not a publisher signature and not a safety guarantee.</small>
     </div>
+  </section>
+
+
+  <section class="panel hidden" id="explain-panel">
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scale"/></svg>Why this score <span class="muted">— deduction ledger &amp; fix simulator</span></h2>
+    <p class="muted">No black box: the score starts at 100 and every deduction is filed below in size order.
+    Tick a fix to see the counterfactual — what the score and verdict <em>would</em> become if that finding
+    were repaired and nothing else changed. Gains hidden behind the 0 floor honestly show +0 until enough
+    fixes land together.</p>
+    <div id="explain-waterfall"></div>
+    <h3>Fix simulator <span class="muted">— tick findings to project the repair</span></h3>
+    <div id="explain-fixes"></div>
+    <div id="explain-projection" class="status" role="status" aria-live="polite"></div>
+    <h3>Best-first repair plan</h3>
+    <div id="explain-plan"></div>
   </section>
 
   <section class="panel hidden" id="compare-panel">
@@ -386,11 +408,32 @@
       <button id="btn-download-badge" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download badge SVG</button>
       <button id="btn-report-md" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.md)</button>
       <button id="btn-share-report" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>Copy shareable report link</button>
+      <span id="share-status" class="muted" role="status" aria-live="polite"></span>
       <button id="btn-print-report" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>Print certificate (PDF)</button>
       <button id="btn-evidence-bundle" class="primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg>Download evidence bundle (.html)</button>
       <button id="btn-evidence-json" class="ghost" type="button">Evidence bundle (.json)</button>
       <button id="btn-report-html" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.html)</button>
     </div>
+
+    <h3>Signed attestation <span class="muted">— WebCrypto signature, not just a hash</span></h3>
+    <p class="muted">Generate a signing key in this tab (Ed25519 where supported, ECDSA P-256 otherwise),
+    sign this report, and anyone can verify the exact claims against the public key. The private key never
+    leaves this tab's memory and is never stored. A valid signature proves who signed — publish the public
+    key somewhere trustworthy — it does not prove the peer is safe.</p>
+    <div class="row wrap">
+      <button id="btn-sign-key" class="ghost" type="button">Generate signing key</button>
+      <button id="btn-sign-report" class="primary" type="button">Sign this report</button>
+      <button id="btn-verify-signed" class="ghost" type="button">Verify signature</button>
+      <button id="btn-tamper-signed" class="ghost" type="button">Tamper demo: edit score, then verify</button>
+    </div>
+    <div id="sign-status" class="status hidden" role="status" aria-live="polite"></div>
+    <label class="field">Signed attestation JSON<textarea id="signed-json" rows="7" placeholder="Sign the current report to file a signed attestation here."></textarea></label>
+    <div class="row wrap">
+      <button id="btn-copy-signed" class="ghost" type="button">Copy signed JSON</button>
+      <button id="btn-copy-pubkey" class="ghost" type="button">Copy public key (JWK)</button>
+      <button id="btn-download-signed" class="ghost" type="button">Download signed attestation</button>
+    </div>
+
     <h3>Verify a trust attestation</h3>
     <p class="muted">Paste any Aegis attestation JSON (or use the one above) and verify its hash integrity. Edit the score and watch verification fail.</p>
     <label class="field">Attestation JSON to verify<textarea id="verify-json" rows="6" placeholder='{"type":"aegis-trust-attestation/v1", …}'></textarea></label>
@@ -432,6 +475,22 @@
     <div id="history-status" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
+
+  <section class="panel lazy" id="benchmark-panel">
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg>Benchmark ledger <span class="muted">— labeled corpus, printed with its caveats</span></h2>
+    <p class="muted">Every detector claim on this page can be checked against a labeled adversarial corpus:
+    benign, borderline and malicious mutations of the demo peer, each naming the check that must answer.
+    A test re-runs the corpus and asserts the numbers below still match — the ledger cannot drift from
+    the detector. It is a <b>self-authored regression benchmark</b>, not an independent evaluation:
+    perfect scores mean no labeled case regressed, never field accuracy.</p>
+    <div id="benchmark-summary"></div>
+    <h3>Check coverage matrix</h3>
+    <div id="benchmark-coverage"></div>
+    <h3>Real-peer snapshot</h3>
+    <div id="benchmark-real"></div>
+    <div id="benchmark-caveats"></div>
+  </section>
+
   <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading"><span class="step">04</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>Ask aegis_guardian <span class="muted">— the real agent network, on your key</span></h2>
     <p>This chat runs the published <code>aegis</code> network (front agent <code>aegis_guardian</code> + four specialists)
@@ -441,7 +500,7 @@
     the settings below — never to a peer site. You confirm anything irreversible (issuing a receipt) before it happens,
     and a new peer origin needs your consent before Aegis fetches it. Use a low-spending-limit key; delete the saved
     setup and close the tab when done. The workbench above needs no key at all.</p>
-    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the workbench above.</p>
+    <p id="assistant-status" role="status">The assistant loads as you approach this section. You can use the workbench above without it, and it needs no key.</p>
     <details class="paste" id="byok-helper">
       <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>BYOK helper — provider presets, test your key, forget it</summary>
       <p class="muted">Optional pre-flight for the assistant settings below. This panel never stores your key:
@@ -565,16 +624,16 @@
 <footer>
 <p><strong style="font-family:var(--serif);font-size:20px">Aegis</strong> — an open-source trust layer for the open agentic web. Demo peers are fictional. A score is evidence, not a guarantee.</p>
 <div class="colophon">
-<div><h5>Colophon</h5><p>Set in Georgia &amp; system sans, with mono for machine truth. Printed on digital paper in Doha. No gradients were harmed; several were removed.</p></div>
-<div class="errata"><h5>Errata &amp; honest limits</h5><p>Heuristic detection, not proof. A hash records a decision; it is not a publisher signature. The risk quote is illustrative. Real-peer scores are a dated snapshot.</p></div>
-<div><h5>Receipt stub</h5><p>Inspection No. 001 · Vol. I<br><a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE</a></p><div class="barcode" aria-hidden="true"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i></div></div>
+<div><h2>Colophon</h2><p>Set in Georgia &amp; system sans, with mono for machine truth. Printed on digital paper in Doha. No gradients were harmed; several were removed.</p></div>
+<div class="errata"><h2>Errata &amp; honest limits</h2><p>Heuristic detection, not proof. A hash records a decision; it is not a publisher signature. The risk quote is illustrative. Real-peer scores are a dated snapshot.</p></div>
+<div><h2>Receipt stub</h2><p>Inspection No. 001 · Vol. I<br><a href="https://github.com/pro451/aegis-open-agentic-web">GitHub</a> · <a href="./README.md">README</a> · <a href="./LICENSE">MIT license</a> · <a href="./NOTICE">NOTICE</a></p><div class="barcode" aria-hidden="true"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i></div></div>
 </div></footer>
 
 <nav class="mobile-bar" aria-label="Quick actions">
   <a href="#scan-panel">Inspect</a><a href="#api-panel">API</a><a href="#assistant">Assistant</a>
 </nav>
-<dialog id="consent-dialog">
-  <h3>Consent to contact a peer origin?</h3>
+<dialog id="consent-dialog" aria-labelledby="consent-title">
+  <h3 id="consent-title">Consent to contact a peer origin?</h3>
   <p id="consent-text"></p>
   <div class="row">
     <button id="consent-yes" class="primary">Allow this one scan</button>
@@ -597,7 +656,7 @@
   <button id="keys-close" class="primary">Close</button>
 </dialog>
 
-<div id="story-bar" class="tour-bar story-bar hidden" role="dialog" aria-label="60-second story" aria-live="polite">
+<div id="story-bar" class="tour-bar story-bar hidden" role="region" aria-label="60-second story" aria-live="polite">
   <div class="tour-text"><p class="story-kicker">The 60-second story</p><b id="story-title"></b><span id="story-caption"></span><small id="story-progress" class="muted"></small>
   <div class="tour-progress-track"><div id="story-progress-bar" class="tour-progress-bar"></div></div></div>
   <div class="row">
@@ -608,7 +667,7 @@
   </div>
 </div>
 
-<div id="tour-bar" class="tour-bar hidden" role="dialog" aria-label="Judge tour" aria-live="polite">
+<div id="tour-bar" class="tour-bar hidden" role="region" aria-label="Judge tour" aria-live="polite">
   <div class="tour-text"><b id="tour-title"></b><span id="tour-caption"></span><small id="tour-progress" class="muted"></small>
   <div class="tour-progress-track"><div id="tour-progress-bar" class="tour-progress-bar"></div></div></div>
   <div class="row">
@@ -619,7 +678,7 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=12"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=12"></script>
+<script type="module" src="./app.js?v=13"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=13"></script>
 </body>
 </html>
