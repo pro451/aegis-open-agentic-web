@@ -31,10 +31,14 @@ to scan first, respect BLOCK, and stay inside the grant.
 
 ## Install (honest version)
 
-This package is publish-ready as `aegis-mcp` (root `package.json`) but
-**not published to npm yet** — after publish it will be `npx -y aegis-mcp`.
-Until then clone the repo and point your client at the file. Node ≥ 18, zero
-dependencies, nothing to `npm install`.
+npm package: `aegis-trust-firewall` (bin `aegis-mcp`):
+
+```bash
+npx -y aegis-trust-firewall
+```
+
+Or clone the repo and point your client at the file. Node ≥ 18, zero
+dependencies.
 
 ```bash
 git clone https://github.com/pro451/aegis-open-agentic-web.git

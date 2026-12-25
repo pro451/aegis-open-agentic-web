@@ -1,1 +1,58 @@
-{"author":"pro451","bin":{"aegis-mcp":"mcp/server.mjs"},"bugs":{"url":"https://github.com/pro451/aegis-open-agentic-web/issues"},"description":"Aegis trust firewall MCP server and SDK: AI agents inspect peer agent sites before connecting (16 checks, ALLOW/WARN/BLOCK). Local stdio, dependency-free, no API key.","engines":{"node":">=18"},"exports":{".":"./sdk/aegis.js","./mcp":"./mcp/server.mjs","./package.json":"./package.json","./sdk":"./sdk/aegis.js","./trust":"./trust/aegis-trust.js"},"files":["mcp/server.mjs","mcp/README.md","sdk/aegis.js","sdk/keys.js","trust/aegis-trust.js","trust/aegis-v13.js","LICENSE","README.md"],"homepage":"https://pro451.github.io/aegis-open-agentic-web/","keywords":["mcp","model-context-protocol","ai-agents","agent-security","prompt-injection","trust","open-agentic-web","claude","cursor"],"license":"MIT","name":"aegis-mcp","publishConfig":{"access":"public"},"repository":{"type":"git","url":"git+https://github.com/pro451/aegis-open-agentic-web.git"},"scripts":{"pack:dry":"npm pack --dry-run","start":"node mcp/server.mjs","test":"node --test tests/*.test.mjs"},"type":"module","version":"19.0.0"}
+{
+  "author": "pro451",
+  "bin": {
+    "aegis-mcp": "mcp/server.mjs"
+  },
+  "bugs": {
+    "url": "https://github.com/pro451/aegis-open-agentic-web/issues"
+  },
+  "description": "Aegis trust firewall MCP server and SDK: AI agents inspect peer agent sites before connecting (16 checks, ALLOW/WARN/BLOCK). Local stdio, dependency-free, no API key.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./sdk/aegis.js",
+    "./mcp": "./mcp/server.mjs",
+    "./package.json": "./package.json",
+    "./sdk": "./sdk/aegis.js",
+    "./trust": "./trust/aegis-trust.js"
+  },
+  "files": [
+    "mcp/server.mjs",
+    "mcp/README.md",
+    "sdk/aegis.js",
+    "sdk/keys.js",
+    "trust/aegis-trust.js",
+    "trust/aegis-v13.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "homepage": "https://pro451.github.io/aegis-open-agentic-web/",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "agent-security",
+    "prompt-injection",
+    "trust",
+    "open-agentic-web",
+    "claude",
+    "cursor"
+  ],
+  "license": "MIT",
+  "name": "aegis-trust-firewall",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pro451/aegis-open-agentic-web.git"
+  },
+  "scripts": {
+    "pack:dry": "npm pack --dry-run",
+    "start": "node mcp/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "type": "module",
+  "version": "19.0.0"
+}
