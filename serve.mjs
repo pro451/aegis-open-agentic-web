@@ -4,7 +4,7 @@
 // Usage: node serve.mjs [port]   (default 8080)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
@@ -18,7 +18,11 @@ createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (path.endsWith("/")) path += "index.html";
-    const file = join(root, normalize(path).replace(/^(\.\.[/\\])+/, ""));
+    // Containment: resolved file must stay under root; dotfiles denied
+    // (except the public .well-known artifacts).
+    const file = resolve(join(root, "." + normalize(path)));
+    if (file !== resolve(root) && !file.startsWith(resolve(root) + sep)) throw new Error("outside root");
+    if (/(^|\/)\.(?!well-known\/)/.test(path)) throw new Error("dotfile");
     const body = await readFile(file);
     const headers = { "Content-Type": MIME[extname(file)] || "application/octet-stream" };
     if (PUBLIC_ARTIFACT.test(path)) headers["Access-Control-Allow-Origin"] = "*";
@@ -29,4 +33,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain" }).end("not found");
   }
-}).listen(port, () => console.log(`Aegis at http://127.0.0.1:${port}/  (network URL: http://127.0.0.1:${port}/aegis)`));
+}).listen(port, "127.0.0.1", () => console.log(`Aegis at http://127.0.0.1:${port}/  (network URL: http://127.0.0.1:${port}/aegis)`));

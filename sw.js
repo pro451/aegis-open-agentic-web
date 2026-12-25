@@ -3,7 +3,7 @@
 // cached shell offline); versioned assets (?v=21) cache-first; everything
 // else stale-while-revalidate. Bump CACHE on every release; old caches
 // are deleted on activate and skipWaiting + clients.claim take over fast.
-const CACHE = "aegis-v21"; // bump on ANY asset change: unversioned modules
+const CACHE = "aegis-v21-r2"; // bump on ANY asset change: unversioned modules
 // (trust/, sdk/) would otherwise be served stale-while-revalidate and mix
 // with a fresh shell for one load after deploy.
 const CORE = [
