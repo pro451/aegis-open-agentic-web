@@ -22,3 +22,11 @@
   Access-Control-Allow-Origin: *
 /peers/safe-peer/runtime/sandbox-worker.js
   Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+/sdk/*
+  Access-Control-Allow-Origin: *
+/trust/*
+  Access-Control-Allow-Origin: *
+/openapi.json
+  Access-Control-Allow-Origin: *
+/api.html
+  Access-Control-Allow-Origin: *

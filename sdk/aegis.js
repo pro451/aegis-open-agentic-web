@@ -19,10 +19,14 @@ import {
   resolvePeerUrl, buildTrustTimeline, encodeReportShare, decodeReportShare, ATTACK_OUTCOMES,
 } from "../trust/aegis-trust.js";
 import { ApiKeyRegistry, parseApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
+import { generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport,
+  scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
+export { generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport,
+  scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
 export { ApiKeyRegistry, parseApiKey, generateApiKey, hashApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "12.0.0";
+export const SDK_VERSION = "13.0.0";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({
@@ -72,18 +76,36 @@ export function createAegis(defaults = {}) {
     policy: "policy:write", badge: "badge:write", verify: "badge:verify",
     quote: "quote:read", receipt: "receipt:write", handshake: "scan:read" };
   let lastKeyCheck = null;
-  async function authorize(method, target, options = {}) {
-    if (!base.apiKey || options._internal) { lastKeyCheck = null; return null; }
+  // Demo/offline target for test keys, decided from the parsed URL — never
+  // substring matching, which "https://localhost.evil.example/" and
+  // "https://evil.example/peers/safe-peer/" would both defeat. A relative
+  // demo path, a loopback host, or a report/artifacts target (no fetch)
+  // counts; any other absolute URL is a real peer.
+  function isDemoTarget(target) {
+    const url = typeof target === "string" ? target : target?.url;
+    if (!url || typeof url !== "string") return true; // report / artifacts: offline
+    let u;
+    try { u = new URL(url, "http://127.0.0.1/"); } catch { return false; }
+    if (["localhost", "127.0.0.1", "[::1]"].includes(u.hostname)) return true;
+    const relative = !/^[a-z][a-z0-9+.-]*:/i.test(url.trim());
+    return relative && /(^|\/)peers\/(safe|malicious)-peer(\/|$)/.test(u.pathname);
+  }
+  // Authorization is never caller-optional: there is no options flag that
+  // skips it. Internal steps (the scan inside grant/policy/badge/…) call
+  // the *Internal helpers below directly, after the outer method authorized
+  // once — one scope check, one rate-limit token, one usage count per call,
+  // and the test-key demo restriction applies to every method that would
+  // fetch a peer URL, not just scan.
+  async function authorize(method, target) {
+    if (!base.apiKey) { lastKeyCheck = null; return null; }
     const scope = METHOD_SCOPES[method] || null;
     const res = await registry.verify(base.apiKey, { scope });
     lastKeyCheck = { prefix: parseApiKey(base.apiKey)?.prefix || "malformed",
       scope, ok: res.ok, code: res.code || null, at: new Date().toISOString() };
     if (!res.ok) throw Object.assign(new Error(res.message), { code: res.code });
-    if (res.record.mode === "test" && (method === "scan" || method === "handshake")) {
-      const url = typeof target === "string" ? target : target?.url || "";
-      const demo = !url || /peers\/(safe|malicious)-peer/.test(url)
-        || /localhost|127\.0\.0\.1/.test(url);
-      if (!demo) throw Object.assign(new Error(KEY_ERROR_CODES["AEGIS-KEY-006"]),
+    if (res.record.mode === "test" && !isDemoTarget(target)) {
+      lastKeyCheck = { ...lastKeyCheck, ok: false, code: "AEGIS-KEY-006" };
+      throw Object.assign(new Error(KEY_ERROR_CODES["AEGIS-KEY-006"]),
         { code: "AEGIS-KEY-006" });
     }
     return res.record;
@@ -96,10 +118,22 @@ export function createAegis(defaults = {}) {
    * @param {object} [options] { policy, origin, corsAllowOrigin }
    * @returns {object} trust report { score, verdict, counts, checks[], … }
    */
-  function analyze(manifest, network, options = {}) {
-    if (!manifest || typeof manifest !== "object" || !network || typeof network !== "object")
+  function analyzeInternal(manifest, network, options = {}) {
+    if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)
+        || !network || typeof network !== "object" || Array.isArray(network))
       throw badInput("Aegis.analyze(manifest, network) needs two parsed JSON objects.");
     return analyzePeer(manifest, network, { policy: base.policy, ...options });
+  }
+  function analyze(manifest, network, options = {}) {
+    // Key verification is async (SHA-256), so a synchronous analyze cannot
+    // enforce a configured key's scope/expiry/rate limit. Refuse rather
+    // than silently bypass: keyed callers use api("POST /v1/analyze", …),
+    // which authorizes first. Unkeyed (open workbench) analyze is unchanged.
+    if (base.apiKey) throw Object.assign(new Error(
+      "This client has an API key, and synchronous analyze() cannot verify it. "
+      + 'Use await client.api("POST /v1/analyze", { manifest, network }) so the key is checked.'),
+      { code: "AEGIS-KEY-005" });
+    return analyzeInternal(manifest, network, options);
   }
 
   /**
@@ -113,10 +147,13 @@ export function createAegis(defaults = {}) {
    * @returns {Promise<object>} trust report (plus .source {baseUrl, manifestUrl, networkUrl, corsAllowOrigin} when fetched)
    */
   async function scan(target, options = {}) {
-    await authorize("scan", target, options);
+    await authorize("scan", target);
+    return scanInternal(target, options);
+  }
+  async function scanInternal(target, options = {}) {
     const opts = { ...base, ...options };
     if (target && typeof target === "object" && target.manifest && target.network)
-      return analyze(target.manifest, target.network, opts);
+      return analyzeInternal(target.manifest, target.network, opts);
     const url = typeof target === "string" ? target : target?.url;
     if (!url) throw badInput("Aegis.scan(url) needs a peer URL string, { url }, or { manifest, network }.");
     const fetched = await fetchPeer(resolvePeerUrl(url, opts.baseUrl), opts.fetchFn || fetch, {
@@ -133,7 +170,14 @@ export function createAegis(defaults = {}) {
 
   /** Resolve a report-or-target argument to a report. */
   async function toReport(target, options) {
-    return isReport(target) ? target : scan(target, options);
+    // The outer method already authorized (incl. test-key demo rule), so
+    // the fetch inside grant/policy/badge/quote/receipt/handshake does not
+    // re-authorize, double-count usage, or demand an extra scan:read scope.
+    return isReport(target) ? target : scanInternal(target, options);
+  }
+  function grantInternal(report, options = {}) {
+    const selected = options.selected ?? defaultGrantSelection(report);
+    return buildCapabilityGrant(report, selected, options);
   }
 
   /**
@@ -143,10 +187,9 @@ export function createAegis(defaults = {}) {
    * @param {object} [options] { selected?: string[], purpose, ttlMinutes, policy }
    */
   async function grant(target, options = {}) {
-    await authorize("grant", target, options);
+    await authorize("grant", target);
     const report = await toReport(target, options);
-    const selected = options.selected ?? defaultGrantSelection(report);
-    return buildCapabilityGrant(report, selected, options);
+    return grantInternal(report, options);
   }
 
   /**
@@ -154,9 +197,9 @@ export function createAegis(defaults = {}) {
    * @returns {Promise<{policy:object, yaml:string, validation:object}>}
    */
   async function policy(target, options = {}) {
-    await authorize("policy", target, options);
+    await authorize("policy", target);
     const report = await toReport(target, options);
-    const g = options.grant || (await grant(report, { ...options, _internal: true })).grant;
+    const g = options.grant || grantInternal(report, options).grant;
     const pol = buildPolicy(report, g, options);
     return { policy: pol, yaml: policyYaml(pol), validation: validatePolicy(pol) };
   }
@@ -166,7 +209,7 @@ export function createAegis(defaults = {}) {
    * @returns {Promise<{svg:string, htmlSnippet:string, attestation:object}>}
    */
   async function badge(target, options = {}) {
-    await authorize("badge", target, options);
+    await authorize("badge", target);
     const report = await toReport(target, options);
     return makeTrustBadge(report, options);
   }
@@ -176,7 +219,7 @@ export function createAegis(defaults = {}) {
    * score/verdict consistency. Valid hash ≠ safe peer; re-scan for truth.
    */
   async function verify(attestation) {
-    await authorize("verify", null, {});
+    await authorize("verify", null);
     return verifyAttestation(attestation);
   }
 
@@ -186,7 +229,7 @@ export function createAegis(defaults = {}) {
    * @param {object} [options] { selected, grant, allowWrite, allowIrreversible, policy }
    */
   async function quote(target, options = {}) {
-    await authorize("quote", target, options);
+    await authorize("quote", target);
     const report = await toReport(target, options);
     let selected = options.selected || options.grant || null;
     if (!selected && (options.allowWrite || options.allowIrreversible)) {
@@ -199,18 +242,39 @@ export function createAegis(defaults = {}) {
     return quoteInsurance(report, selected, options);
   }
 
+  /**
+   * Sign a trust report with WebCrypto (Ed25519 preferred, ECDSA P-256
+   * fallback). Pass options.signer from generateSigningKey() to reuse a
+   * key, or omit it for an ephemeral one. Scope: badge:write.
+   */
+  async function sign(target, options = {}) {
+    await authorize("badge", target);
+    const report = await toReport(target, options);
+    return signTrustReport(report, options);
+  }
+  /** Verify a signed attestation against its embedded public key. */
+  async function verifySigned(attestation) {
+    await authorize("verify", null);
+    return verifySignedAttestation(attestation);
+  }
+  /** Score deduction ledger + counterfactual repair plan for a report. */
+  function explain(report) {
+    if (!isReport(report)) throw badInput("Aegis.explain(report) needs a trust report.");
+    return { waterfall: scoreWaterfall(report), counterfactuals: counterfactuals(report) };
+  }
+
   /** Hashed consent receipt recording a visitor decision. */
   async function receipt(target, decision = "blocked", options = {}) {
-    await authorize("receipt", target, options);
+    await authorize("receipt", target);
     const report = await toReport(target, options);
     return consentReceipt(report, decision);
   }
 
   /** Mediated agent-to-agent handshake transcript under a scoped grant. */
   async function handshake(target, options = {}) {
-    await authorize("handshake", target, options);
+    await authorize("handshake", target);
     const report = await toReport(target, options);
-    const g = options.grant || (await grant(report, { ...options, _internal: true })).grant;
+    const g = options.grant || grantInternal(report, options).grant;
     return runHandshake({ report, grant: g, caller: options.caller, message: options.message });
   }
 
@@ -222,22 +286,36 @@ export function createAegis(defaults = {}) {
    * @returns {Promise<{status:number, endpoint:string, data:object, execution:string}>}
    */
   async function api(endpoint, payload = {}) {
-    const [method, path] = String(endpoint).trim().split(/\s+/);
-    const route = `${(method || "POST").toUpperCase()} ${path || method}`;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload))
+      throw badInput("Aegis.api(endpoint, payload) needs a JSON object payload.");
+    const parts = String(endpoint).trim().split(/\s+/).filter(Boolean);
+    if (parts.length !== 2) throw Object.assign(
+      new Error(`Endpoint must look like "POST /v1/scan", got "${endpoint}".`),
+      { code: "unknown-endpoint" });
+    const route = `${parts[0].toUpperCase()} ${parts[1]}`;
+    // Payload is data, not client configuration: only documented request
+    // fields reach the methods as options. fetchFn / keyRegistry / apiKey /
+    // requireHttps and friends can only be set via createAegis() defaults,
+    // so a pasted playground payload cannot downgrade or bypass checks.
+    const OPTION_KEYS = ["policy", "selected", "purpose", "ttlMinutes", "allowWrite",
+      "allowIrreversible", "decision", "caller", "message", "grant", "origin",
+      "corsAllowOrigin", "baseUrl", "timeoutMs", "maxBytes", "siteUrl"];
+    const opts = Object.fromEntries(OPTION_KEYS.filter((k) => k in payload)
+      .map((k) => [k, payload[k]]));
     const routes = {
       "GET /v1/health": async () => ({ ok: true, service: "aegis", sdkVersion: SDK_VERSION,
         checkerVersion: AEGIS_VERSION, execution: "client-side (static hosting, no server)",
         policies: Object.keys(POLICIES), findingIds: FINDING_IDS }),
       "GET /v1/policies": async () => ({ policies: Object.values(POLICIES) }),
-      "POST /v1/scan": async () => scan(payload.url ?? payload, payload),
-      "POST /v1/analyze": async () => { await authorize("analyze", null, payload); return analyze(payload.manifest, payload.network, payload); },
-      "POST /v1/grant": async () => grant(payload.report ?? payload.url ?? payload, payload),
-      "POST /v1/policy": async () => policy(payload.report ?? payload.url ?? payload, payload),
-      "POST /v1/badge": async () => badge(payload.report ?? payload.url ?? payload, payload),
+      "POST /v1/scan": async () => scan(payload.url ?? payload, opts),
+      "POST /v1/analyze": async () => { await authorize("analyze", null); return analyzeInternal(payload.manifest, payload.network, opts); },
+      "POST /v1/grant": async () => grant(payload.report ?? payload.url ?? payload, opts),
+      "POST /v1/policy": async () => policy(payload.report ?? payload.url ?? payload, opts),
+      "POST /v1/badge": async () => badge(payload.report ?? payload.url ?? payload, opts),
       "POST /v1/verify": async () => verify(payload.attestation ?? payload),
-      "POST /v1/quote": async () => quote(payload.report ?? payload.url ?? payload, payload),
-      "POST /v1/receipt": async () => receipt(payload.report ?? payload.url ?? payload, payload.decision, payload),
-      "POST /v1/handshake": async () => handshake(payload.report ?? payload.url ?? payload, payload),
+      "POST /v1/quote": async () => quote(payload.report ?? payload.url ?? payload, opts),
+      "POST /v1/receipt": async () => receipt(payload.report ?? payload.url ?? payload, payload.decision, opts),
+      "POST /v1/handshake": async () => handshake(payload.report ?? payload.url ?? payload, opts),
       "POST /v1/simulate": async () => simulateAttack(payload.scenario),
     };
     if (!routes[route])
@@ -255,6 +333,7 @@ export function createAegis(defaults = {}) {
     policies: POLICIES, findingIds: FINDING_IDS, errorCodes: ERROR_CODES,
     realPeers: REAL_PEERS, attackScenarios: ATTACK_SCENARIOS,
     analyze, scan, grant, policy, badge, verify, quote, receipt, handshake, api,
+    sign, verifySigned, explain, benchmark: BENCHMARK_SNAPSHOT,
     keyScopes: KEY_SCOPES, keyRegistry: registry,
     get lastKeyCheck() { return lastKeyCheck; },
     // Lower-level building blocks, re-exported for integrators:

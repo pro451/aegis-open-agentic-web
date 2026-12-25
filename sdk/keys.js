@@ -49,17 +49,25 @@ export async function generateApiKey({ mode = "test", label = "Untitled key",
   scopes = ["scan:read"], expiresInDays = 90, now = new Date() } = {}) {
   if (!["live", "test"].includes(mode)) throw Object.assign(
     new Error(`mode must be "live" or "test"`), { code: "AEGIS-KEY-001" });
+  if (!Array.isArray(scopes)) throw Object.assign(
+    new Error(`scopes must be an array drawn from: ${KEY_SCOPES.join(", ")}`), { code: "AEGIS-KEY-005" });
   const cleanScopes = [...new Set(scopes)].filter((s) => KEY_SCOPES.includes(s));
   if (!cleanScopes.length) throw Object.assign(
     new Error(`At least one valid scope is required: ${KEY_SCOPES.join(", ")}`), { code: "AEGIS-KEY-005" });
+  const nowMs = new Date(now).getTime();
+  if (!Number.isFinite(nowMs)) throw Object.assign(
+    new Error("now must be a valid date"), { code: "AEGIS-KEY-001" });
+  if (expiresInDays != null && (!Number.isFinite(expiresInDays) || expiresInDays <= 0 || expiresInDays > 3650))
+    throw Object.assign(new Error("expiresInDays must be a positive number of days (max 3650), or null for no expiry"),
+      { code: "AEGIS-KEY-004" });
   const key = `aegis_${mode}_${randomSecret(24)}`; // 192 bits of entropy
-  const createdAt = new Date(now).toISOString();
+  const createdAt = new Date(nowMs).toISOString();
   const record = {
     id: "key-" + (await hashApiKey(key)).slice(0, 12),
     prefix: key.slice(0, 18), hash: await hashApiKey(key), mode,
     label: String(label).slice(0, 60), scopes: cleanScopes, createdAt,
     expiresAt: expiresInDays == null ? null
-      : new Date(new Date(now).getTime() + expiresInDays * 86400000).toISOString(),
+      : new Date(nowMs + expiresInDays * 86400000).toISOString(),
     revokedAt: null, usage: { calls: 0, lastUsedAt: null },
   };
   return { key, record };
@@ -80,12 +88,24 @@ export class ApiKeyRegistry {
     rateLimit = { capacity: 30, refillPerMinute: 30 } } = {}) {
     this.storage = storage || (typeof localStorage !== "undefined" ? localStorage : memoryStorage());
     this.storageKey = storageKey;
-    this.rateLimit = rateLimit;
+    // Sanitize: capacity 0 disables the courtesy limit; anything
+    // non-finite/negative falls back to the default rather than NaN tokens.
+    const cap = Number(rateLimit?.capacity), refill = Number(rateLimit?.refillPerMinute);
+    this.rateLimit = { capacity: Number.isFinite(cap) && cap >= 0 ? cap : 30,
+      refillPerMinute: Number.isFinite(refill) && refill >= 0 ? refill : 30 };
     this.buckets = new Map();
   }
   list() {
-    try { return JSON.parse(this.storage.getItem(this.storageKey) || "[]"); }
+    // Storage is user-editable: never trust its shape. Non-array JSON and
+    // malformed records are dropped instead of crashing verify/revoke.
+    let v;
+    try { v = JSON.parse(this.storage.getItem(this.storageKey) || "[]"); }
     catch { return []; }
+    if (!Array.isArray(v)) return [];
+    return v.filter((r) => r && typeof r === "object"
+      && typeof r.id === "string" && typeof r.hash === "string"
+      && Array.isArray(r.scopes)
+      && (r.expiresAt == null || Number.isFinite(new Date(r.expiresAt).getTime())));
   }
   save(records) { this.storage.setItem(this.storageKey, JSON.stringify(records)); }
   async create(opts = {}) {
@@ -94,10 +114,16 @@ export class ApiKeyRegistry {
     return { key, record }; // show `key` once, then forget it
   }
   revoke(idOrPrefix) {
-    const records = this.list(); let found = null;
-    for (const r of records)
-      if (r.id === idOrPrefix || r.prefix === idOrPrefix) { r.revokedAt = new Date().toISOString(); found = r; }
-    this.save(records);
+    // Exact id wins. A prefix revokes only when it matches exactly one
+    // record — prefixes are short display strings, and revoking every
+    // record that shares one would nuke unrelated keys.
+    const records = this.list();
+    let found = records.find((r) => r.id === idOrPrefix) || null;
+    if (!found) {
+      const byPrefix = records.filter((r) => r.prefix === idOrPrefix);
+      if (byPrefix.length === 1) found = byPrefix[0];
+    }
+    if (found) { found.revokedAt = new Date().toISOString(); this.save(records); }
     return found;
   }
   async rotate(idOrPrefix) {
@@ -113,8 +139,9 @@ export class ApiKeyRegistry {
     const { capacity, refillPerMinute } = this.rateLimit;
     if (!capacity) return true;
     const b = this.buckets.get(keyId) || { tokens: capacity, at: now };
-    b.tokens = Math.min(capacity, b.tokens + ((now - b.at) / 60000) * refillPerMinute);
-    b.at = now;
+    const elapsedMs = Math.max(0, now - b.at); // clock going backwards mints nothing, drains nothing
+    b.tokens = Math.min(capacity, b.tokens + (elapsedMs / 60000) * refillPerMinute);
+    b.at = Math.max(b.at, now);
     if (b.tokens < 1) { this.buckets.set(keyId, b); return false; }
     b.tokens -= 1; this.buckets.set(keyId, b);
     return true;

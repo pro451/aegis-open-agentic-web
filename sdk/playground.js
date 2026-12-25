@@ -9,6 +9,8 @@ import { resolvePeerUrl } from "../trust/aegis-trust.js";
 export const ENDPOINTS = [
   { id: "health", label: "GET /v1/health", method: "GET", path: "/v1/health",
     blurb: "Service identity, versions, policies, finding IDs." },
+  { id: "policies", label: "GET /v1/policies", method: "GET", path: "/v1/policies",
+    blurb: "strict / balanced / developer thresholds." },
   { id: "scan", label: "POST /v1/scan", method: "POST", path: "/v1/scan",
     blurb: "Fetch a peer's public manifest + network and trust-scan it." },
   { id: "analyze", label: "POST /v1/analyze", method: "POST", path: "/v1/analyze",
@@ -63,11 +65,12 @@ export const PRESETS = [
  */
 export async function presetPayload(preset, deps = {}) {
   const client = deps.aegis || Aegis;
-  const payload = structuredClone(preset.payload);
+  const payload = structuredClone(preset?.payload || {});
   const base = deps.baseUrl || globalThis.location?.href;
   if (payload.url) payload.url = resolvePeerUrl(payload.url, base);
   if (preset.needsAttestation) {
-    const { attestation } = await client.badge(resolvePeerUrl("peers/safe-peer/", base), deps);
+    const { attestation } = await client.badge(resolvePeerUrl("peers/safe-peer/", base),
+      deps.fetchFn ? { fetchFn: deps.fetchFn } : {});
     payload.attestation = attestation;
   }
   return payload;
@@ -86,6 +89,10 @@ export function scopeLine(res) {
  * @returns {Promise<{status:number, endpoint:string, ms:number, data?:object, error?:object, execution:string}>}
  */
 export async function runPlayground(endpoint, payload, deps = {}) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload))
+    return { status: 422, endpoint, ms: 0,
+      error: { code: "bad-input", message: "Request body must be a JSON object." },
+      execution: "client-side — executed in this browser/tab, no server was contacted for the computation" };
   const client = deps.apiKey
     ? createAegis({ apiKey: deps.apiKey, keyRegistry: deps.keyRegistry, fetchFn: deps.fetchFn })
     : (deps.aegis || Aegis);
@@ -107,11 +114,13 @@ export async function runPlayground(endpoint, payload, deps = {}) {
 const SDK_URL = "https://pro451.github.io/aegis-open-agentic-web/sdk/aegis.js";
 
 /** Copy-paste JS snippet for an endpoint + payload (the honest integration). */
+const jsonForSnippet = (v, indent) =>
+  JSON.stringify(v, null, indent).replace(/</g, "\\u003c"); // safe to inline in a page
 export function jsSnippet(endpoint, payload) {
   return `import { Aegis } from "${SDK_URL}";
 
-// Client-side API: no key, no Aegis server. Runs in your visitor's browser.
-const res = await Aegis.api(${JSON.stringify(endpoint)}, ${JSON.stringify(payload, null, 2)});
+// Client-side API: no key required, no Aegis server. Runs in your visitor's browser.
+const res = await Aegis.api(${jsonForSnippet(endpoint)}, ${jsonForSnippet(payload, 2)});
 console.log(res.status, res.data);`;
 }
 
@@ -121,19 +130,31 @@ console.log(res.status, res.data);`;
  * there is no hosted REST endpoint on static hosting to POST to.
  */
 export function curlSnippet(endpoint, payload) {
-  const url = payload?.url && /^https?:/.test(payload.url)
-    ? payload.url.replace(/\/?$/, "/") + "agent-manifest.json"
-    : "https://partner.example/agents/agent-manifest.json";
+  // Only a parseable http(s) URL without credentials reaches the shell line,
+  // single-quoted; anything else falls back to the placeholder. A pasted
+  // payload must not turn the copied snippet into shell injection.
+  let url = "https://partner.example/agents/agent-manifest.json";
+  try {
+    const u = new URL(payload?.url);
+    if (/^https?:$/.test(u.protocol) && !u.username && !u.password) {
+      u.search = ""; u.hash = "";
+      url = u.href.replace(/\/?$/, "/") + "agent-manifest.json";
+    }
+  } catch { /* placeholder */ }
+  const quoted = `'${url.replace(/'/g, `'\\''`)}'`;
   return `# There is no hosted Aegis REST server (static hosting) — computation is client-side.
 # curl fetches the public artifacts; the SDK does the inspection locally:
-curl -s ${url}
-curl -sO ${SDK_URL}
+curl -s ${quoted}
+curl -sO '${SDK_URL}'
 # Then, in your page or Node >= 18:
-#   const res = await Aegis.api(${JSON.stringify(endpoint)}, ${JSON.stringify(payload)});`;
+#   const res = await Aegis.api(${jsonForSnippet(endpoint)}, ${jsonForSnippet(payload)});`;
 }
 
 /** One-tag widget embed snippet for a peer URL. */
 export function widgetSnippet(peerUrl = "https://partner.example/agents/", mode = "button") {
-  return `<div data-aegis-peer="${peerUrl}" data-aegis-policy="balanced" data-aegis-mode="${mode}"></div>
+  const escAttr = (v) => String(v ?? "").replace(/[<>&"']/g,
+    (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeMode = ["badge", "button"].includes(mode) ? mode : "button";
+  return `<div data-aegis-peer="${escAttr(peerUrl)}" data-aegis-policy="balanced" data-aegis-mode="${safeMode}"></div>
 <script type="module" src="https://pro451.github.io/aegis-open-agentic-web/sdk/aegis-widget.js"></script>`;
 }

@@ -15,7 +15,7 @@
 // nothing is sent to Aegis (there is no Aegis server).
 import { Aegis } from "./aegis.js";
 
-export const WIDGET_VERSION = "12.0.0";
+export const WIDGET_VERSION = "13.0.0";
 
 /**
  * Parse widget configuration from a dataset-like object (pure, testable).
@@ -23,6 +23,7 @@ export const WIDGET_VERSION = "12.0.0";
  * @returns {{peer:string|null, policy:string, mode:string, label:string, errors:string[]}}
  */
 export function parseWidgetConfig(dataset = {}) {
+  if (!dataset || typeof dataset !== "object") dataset = {};
   const errors = [];
   const peer = String(dataset.aegisPeer || "").trim() || null;
   if (!peer) errors.push("data-aegis-peer is required (peer site, folder or agent-manifest.json URL).");
@@ -49,13 +50,18 @@ const esc = (s) => String(s ?? "").replace(/[<>&"']/g,
  * @param {object} [config] parseWidgetConfig output
  */
 export function renderBadgeHtml(report, config = {}) {
-  const verdict = report?.verdict || "WARN";
+  // Report fields are data, never markup: whitelist the verdict and coerce
+  // the score to a number so a hostile/foreign report object cannot inject
+  // HTML into the host page through this string builder.
+  const verdict = ["ALLOW", "WARN", "BLOCK"].includes(report?.verdict) ? report.verdict : "WARN";
   const stamp = verdict === "BLOCK" ? "BLOCK · UNINSURABLE" : verdict;
+  const rawScore = Number(report?.score);
+  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, Math.round(rawScore))) : "–";
   const date = String(report?.scannedAt || "").slice(0, 10);
   return `<div class="aegis-stamp ${verdict.toLowerCase()}" role="status"
-    aria-label="Aegis trust ${report?.score ?? "?"}/100 ${esc(stamp)}">
+    aria-label="Aegis trust ${score}/100 ${esc(stamp)}">
     <div class="aegis-eyebrow">Aegis trust inspection</div>
-    <div class="aegis-score">${report?.score ?? "–"}<span>/100</span></div>
+    <div class="aegis-score">${score}<span>/100</span></div>
     <div class="aegis-verdict">${esc(stamp)}</div>
     <div class="aegis-meta">${esc(report?.peer?.brand || config.peer || "")}${date ? ` · ${esc(date)}` : ""}</div>
   </div>`;
@@ -92,7 +98,12 @@ const WIDGET_CSS = `
 export async function mountWidget(host, deps = {}) {
   const client = deps.aegis || Aegis;
   const config = parseWidgetConfig(host?.dataset || {});
-  const root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
+  if (!host || typeof host.append !== "function" && !host.attachShadow)
+    return { config, error: "mountWidget needs a host element." };
+  // Re-mounting (autoMount called twice, SPA re-render) reuses the existing
+  // shadow root instead of throwing NotSupportedError from attachShadow.
+  const root = host.shadowRoot || (host.attachShadow ? host.attachShadow({ mode: "open" }) : host);
+  root.replaceChildren?.();
   const style = document.createElement("style");
   style.textContent = WIDGET_CSS;
   const box = document.createElement("div");
