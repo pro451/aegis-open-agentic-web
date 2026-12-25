@@ -304,6 +304,20 @@ export class AssistantMount {
 }
 
 // Boot only in a browser. Node tests import this file to check the dialog's words.
+// The reference runtime is ~400KB of JS; on a phone it should not compete
+// with the workbench for parse time. Boot when the assistant section is
+// approached, or after a short idle delay so it is ready either way.
+// Save-Data visitors get no idle boot: approaching the section is the opt-in.
 if (typeof window !== "undefined") {
-  await AssistantMount.start();
+  const section = document.querySelector("#assistant");
+  let booted = false;
+  const boot = () => { if (!booted) { booted = true; AssistantMount.start(); } };
+  if (section && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); boot(); }
+    }, { rootMargin: "900px 0px" });
+    io.observe(section);
+  }
+  if (navigator.connection?.saveData !== true) setTimeout(boot, 3500);
+  else if (!section || !("IntersectionObserver" in window)) boot();
 }

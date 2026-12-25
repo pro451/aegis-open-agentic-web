@@ -3,6 +3,8 @@ import { setLastScanSummary, summarizeReport, markConsentedOrigin } from "./trus
 import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippet, widgetSnippet, scopeLine } from "./sdk/playground.js";
 import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
 import { STORY_SCENES, STORY_TOTAL_SECONDS, diffPeers, buildCustomPolicy, buildEvidenceBundle } from "./trust/aegis-v11.js";
+import { scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT,
+  generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport } from "./trust/aegis-v13.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -124,6 +126,7 @@ function renderReport(report) {
     </article>`).join("");
   $("#receipt-box").classList.add("hidden");
   renderBadge(report);
+  renderExplain(report);
   renderGrant(report);
   if (typeof renderPolicyBuilder === "function") renderPolicyBuilder();
   $("#result-panel").scrollIntoView({ behavior: scrollBehavior(), block: "start" });
@@ -161,14 +164,24 @@ async function renderBadge(report) {
 function renderHistory() {
   const list = $("#history-list"); if (!list) return;
   if (!history.length) { list.innerHTML = `<div class="empty-state">The ledger is blank. Run the live demo or the 60-second story, and every peer you inspect will be filed here.</div>`; }
-  else list.innerHTML = history.map((h, i) => `<div class="history-item"><span class="verdict ${h.report.verdict}">${icon(h.report.verdict === "BLOCK" ? "ban" : h.report.verdict === "WARN" ? "alert" : "shield-check")}${h.report.score} ${h.report.verdict}</span><div><b>${esc(h.report.peer.brand)}</b><small>${esc(h.scannedAt.slice(0,16).replace("T"," "))} · ${esc(h.policy)} policy</small></div><button class="ghost" data-history="${i}">Re-open</button></div>`).join("");
+  else list.innerHTML = history.map((h, i) => `<div class="history-item"><span class="verdict ${h.report.verdict}">${icon(h.report.verdict === "BLOCK" ? "ban" : h.report.verdict === "WARN" ? "alert" : "shield-check")}${h.report.score} ${h.report.verdict}</span><div><b>${esc(h.report.peer.brand)}</b><small>${esc(h.scannedAt.slice(0,19).replace("T"," "))} UTC · ${esc(h.policy)} policy</small></div><button class="ghost" data-history="${i}">Re-open</button></div>`).join("");
   list.querySelectorAll("[data-history]").forEach((b) => b.addEventListener("click", () => renderReport(history[Number(b.dataset.history)].report)));
+  // Compare pickers: one entry per distinct result (latest scan wins), with
+  // the scan time in the label — re-running the demo must not list the same
+  // peer twice with indistinguishable labels.
+  const seen = new Set();
+  const distinct = history.map((h, i) => ({ h, i })).filter(({ h }) => {
+    const key = `${h.report.peer.brand}|${h.report.score}|${h.report.verdict}|${h.policy}`;
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
   for (const sel of ["#compare-a", "#compare-b"]) {
     const el = $(sel); const cur = el.value;
-    el.innerHTML = history.map((h, i) => `<option value="${i}">${esc(h.report.peer.brand)} — ${h.report.score} ${h.report.verdict}</option>`).join("");
-    if (cur) el.value = cur;
+    el.innerHTML = distinct.map(({ h, i }) => `<option value="${i}">${esc(h.report.peer.brand)} — ${h.report.score} ${h.report.verdict} · ${esc(h.scannedAt.slice(11,19))} UTC</option>`).join("");
+    if (cur && distinct.some(({ i }) => String(i) === cur)) el.value = cur;
   }
-  if (history.length > 1 && $("#compare-a").value === $("#compare-b").value) $("#compare-b").value = "1";
+  if (distinct.length > 1 && $("#compare-a").value === $("#compare-b").value)
+    $("#compare-b").value = String(distinct[1].i);
   renderTrustGraph();
 }
 
@@ -333,6 +346,129 @@ async function handshakeDemo(kind) {
 $("#btn-handshake-safe")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Running handshake…", () => handshakeDemo("safe")));
 $("#btn-handshake-malicious")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Running handshake…", () => handshakeDemo("malicious")));
 
+
+// ---- v13: score explainability (deduction ledger + fix simulator) ----
+function renderExplain(report) {
+  const panel = $("#explain-panel"); if (!panel) return;
+  panel.classList.remove("hidden");
+  const w = scoreWaterfall(report);
+  const cf = counterfactuals(report);
+  $("#explain-waterfall").innerHTML = w.steps.length ? `
+    <div class="ledger" role="table" aria-label="Score deduction ledger for ${esc(report.peer.brand)}">
+      <div class="ledger-row total"><span class="what">Opening balance</span><span class="amt">100</span><span class="run">score 100</span></div>
+      ${w.steps.map((st) => `
+      <div class="ledger-row"><span class="what"><b>${esc(st.category)}</b> · ${esc(st.findingId || "")} · ${st.status.toUpperCase()}${st.critical ? " · CRITICAL" : ""}
+        <span class="ledger-bar" aria-hidden="true"><i class="${st.status === "warn" ? "warn" : ""}" style="width:${Math.min(100, st.deduction * 3)}%"></i></span></span>
+        <span class="amt">−${st.deduction}</span><span class="run">score ${st.runningScore}</span></div>`).join("")}
+      <div class="ledger-row total"><span class="what">Filed score — ${esc(report.peer.brand)} (${esc(report.verdict)})${w.clampedExcess ? `<small>Deductions sum to ${w.totalDeductions}; ${w.clampedExcess} points sit below the 0 floor and are shown, not hidden.</small>` : ""}</span>
+        <span class="amt">−${w.appliedDeductions}</span><span class="run">score ${w.finalScore}</span></div>
+    </div>`
+    : `<p class="muted">No deductions filed: ${esc(report.peer.brand)} passes all sixteen checks and keeps the full 100.</p>`;
+  const fixes = $("#explain-fixes");
+  fixes.innerHTML = cf.singles.length ? `<div class="fix-list">${cf.singles.map((f) => `
+    <label class="fix-row"><input type="checkbox" data-fix="${esc(f.id)}">
+      <span><b>Fix ${esc(f.category)}</b> · ${esc(f.findingId || "")}${f.critical ? " · CRITICAL" : ""}
+      <small>${esc(f.remediation || "Repair this finding and re-scan.")}</small></span>
+      <span class="gain">alone: ${f.gain > 0 ? "+" + f.gain : "+0"} → ${f.projectedScore} ${esc(f.projectedVerdict)}</span></label>`).join("")}</div>`
+    : `<p class="muted">Nothing to fix — the repair plan is empty because the report is clean.</p>`;
+  const updateProjection = () => {
+    const chosen = [...fixes.querySelectorAll("[data-fix]:checked")].map((b) => b.dataset.fix);
+    const p = projectFixes(report, chosen);
+    $("#explain-projection").textContent = chosen.length
+      ? `If ${chosen.length} fix${chosen.length > 1 ? "es" : ""} landed and nothing else changed: ${report.score} → ${p.score}/100 (${p.gain >= 0 ? "+" : ""}${p.gain}), verdict ${p.verdict}${p.critical ? ", critical findings remain" : ", no critical findings"}. Projection only — re-scan the repaired peer for truth.`
+      : `Tick a fix to project the repair. Current filed score: ${report.score}/100 ${report.verdict}.`;
+  };
+  fixes.querySelectorAll("[data-fix]").forEach((b) => b.addEventListener("change", updateProjection));
+  updateProjection();
+  $("#explain-plan").innerHTML = cf.plan.length ? `
+    <div class="table-wrap"><table><tr><th>Step</th><th>Repair</th><th>Gain</th><th>Projected</th></tr>
+    ${cf.plan.map((st) => `<tr><td>${st.step}</td><td><b>${esc(st.category)}</b>${st.critical ? " · CRITICAL" : ""}<br><small class="muted">${esc(st.remediation || "")}</small></td>
+      <td>${st.gain > 0 ? "+" + st.gain : "+0"}</td><td>${st.projectedScore}/100 ${esc(st.projectedVerdict)}</td></tr>`).join("")}
+    </table></div>
+    <p class="muted">Best-first order: critical repairs lead while gains tie. Fixing everything projects
+    ${cf.fixAll.score}/100 ${esc(cf.fixAll.verdict)} — assuming each repair truly removes its finding.</p>`
+    : `<p class="muted">No repairs needed.</p>`;
+}
+
+// ---- v13: benchmark ledger (static snapshot, test-pinned to the corpus) ----
+function renderBenchmark() {
+  const b = BENCHMARK_SNAPSHOT;
+  const pct = (r) => r === null ? "—" : `${Math.round(r * 1000) / 10}%`;
+  const summary = $("#benchmark-summary"); if (!summary) return;
+  summary.innerHTML = `
+    <div class="bench-stats">
+      <div class="bench-stat"><b>${b.cases}</b><span>Labeled cases</span><small>${b.byLabel.benign.cases} benign · ${b.byLabel.borderline.cases} borderline · ${b.byLabel.malicious.cases} malicious</small></div>
+      <div class="bench-stat"><b>${b.exactStatus.matched}/${b.cases}</b><span>Exact status</span><small>named check landed on its labeled pass/warn/fail</small></div>
+      <div class="bench-stat"><b>${pct(b.metrics.maliciousFailRecall)}</b><span>Malicious recall</span><small>malicious cases failed outright</small></div>
+      <div class="bench-stat"><b>${pct(b.metrics.benignSpecificity)}</b><span>Benign specificity</span><small>benign cases passed, no false flags</small></div>
+      <div class="bench-stat"><b>${b.checksCovered}/${b.checksTotal}</b><span>Checks covered</span><small>every one of the sixteen has labeled cases</small></div>
+    </div>
+    <p class="muted">Method: ${esc(b.method)} Corpus: <code>${esc(b.corpus)}</code> · snapshot ${esc(b.date)}.
+    Flag precision ${pct(b.metrics.flagPrecision)} and flag recall ${pct(b.metrics.flagRecall)} on this corpus
+    (flagged = warn or fail; definitions in <code>trust/aegis-v13.js</code>).</p>`;
+  $("#benchmark-coverage").innerHTML = `
+    <div class="table-wrap"><table><tr><th>Check</th><th>Cases</th><th>Exact</th></tr>
+    ${b.coverage.map((c) => `<tr><td><code>${esc(c.id)}</code></td><td>${c.cases}</td><td>${c.exact}/${c.cases}</td></tr>`).join("")}
+    </table></div>`;
+  $("#benchmark-real").innerHTML = `
+    <div class="table-wrap"><table><tr><th>Real peer</th><th>Snapshot</th><th>Re-verified</th></tr>
+    ${b.realPeers.map((p) => `<tr><td><b>${esc(p.name)}</b><br><small class="muted">${esc(p.url)}</small></td>
+      <td>${p.snapshot.score}/100 ${esc(p.snapshot.verdict)} · ${esc(p.snapshot.date)}</td><td>${esc(p.snapshot.reverified)}</td></tr>`).join("")}
+    </table></div>
+    <p class="muted">Dated snapshot of three contributed sites — re-scan them live in the workbench above for current truth.</p>`;
+  $("#benchmark-caveats").innerHTML = `<h3>Read this before quoting the numbers</h3><ul>${
+    b.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
+}
+renderBenchmark();
+
+// ---- v13: signed attestation desk ----
+let signingKey = null;
+let lastSigned = null;
+function signStatus(msg, kind = "") {
+  const el = $("#sign-status"); if (!el) return;
+  el.textContent = msg; el.className = "status " + kind; el.classList.remove("hidden");
+}
+$("#btn-sign-key")?.addEventListener("click", async (e) => {
+  signingKey = await generateSigningKey();
+  if (!signingKey.supported) return signStatus(`Signing unavailable here: ${signingKey.reason || signingSupport().note} The hash-only attestation above still works.`, "error");
+  signStatus(`Signing key ready: ${signingKey.algorithm}, key id ${signingKey.keyId}. Private key stays in this tab's memory only — publish the public JWK where verifiers can trust it.`, "ok");
+});
+$("#btn-sign-report")?.addEventListener("click", async () => {
+  if (!lastReport) return signStatus("Scan a peer first, then sign its report.", "error");
+  if (!signingKey?.supported) signingKey = await generateSigningKey();
+  const signed = await signTrustReport(lastReport, { signer: signingKey });
+  if (signed.supported === false) return signStatus(`Signing unavailable here: ${signed.reason} ${signed.fallback}`, "error");
+  lastSigned = signed;
+  $("#signed-json").value = JSON.stringify(signed, null, 2);
+  signStatus(`Signed ${signed.peer.brand}: ${signed.score}/100 ${signed.verdict} with ${signed.signature.algorithm} key ${signed.signature.keyId}. Edit any claim and verification will fail.`, "ok");
+});
+async function verifySignedFromBox() {
+  const res = await verifySignedAttestation($("#signed-json").value);
+  signStatus(res.valid
+    ? `Signature valid — ${res.peer?.brand || "peer"} · ${res.score}/100 ${res.verdict}, ${res.algorithm} key ${res.keyId}. ${res.note}`
+    : `Invalid — ${res.reasons.join(" ")}`, res.valid ? "ok" : "error");
+  return res;
+}
+$("#btn-verify-signed")?.addEventListener("click", verifySignedFromBox);
+$("#btn-tamper-signed")?.addEventListener("click", async () => {
+  try {
+    const att = JSON.parse($("#signed-json").value);
+    att.score = att.score === 100 ? 12 : 100;
+    att.verdict = att.score === 100 ? "ALLOW" : "BLOCK";
+    $("#signed-json").value = JSON.stringify(att, null, 2);
+  } catch { return signStatus("Sign a report first, then tamper with it.", "error"); }
+  await verifySignedFromBox();
+});
+$("#btn-copy-signed")?.addEventListener("click", (e) => $("#signed-json").value && copyWithFeedback(e.currentTarget, $("#signed-json").value));
+$("#btn-copy-pubkey")?.addEventListener("click", (e) => {
+  const jwk = lastSigned?.signature?.publicKeyJwk || signingKey?.publicJwk;
+  if (jwk) copyWithFeedback(e.currentTarget, JSON.stringify(jwk, null, 2));
+  else signStatus("Generate a signing key or sign a report first.", "error");
+});
+$("#btn-download-signed")?.addEventListener("click", () => {
+  if ($("#signed-json").value) download(`aegis-signed-attestation-${lastReport?.peer?.name || "peer"}.json`, $("#signed-json").value, "application/json");
+});
+
 // ---- v3: attestation verification ----
 async function doVerify() {
   const box = $("#verify-result"); box.classList.remove("hidden");
@@ -428,8 +564,14 @@ function tourShow(i) {
     target.classList.add("tour-highlight");
     const y = target.getBoundingClientRect().top + window.scrollY - 70;
     window.scrollTo({ top: Math.max(0, y), left: 0, behavior: scrollBehavior() });
-    document.querySelector(`.subnav a[href="#${step.target}"]`)
-      ?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest", inline: "center" });
+    // Centre the matching subnav link horizontally ONLY. scrollIntoView on a
+    // sticky-bar link also scrolls the page vertically back toward the bar's
+    // layout position (the hero), undoing the tour scroll for later steps.
+    const subnav = document.querySelector(".subnav");
+    const link = subnav?.querySelector(`a[href="#${step.target}"]`);
+    if (subnav && link) subnav.scrollTo({
+      left: Math.max(0, link.offsetLeft - (subnav.clientWidth - link.offsetWidth) / 2),
+      behavior: scrollBehavior() });
   }
   const bar = $("#tour-progress-bar"); if (bar) bar.style.width = `${((i + 1) / TOUR_STEPS.length) * 100}%`;
   clearTimeout(tourTimer);
@@ -445,6 +587,7 @@ function tourEnd() {
   document.querySelectorAll(".subnav a[aria-current]").forEach((a) => a.removeAttribute("aria-current"));
 }
 $("#btn-tour")?.addEventListener("click", (e) => withBusy(e.currentTarget, "Preparing tour…", async () => {
+  if ((window.__aegisStory?.index ?? -1) >= 0) window.__aegisStory.end(false); // one fixed bar slot; never run both
   if (!reports.safe || !reports.malicious) {
     await scan(DEMO.safe, "safe");
     await scan(DEMO.malicious, "malicious");
@@ -792,6 +935,8 @@ $("#btn-share-report")?.addEventListener("click", (e) => {
   const url = location.origin + location.pathname + encodeReportShare(lastReport);
   history.replaceState(null, "", encodeReportShare(lastReport));
   copyWithFeedback(e.currentTarget, url);
+  const st = $("#share-status");
+  if (st) st.textContent = `Share link for ${lastReport.peer.brand} (${lastReport.score}/100 ${lastReport.verdict}) copied — it is also in the address bar.`;
 });
 $("#btn-print-report")?.addEventListener("click", () => window.print());
 (function sharedReport() {
@@ -835,6 +980,23 @@ if (/^#[a-z-]+$/.test(location.hash)) {
   if (target) requestAnimationFrame(() => setTimeout(() =>
     target.scrollIntoView({ behavior: scrollBehavior(), block: "start" }), 60));
 }
+
+// Anchor nav must land on the named section even after demo panels unhide
+// and shift layout mid-scroll: scroll, then correct once if we drifted.
+document.querySelectorAll('.subnav a[href^="#"], .mobile-bar a[href^="#"], .topbar a[href^="#"]')
+  .forEach((a) => a.addEventListener("click", (e) => {
+    const target = document.getElementById(a.getAttribute("href").slice(1));
+    if (!target) return;
+    e.preventDefault();
+    history.pushState(null, "", a.getAttribute("href"));
+    const go = (behavior) => window.scrollTo({
+      top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64),
+      left: 0, behavior });
+    go(scrollBehavior());
+    setTimeout(() => {
+      if (Math.abs(target.getBoundingClientRect().top - 64) > 6) go("auto");
+    }, reducedMotion() ? 60 : 650);
+  }));
 
 // ---- v8 print motion: newswire ticker, page-settle reveal, scrollspy ----
 // All transform/opacity/filter only; everything below is disabled or
@@ -1045,6 +1207,10 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === " " && !$("#story-bar")?.classList.contains("hidden")) {
     e.preventDefault(); $("#story-pause")?.click();
   }
+  else if (e.key === " " && !$("#tour-bar")?.classList.contains("hidden")
+      && !/BUTTON|A/.test(document.activeElement?.tagName || "")) {
+    e.preventDefault(); $("#tour-pause")?.click(); // shortcuts dialog promises Space pauses tour too
+  }
 });
 
 // PWA: installable + offline demo. Network-first HTML in sw.js means a
@@ -1052,10 +1218,19 @@ document.addEventListener("keydown", (e) => {
 (function pwa() {
   const el = $("#pwa-status");
   if (!("serviceWorker" in navigator)) { if (el) el.textContent = "Offline mode needs a service-worker browser."; return; }
-  navigator.serviceWorker.register("./sw.js").then((reg) => {
-    if (el) el.textContent = navigator.onLine
-      ? "Offline-ready: the demo peers and workbench are cached for install."
-      : "You are offline — the cached demo still runs.";
+  navigator.serviceWorker.register("./sw.js").then(async (reg) => {
+    // Registration resolves before precaching finishes; verify the core
+    // shell is actually in cache before claiming offline-readiness.
+    let ready = false;
+    try {
+      await navigator.serviceWorker.ready;
+      ready = !!(await caches.match("./index.html")) && !!(await caches.match("./trust/aegis-trust.js"));
+    } catch {}
+    if (el) el.textContent = !navigator.onLine
+      ? "You are offline — the cached demo still runs."
+      : ready
+        ? "Offline-ready: the demo peers and workbench are cached for install."
+        : "Offline cache is still preparing; the workbench runs online meanwhile.";
     reg.addEventListener("updatefound", () => {
       if (el) el.textContent = "A new edition of Aegis is downloading; it takes over on next load.";
     });

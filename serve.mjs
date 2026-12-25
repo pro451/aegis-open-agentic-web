@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.argv[2] || 8080);
-const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".hocon": "application/json", ".md": "text/markdown", ".svg": "image/svg+xml", ".png": "image/png" };
-const PUBLIC_ARTIFACT = /(agent-manifest\.json|\.network\.json|links\.json|agent-mcp\.json|\.well-known\/)/;
+const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".hocon": "application/json", ".md": "text/markdown", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json", ".txt": "text/plain", ".xml": "application/xml" };
+// Includes the SDK/widget/trust modules: cross-origin ES-module imports
+// (the embeddable widget on another site) need CORS just like artifacts.
+const PUBLIC_ARTIFACT = /(agent-manifest\.json|\.network\.json|links\.json|agent-mcp\.json|\.well-known\/|\/sdk\/|\/trust\/|openapi\.json|api\.html)/;
 
 createServer(async (req, res) => {
   try {

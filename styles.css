@@ -4,7 +4,7 @@
   --paper:#f6f1e5; --paper2:#fdfaf2; --paper3:#efe7d3;
   --ink:#14262b; --ink2:#33474d; --muted:#5c6b66;
   --teal:#0d5c63; --teal-ink:#0a464c; --stamp:#b3311f; --ochre:#c98a12;
-  --allow:#14663f; --warn:#9a6206; --block:#b3311f;
+  --allow:#14663f; --warn:#86560a; /* 4.5:1+ on paper3 too */ --block:#b3311f;
   --rule:rgba(20,38,43,.85); --hair:rgba(20,38,43,.28); --hair2:rgba(20,38,43,.14);
   --serif:Georgia,"Iowan Old Style",Charter,"Times New Roman",serif;
   --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
@@ -76,7 +76,7 @@ section{scroll-margin-top:64px}
 .lede::first-letter{font-size:2.6em;float:left;line-height:.86;padding:4px 10px 0 0;font-weight:700;color:var(--ink)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:36px;align-items:start}
 .marginalia{border-left:1px solid var(--hair);padding-left:16px;font-size:13px;color:var(--ink2);margin-top:30px}
-.marginalia h4{font:700 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px;color:var(--stamp)}
+.marginalia h2{font:700 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px;color:var(--stamp)}
 .marginalia p{margin:0 0 12px}
 .marginalia .hand{font-family:var(--hand);font-size:16px;color:var(--teal-ink);transform:rotate(-2deg)}
 .compass{width:92px;height:92px;opacity:.8;animation:compassSpin 90s linear infinite}
@@ -163,7 +163,7 @@ legend{font:700 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;p
 input[type=text],input[type=password],textarea,select{font:400 15px var(--sans);color:var(--ink);
   background:var(--paper2);border:1.5px solid var(--ink);border-radius:2px;padding:11px 12px;width:100%}
 textarea{font-family:var(--mono);font-size:13px;line-height:1.5}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--ochre);outline-offset:1px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--stamp);outline-offset:1px} /* ochre was 2.6:1 */
 label.field{display:block;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:14px 0}
 label.field input,label.field textarea{margin-top:7px;text-transform:none;letter-spacing:0}
 .url-form{border-top:1px solid var(--hair);margin-top:26px;padding-top:20px}
@@ -308,7 +308,7 @@ dialog h3{font:700 26px var(--serif);margin-top:0}
 footer{position:relative;z-index:1;max-width:1180px;margin:70px auto 0;padding:22px 24px 44px;
   border-top:3px double var(--rule);font-size:13.5px;color:var(--ink2)}
 footer .colophon{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;margin-top:16px}
-footer h5{font:800 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px;color:var(--ink)}
+footer h2{font:800 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;margin:0 0 8px;color:var(--ink)}
 .errata{border:1px solid var(--hair);padding:12px 14px;background:var(--paper2)}
 .barcode{display:flex;gap:2px;align-items:stretch;height:34px;margin-top:10px}
 .barcode i{background:var(--ink);display:block}
@@ -536,7 +536,8 @@ button,a,input,select,textarea,summary{-webkit-tap-highlight-color:rgba(201,138,
 .micro-row label{display:flex;gap:10px;align-items:center;min-height:48px;cursor:pointer}
 .micro-row input{width:22px;height:22px;accent-color:var(--teal)}
 body.reduced-data .ticker{display:none}
-body.reduced-data::after{display:none}
+body.reduced-data::before,body.reduced-data::after{display:none} /* fixed grain/contours repaint on scroll */
+@media(prefers-reduced-data:reduce){.ticker{display:none}body::before,body::after{display:none}.js-reveal .reveal,.reveal{transform:none!important;opacity:1!important;transition:none!important}}
 body.reduced-data .js-reveal .reveal,body.reduced-data .reveal{transform:none!important;opacity:1!important;transition:none!important}
 body.reduced-data *{animation-duration:.001s!important}
 @media(max-width:640px){
@@ -574,3 +575,54 @@ footer .colophon{gap:28px}
   .proof-line{font-size:13px}
 }
 @media print{.hero-choice{display:none}}
+
+/* ---- hour-2 judge/phone QA fixes ---- */
+/* Tap targets: topbar icon links, sticky subnav and disclosure summaries
+   were ~17-35px tall on phones; bring them to the 44px floor. */
+@media(max-width:640px){
+  .topbar nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+  .subnav a{padding-top:14px;padding-bottom:14px}
+  summary{display:flex;align-items:center;gap:8px;min-height:44px}
+}
+@media(max-width:640px){
+  /* number inputs missed the 16px anti-zoom rule (key rate limit) */
+  input[type=number]{font-size:16px;min-height:48px}
+}
+/* content-visibility made anchor/tour landings drift: lazy panels below the
+   fold rendered at a guessed 480px, then expanded and pushed targets away
+   mid-scroll. The page is static; correctness beats the paint saving. */
+.lazy{content-visibility:visible;contain-intrinsic-size:none}
+
+/* ---- v13: deduction ledger, fix simulator, benchmark ---- */
+.ledger{border-top:3px double var(--rule);margin:14px 0}
+.ledger-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;
+  padding:9px 2px;border-bottom:1px solid var(--hair2)}
+.ledger-row .what{min-width:0;overflow-wrap:anywhere}
+.ledger-row .what small{display:block;color:var(--muted)}
+.ledger-row .amt{font:700 15px var(--mono);white-space:nowrap}
+.ledger-row .run{font:400 14px var(--mono);color:var(--ink2);white-space:nowrap;min-width:74px;text-align:right}
+.ledger-row.total{border-bottom:3px double var(--rule);font-weight:700}
+.ledger-bar{height:8px;background:var(--paper3);border:1px solid var(--hair);margin-top:5px}
+.ledger-bar i{display:block;height:100%;background:var(--stamp)}
+.ledger-bar i.warn{background:var(--warn)}
+.fix-list{display:grid;gap:0;border-top:1px solid var(--hair)}
+.fix-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;
+  padding:12px 2px;border-bottom:1px solid var(--hair2);cursor:pointer;min-height:48px}
+.fix-row input{width:22px;height:22px;margin-top:2px;accent-color:var(--teal)}
+.fix-row .gain{font:700 14px var(--mono);white-space:nowrap;text-align:right}
+.fix-row small{display:block;color:var(--muted)}
+.bench-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;
+  border-top:3px double var(--rule);border-bottom:3px double var(--rule);margin:16px 0}
+.bench-stat{padding:14px 12px;border-right:1px solid var(--hair2)}
+.bench-stat:last-child{border-right:none}
+.bench-stat b{display:block;font:400 34px/1.05 var(--serif)}
+.bench-stat span{display:block;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.bench-stat small{color:var(--muted)}
+@media(max-width:640px){
+  .ledger-row{grid-template-columns:1fr auto}
+  .ledger-row .run{grid-column:2}
+  .bench-stats{grid-template-columns:1fr 1fr}
+  .bench-stat{border-bottom:1px solid var(--hair2)}
+  .fix-row{grid-template-columns:auto 1fr}
+  .fix-row .gain{grid-column:2;text-align:left}
+}
