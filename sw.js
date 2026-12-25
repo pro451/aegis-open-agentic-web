@@ -1,16 +1,16 @@
 // Aegis service worker — offline demo, updates never stuck.
 // Strategy: navigations + HTML network-first (fresh shell when online,
-// cached shell offline); versioned assets (?v=17) cache-first; everything
+// cached shell offline); versioned assets (?v=18) cache-first; everything
 // else stale-while-revalidate. Bump CACHE on every release; old caches
 // are deleted on activate and skipWaiting + clients.claim take over fast.
-const CACHE = "aegis-v17"; // bump on ANY asset change: unversioned modules
+const CACHE = "aegis-v18"; // bump on ANY asset change: unversioned modules
 // (trust/, sdk/) would otherwise be served stale-while-revalidate and mix
 // with a fresh shell for one load after deploy.
 const CORE = [
-  "./", "./index.html", "./api.html", "./404.html", "./styles.css?v=17", "./app.js?v=17",
-  "./site.js?v=17", "./site-actions.js", "./trust/aegis-trust.js",
-  "./trust/aegis-v11.js", "./trust/aegis-v13.js", "./trust/aegis-v16.js", "./trust/aegis-actions-core.js",
-  "./sdk/aegis.js", "./sdk/aegis-widget.js?v=17", "./sdk/playground.js",
+  "./", "./index.html", "./api.html", "./404.html", "./styles.css?v=18", "./app.js?v=18",
+  "./site.js?v=18", "./site-actions.js", "./trust/aegis-trust.js",
+  "./trust/aegis-v11.js", "./trust/aegis-v13.js", "./trust/aegis-v16.js", "./trust/aegis-v18.js", "./newspaper.js?v=18", "./trust/aegis-actions-core.js",
+  "./sdk/aegis.js", "./sdk/aegis-widget.js?v=18", "./sdk/playground.js",
   "./sdk/keys.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./icon.svg", "./agent-manifest.json", "./agent-mcp.json", "./aegis.network.json",
   "./openapi.json",
