@@ -19,7 +19,7 @@ const withInstructions = async (text, mutate) => {
 };
 
 test("v12 catalog: sixteen checks, stable AEGIS IDs, version 12", async () => {
-  assert.equal(AEGIS_VERSION, "20.0.0");
+  assert.equal(AEGIS_VERSION, "21.0.0");
   assert.equal(CHECK_CATALOG.length, 16);
   assert.equal(new Set(CHECK_CATALOG.map((c) => c.findingId)).size, 16);
   for (const c of CHECK_CATALOG) assert.match(c.findingId, /^AEGIS-[A-Z]+-\d{3}$/);
@@ -172,7 +172,7 @@ test("v12 submission surfaces: 404, robots, sitemap, meta, hero CTA order", asyn
   assert.match(sitemap, /<loc>https:\/\/pro451\.github\.io\/aegis-open-agentic-web\/api\.html<\/loc>/);
   assert.match(index, /name="robots" content="index,follow"/);
   assert.match(index, /property="og:image:alt"/);
-  assert.match(index, /styles\.css\?v=20/);
+  assert.match(index, /styles\.css\?v=21/);
   // First-10-seconds: primary CTA appears before the verdict certificates.
   assert.ok(index.indexOf('id="btn-compare"') < index.indexOf('id="verdict-strip"'));
   assert.ok(index.indexOf('id="btn-story"') < index.indexOf('id="verdict-strip"'));

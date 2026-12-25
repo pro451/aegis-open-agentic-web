@@ -72,8 +72,8 @@ test("v16 surface: adopt panel, impact inputs, interop button, no emoji in new c
 });
 
 test("version bumped to 16 everywhere it is printed", () => {
-  assert.match(html, /styles\.css\?v=20/);
-  assert.match(html, /app\.js\?v=20/);
+  assert.match(html, /styles\.css\?v=21/);
+  assert.match(html, /app\.js\?v=21/);
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   assert.match(sw, /aegis-v19/);
   assert.match(sw, /aegis-v16\.js/);
