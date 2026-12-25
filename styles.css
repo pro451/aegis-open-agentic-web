@@ -900,3 +900,11 @@ footer .barcode i{background:var(--paper)}
   .hero-choice{margin-top:14px;font-size:15px}
   .eyebrow{font-size:10.5px;letter-spacing:.14em}
 }
+
+/* v17 MCP section */
+.mcp-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border:2px solid var(--ink);margin:16px 0}
+.mcp-tools>div{padding:12px 14px;border-top:1px solid var(--hair,#cbbfa5)}
+.mcp-tools b{display:block;font:700 14px var(--mono);color:var(--teal-ink,var(--teal));overflow-wrap:anywhere}
+.mcp-tools span{font-size:14px;line-height:1.45}
+.mcp-grid textarea{overflow-wrap:normal}
+@media (max-width:760px){.mcp-tools{grid-template-columns:1fr}}

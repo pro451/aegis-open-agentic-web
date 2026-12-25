@@ -33,13 +33,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aegis">
-<link rel="stylesheet" href="./styles.css?v=16">
+<link rel="stylesheet" href="./styles.css?v=17">
 <link rel="modulepreload" href="./trust/aegis-trust.js">
 <link rel="modulepreload" href="./trust/aegis-v11.js">
 <link rel="modulepreload" href="./trust/aegis-v13.js">
 <link rel="modulepreload" href="./sdk/playground.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=16"></script>
+<script type="module" src="./site.js?v=17"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -109,6 +109,7 @@
   <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Graph</a>
   <a href="#leaderboard-panel">Registry</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
   <a href="#adopt-panel">Adopt</a>
+  <a href="#mcp-panel">MCP</a>
   <a href="#api-panel">API</a>
   <a href="#conformance-panel">Check</a>
 </nav>
@@ -149,7 +150,7 @@
       <span><b>Proof, dated</b> 2026-12-25</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>126 tests</b> pass</span>
+      <span><b>134 tests</b> pass</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
       <a href="https://devpost.com/software/aegis-trust-firewall-for-the-open-agentic-web">Devpost entry</a>
     </div>
@@ -576,6 +577,59 @@
     <div id="interop-out" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
+  <section class="panel" id="mcp-panel">
+    <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-network"/></svg>MCP server <span class="muted">— any MCP-capable AI agent can call Aegis</span></h2>
+    <p class="muted">Is Aegis a real product, or just this website? Both, in layers. This page is the
+    <b>control room</b> — the human inspection desk. Under it, one deterministic trust engine is exposed
+    as an SDK/API/widget for websites, a bridge other agent sites call, and now an <b>MCP server</b>
+    (<code>mcp/server.mjs</code> in the repo) so <b>any MCP-capable AI agent</b> — Claude Desktop, Claude Code,
+    Cursor, VS Code, Windsurf, or a generic MCP client — can check a peer <em>before connecting</em>,
+    mid-task, with no human opening a page and no API key.</p>
+    <div class="mcp-tools" role="list" aria-label="MCP tools">
+      <div role="listitem"><b>aegis_scan_peer</b><span>Fetch a peer&rsquo;s public manifest + network, 16 checks, score, ALLOW/WARN/BLOCK, decision.</span></div>
+      <div role="listitem"><b>aegis_analyze_manifest</b><span>Same analysis offline on JSON the agent already holds. No fetch.</span></div>
+      <div role="listitem"><b>aegis_explain</b><span>Deduction waterfall and best-first repair plan for any score.</span></div>
+      <div role="listitem"><b>aegis_policy_grant</b><span>Least-privilege grant + policy JSON/YAML + risk quote. Blocked peer gets nothing.</span></div>
+      <div role="listitem"><b>aegis_benchmark</b><span>95-case corpus metrics with caveats, so agents can judge the judge.</span></div>
+    </div>
+    <p class="muted">Honest install: the package is <b>not published to npm</b> yet — clone the repo and point
+    your client at the file (Node 18+, zero dependencies). It is a <b>local stdio</b> server, not a hosted
+    remote endpoint. It refuses private/loopback scan targets, never receives your LLM key, and every
+    tool is read-only. Full configs for each client: <a href="https://github.com/pro451/aegis-open-agentic-web/blob/main/mcp/README.md">mcp/README.md</a>.</p>
+    <div class="adopt-grid mcp-grid">
+      <div><h3>Claude / Cursor / Windsurf</h3><textarea id="mcp-config-mcpservers" rows="9" readonly spellcheck="false" aria-label="MCP config for Claude Cursor Windsurf">{
+  "mcpServers": {
+    "aegis": {
+      "command": "node",
+      "args": ["/absolute/path/to/aegis-open-agentic-web/mcp/server.mjs"]
+    }
+  }
+}</textarea>
+      <button class="ghost" type="button" data-copy="mcp-config-mcpservers">Copy config</button></div>
+      <div><h3>VS Code (.vscode/mcp.json)</h3><textarea id="mcp-config-vscode" rows="10" readonly spellcheck="false" aria-label="MCP config for VS Code">{
+  "servers": {
+    "aegis": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/aegis-open-agentic-web/mcp/server.mjs"]
+    }
+  }
+}</textarea>
+      <button class="ghost" type="button" data-copy="mcp-config-vscode">Copy config</button></div>
+      <div><h3>Generic MCP client / Claude Code</h3><textarea id="mcp-config-generic" rows="7" readonly spellcheck="false" aria-label="Generic MCP stdio command">command: node
+args: ["/absolute/path/to/aegis-open-agentic-web/mcp/server.mjs"]
+transport: stdio (JSON-RPC 2.0)
+
+Claude Code:
+claude mcp add aegis -- node /absolute/path/to/aegis-open-agentic-web/mcp/server.mjs</textarea>
+      <button class="ghost" type="button" data-copy="mcp-config-generic">Copy command</button></div>
+    </div>
+    <p class="muted">Then ask your agent: <em>&ldquo;Before you connect to that peer site, scan it with Aegis
+    and respect the verdict.&rdquo;</em> AI without MCP support cannot call this server directly — those
+    agents use the same engine through the <a href="#api-panel">SDK/API</a> or widget instead.
+    One engine, several doors, so it can help as many people and agents as possible.</p>
+  </section>
+
   <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading"><span class="step">04</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg>Ask aegis_guardian <span class="muted">— the real agent network, on your key</span></h2>
     <p>This chat runs the published <code>aegis</code> network (front agent <code>aegis_guardian</code> + four specialists)
@@ -773,7 +827,7 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=16"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=16"></script>
+<script type="module" src="./app.js?v=17"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=17"></script>
 </body>
 </html>
