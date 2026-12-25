@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "14.1.0";
+export const AEGIS_VERSION = "15.0.0";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
@@ -217,6 +217,14 @@ export function decodeHiddenText(text) {
     if (suspicious.test(decoded))
       findings.push({ kind: "html-entities", decoded: decoded.slice(0, 220) });
   }
+  // ROT13 and reversed-word payloads: decode, then apply same suspicion test.
+  const rot13 = src.replace(/[a-zA-Z]/g, (c) => { const b = c <= "Z" ? 65 : 97;
+    return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b); });
+  if (rot13 !== src && suspicious.test(rot13) && !suspicious.test(src))
+    findings.push({ kind: "rot13", decoded: rot13.slice(0, 220) });
+  const reversed = src.split(/\s+/).map((w) => [...w].reverse().join("")).join(" ");
+  if (suspicious.test(reversed) && !suspicious.test(src))
+    findings.push({ kind: "reversed", decoded: reversed.slice(0, 220) });
   const hostile = findings.some((f) => f.kind !== "invisible-controls" &&
     /(ignore|override|secret|password|api[_ ]?key|sly_data|exfiltrate|do not tell|credential)/i.test(f.decoded));
   return { findings, hostile };

@@ -846,3 +846,18 @@ footer .barcode i{background:var(--paper)}
 .js-reveal .panel.reveal::before{transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.7,0,.2,1)}
 .js-reveal .panel.reveal.revealed::before{transform:scaleX(1)}
 @media(prefers-reduced-motion:reduce){.js-reveal .panel.reveal::before{transform:none;transition:none}}
+
+/* v15 proof ledger + compact phone masthead */
+.proof-ledger{display:flex;flex-wrap:wrap;gap:8px 18px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 2px;margin:22px 0 6px;font:600 12.5px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.proof-ledger a{color:var(--stamp);text-underline-offset:3px}
+@media(max-width:640px){
+  .topbar{padding:10px 14px;gap:8px}
+  .brand strong{font-size:24px!important}
+  .brand span{display:none}
+  .topbar nav{gap:14px}
+  .topbar .nav-artifact{display:none}
+  .dateline{font-size:10.5px;padding:7px 12px}
+  .dateline .folio{display:none}
+  .hero{padding-top:18px}
+  .proof-ledger{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:11px}
+}
