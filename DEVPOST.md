@@ -43,7 +43,7 @@ Strict/Balanced/Developer policy, every finding with an `AEGIS-…` ID, quoted
 evidence and a how-to-fix. Harbor Library scans **100 ALLOW, 16/16 pass**;
 TotallySafe Deals — injection, hidden instructions, secret theft, pay/delete tools,
 999-step token burn — scans **0 BLOCK**. The three real contributed peers we
-re-scanned live on 2026-12-24 (World Wide Agentic Web, Shutdown Clerk, Plainly)
+re-scanned live on 2026-12-25 (World Wide Agentic Web, Shutdown Clerk, Plainly)
 all scored 100 ALLOW; one click re-scans them live, consent card first.
 
 **Price it.** The verdict becomes an illustrative risk quote: premium per session,
@@ -69,7 +69,12 @@ a live API playground with scoped `aegis_live_`/`aegis_test_` API keys (hash-onl
 storage, per-method scope enforcement, rate limits), an OpenAPI 3.1 contract, a
 policy builder that writes enforceable `aegis-policy/v1` JSON/YAML and tests a
 peer rule by rule, shareable report links, a printable inspection certificate, and
-a one-file evidence bundle. It installs as an offline PWA — the whole demo runs
+a one-file evidence bundle. Every score opens into a deduction ledger with a
+counterfactual fix simulator ("repair these two findings and the verdict flips"),
+reports can be signed with a WebCrypto Ed25519/ECDSA key and verified against
+the public JWK — tampering breaks the signature — and a benchmark ledger
+publishes the 95-case labeled adversarial corpus with its caveats printed
+next to the numbers. It installs as an offline PWA — the whole demo runs
 with no network — and is phone-first throughout.
 
 **And Aegis is itself a real agentic website.** It runs the official reference
@@ -78,12 +83,11 @@ workbench (on your own key, calling the same scan/quote/receipt actions, receipt
 issuance browser-confirmed), and its **bridge shares scan and quote reads with any
 calling peer site** — verified with the challenge's own `build_network --check`,
 `check_partner` ("can be called from other sites") and conformance file checks.
-Harbor Library is a full mini agentic site too. **76 tests pass**, including a
+Harbor Library is a full mini agentic site too. **108 tests pass**, including a
 scripted-model run of the published network on the real runtime and 600 seeded
 fuzz cases proving malformed peer artifacts degrade to findings, never crashes.
 
-**Honest limits:** heuristic detection, published artifacts only, hash attestation
-is not a publisher signature, the quote is illustrative not regulated insurance,
+**Honest limits:** heuristic detection, published artifacts only, a signed attestation proves who signed, not that a peer is safe, the quote is illustrative not regulated insurance,
 demo peers are fictional, client-side API keys are scoping not server auth. A score
 is evidence, not a guarantee — priced, scoped, revocable, receipted. The visitor
 decides.
@@ -122,7 +126,9 @@ UNINSURABLE as a verdict. A premium that reprices live when you widen a grant. A
 grant that revokes itself when the peer changes. A canary caught in the outbound
 payload. Sixteen checks with quoted evidence, including decoded hidden text.
 Other agent sites can call Aegis through its bridge before linking to a peer.
-76 tests, fuzz-hardened, offline-installable, zero emojis.
+108 tests, fuzz-hardened, offline-installable, zero emojis. A signed
+attestation whose tamper demo fails verification on camera. A benchmark
+ledger that prints its own caveats.
 
 ## What we learned (paste-ready)
 
@@ -132,21 +138,21 @@ every one of those terms has to survive the peer changing its mind tomorrow.
 
 ## What's next (paste-ready)
 
-Server-verified API keys and signed attestations when a host is available;
+Server-verified API keys and a published signing-key registry when a host is available;
 behavioural probing of live peers (with consent) beyond published artifacts; a
 public registry of scanned peers with drift alerts; and policy enforcement
 middleware other runtimes can drop in front of any peer connection.
 
 ## Built with
 Vanilla HTML/CSS/JS, official Open Agentic Web reference runtime (Apache-2.0,
-copied unchanged), MVP Profile 0.3 artifacts, Web Crypto SHA-256 receipts,
+copied unchanged), MVP Profile 0.3 artifacts, Web Crypto Ed25519/ECDSA signed attestations + SHA-256 receipts,
 service worker PWA, BYOK via Otari/OpenRouter, GitHub Pages.
 
 ## Judging map
 - **Technological Implementation** — official runtime + generated artifacts,
   bridge-shared reads, consent-gated agent scans, hidden-text decoder, sixteen
   deterministic checks, quote/drift/canary engines, SDK/widget/playground/keys,
-  76 tests incl. seeded fuzz.
+  108 tests incl. seeded fuzz, signing tamper tests and a corpus-pinned benchmark.
 - **Design** — printed inspection journal, hero certificates (100 vs 0) and one
   primary CTA in the first screen on phone, 60-second story mode, Judge Tour,
   winner-stamp compare diff, print certificate.

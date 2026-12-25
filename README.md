@@ -62,8 +62,27 @@ findings, never crashes. Hero reordered for the first ten seconds (one primary
 CTA + story choice above the certificates; marginalia desktop-only). Editorial
 `404.html`, `robots.txt`, `sitemap.xml`, complete OG/Twitter/robots meta.
 `DEVPOST.md` is paste-ready end to end (incl. 90-second video script + shot
-list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 12.0.0,
-cache-bust `?v=12`. **76 tests pass.**
+list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 13.0.0,
+cache-bust `?v=13`. **108 tests pass** (incl. 2026-12-25 training rounds and v13 signed attestations, explainability, benchmark ledger).
+
+## v13: signed attestations, explainability, benchmark ledger
+
+**Signed attestations** (`trust/aegis-v13.js`): generate a WebCrypto signing
+key in the tab (Ed25519 preferred, ECDSA P-256 fallback, honest hash-only
+fallback where WebCrypto is unavailable), sign a trust report over canonical
+JSON, export the public JWK, and verify — editing any claim breaks the
+signature, demonstrated live with a tamper button. The private key never
+leaves tab memory; a valid signature proves who signed, not that a peer is
+safe. SDK: `Aegis.sign()`, `Aegis.verifySigned()`, `generateSigningKey()`.
+**Why this score**: a deduction ledger (waterfall) from 100 to the filed
+score — deductions past the 0 floor are shown as clamped, not hidden — plus
+a counterfactual fix simulator and best-first repair plan projecting score
+and verdict per repair. **Benchmark ledger**: the 95-case labeled adversarial
+corpus (28 benign / 19 borderline / 48 malicious, all sixteen checks) with
+precision/recall-style metrics, a coverage matrix and the real-peer snapshot,
+printed with its caveats; a test re-runs the corpus and asserts the published
+numbers still match. It is a self-authored regression benchmark, not field
+accuracy.
 
 ## v11: story, diff, policy builder, evidence bundle, offline PWA
 
@@ -87,7 +106,7 @@ pause), reduced-data mode (honours Save-Data). SDK/checker 11.0.0, cache-bust
 
 ## v10: attack library, timeline scrubber, shareable reports
 
-Real-peer proof re-verified live 2026-12-24 (World Wide Agentic Web, Shutdown
+Real-peer proof re-verified live 2026-12-25 (World Wide Agentic Web, Shutdown
 Clerk, Plainly — all 100 ALLOW, CORS `*`; dated snapshot, one-tap live re-scan
 chips with consent first). Attack library: nine named scenarios (rug pull,
 canary leak, hidden text, tool escalation, consent bypass + the original
@@ -143,7 +162,7 @@ color only as evidence, hairline borders, glass nav/tour, inline SVG icons.
 
 - **Scan a real peer**: three contributed agentic websites from the official list
   (World Wide Agentic Web, Shutdown Clerk, Plainly) as one-click examples. Their
-  manifests were fetched live on 2026-12-24 and run through `analyzePeer`:
+  manifests were fetched live on 2026-12-24, re-verified live 2026-12-25, and run through `analyzePeer`:
   **all three scored 100/100 ALLOW** (balanced policy, CORS `*` observed) — a dated
   snapshot recorded in `REAL_PEERS`; one click re-scans live artifacts after the
   consent card. Real-peer testing caught a detector false positive: protective
@@ -223,18 +242,25 @@ Deep links: `?demo=1` runs the safe-vs-malicious demo, `?tour=1` starts the Judg
 node --test "tests/*.test.mjs"
 ```
 
-42 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
+108 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
 insurance pricing + live repricing + UNINSURABLE, drift diff + auto-revoke + quote void,
 canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
 site-actions + bridge contracts, and a scripted-model integration test that runs the
 published network on the real reference runtime (grounded read call; irreversible
-receipt hidden without confirmation and cancelled on decline).
+receipt hidden without confirmation and cancelled on decline), plus the
+v5-v13 suites and the 2026-12-25 training-round suites (95-case adversarial
+corpus, judge-journey QA, API/SDK/key security probes, perf/a11y/offline,
+signed-attestation tamper tests, counterfactual projections, and a benchmark
+snapshot pinned to a fresh corpus run).
 
-Local verification (2026-12-24): official build `--check` OK for Aegis and Harbor
-Library; `check_partner` OK for `…/aegis` ("can be called from other sites") and for
-Harbor Library served at its own root; conformance file checks all PASS (S/M/L/N/F/R1)
-against the local server. The conformance **page** check could not run in the build
-environment (Chrome startup blocked by policy) — re-run it after deploy.
+Local verification (2026-12-25 training rounds): official `build_network
+--check` OK (after removing a hand-added `api` block from the generated
+`agent-mcp.json`); `check_partner` OK locally and on the live URL ("can be
+called from other sites"); `check_site --files-only` local: 21 PASS, files
+meet Stage 1, only WARN is local http. The full conformance **page** check
+(Chrome + model request) has not run — re-run it after deploy. Real peers
+re-scanned live 2026-12-25: World Wide Agentic Web, Shutdown Clerk and
+Plainly all 100 ALLOW.
 
 ## BYOK
 
