@@ -78,7 +78,7 @@ test("mcp explain + policy grant: waterfall agrees, blocked grant is empty", asy
 
 test("mcp benchmark + prompt + tool errors are structured, not crashes", async () => {
   const b = await callTool("aegis_benchmark", {});
-  assert.equal(b.cases, 95); assert.ok(b.caveats.length >= 3);
+  assert.equal(b.cases, 101); assert.ok(b.caveats.length >= 3);
   const p = await handleMessage({ jsonrpc: "2.0", id: 6, method: "prompts/get",
     params: { name: "aegis_gate_before_connect", arguments: { url: "https://x.example/" } } });
   assert.match(p.result.messages[0].content.text, /aegis_scan_peer/);
@@ -111,7 +111,7 @@ test("mcp stdio end-to-end: real process answers initialize + tools/call", async
   await done; clearTimeout(timer);
   child.kill();
   assert.equal(lines[0].result.serverInfo.name, "aegis-trust-firewall");
-  assert.equal(lines[1].result.structuredContent.cases, 95);
+  assert.equal(lines[1].result.structuredContent.cases, 101);
 });
 
 test("website MCP section: real-product layers, honest install, no emoji", () => {

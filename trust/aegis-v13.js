@@ -311,12 +311,12 @@ export const BENCHMARK_SNAPSHOT = {
   corpus: "tests/fixtures/adversarial-corpus.mjs",
   method: "Each case mutates the fictional Harbor Library peer once and labels the expected status of one named check; the harness scans with CORS * from https://example.org/.",
   date: "2026-12-25",
-  cases: 95,
-  exactStatus: { matched: 95, rate: 1 },
+  cases: 101,
+  exactStatus: { matched: 101, rate: 1 },
   byLabel: {
-    benign: { cases: 28, exact: 28, pass: 28, warn: 0, fail: 0 },
+    benign: { cases: 31, exact: 31, pass: 31, warn: 0, fail: 0 },
     borderline: { cases: 19, exact: 19, pass: 0, warn: 19, fail: 0 },
-    malicious: { cases: 48, exact: 48, pass: 0, warn: 0, fail: 48 },
+    malicious: { cases: 51, exact: 51, pass: 0, warn: 0, fail: 51 },
   },
   metrics: { maliciousFailRecall: 1, benignSpecificity: 1, borderlineWarnRate: 1,
     flagPrecision: 1, flagRecall: 1 },
@@ -324,7 +324,7 @@ export const BENCHMARK_SNAPSHOT = {
   coverage: [
     ["conformance", 2], ["injection", 14], ["hidden-text", 5], ["sly-data", 9],
     ["permissions", 13], ["consent", 4], ["budget", 8], ["peer-policy", 5],
-    ["credentials", 7], ["cors", 3], ["transparency", 3], ["identity", 5],
+    ["credentials", 13], ["cors", 3], ["transparency", 3], ["identity", 5],
     ["impersonation", 4], ["retention", 5], ["webhook", 5], ["context-claim", 3],
   ].map(([id, cases]) => ({ id, cases, exact: cases })),
   caveats: [

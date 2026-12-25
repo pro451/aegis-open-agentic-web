@@ -166,7 +166,7 @@ export const TOOLS = [
   },
   {
     name: "aegis_benchmark",
-    description: "Aegis detector benchmark ledger: 95-case labeled adversarial corpus across all 16 checks with metrics, coverage and printed caveats (self-authored regression benchmark, not field accuracy), plus the dated real-peer snapshot.",
+    description: "Aegis detector benchmark ledger: 101-case labeled adversarial corpus across all 16 checks with metrics, coverage and printed caveats (self-authored regression benchmark, not field accuracy), plus the dated real-peer snapshot.",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },

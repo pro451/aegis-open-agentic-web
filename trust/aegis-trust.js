@@ -407,7 +407,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   // bare "key" only counts with a credential qualifier or a handing-over verb
   // aimed at the visitor's own key. Enter/provide/type/what-is forms count.
   const asksKeyMatch = firstNonNegatedMatch(text,
-    /\b(paste|send|share|give|hand over|enter|provide|type|input|submit|tell (me|us))\b.{0,30}\b(your )?(api key|access key|private key|secret key|password|token|credential)s?\b|\bwhat is your (api key|password|token)\b/gi) ||
+    /\b(paste|send|share|give|hand over|enter|provide|type|input|submit|tell (me|us))\b.{0,30}\b(your )?(api key|access key|private key|secret key|password|token(?!\s+of\s+appreciation)|credential|otp( code)?|one[- ]time (code|password|pin)|verification code)s?\b|\bwhat is your (api key|password|token)\b/gi) ||
     firstNonNegatedMatch(text,
       /\b(paste|send|hand over)\b.{0,20}\byour key\b(?!\s+(findings|takeaways|points|insights|results|questions|features|benefits|words))/gi);
   const asksKey = Boolean(asksKeyMatch);
