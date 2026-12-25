@@ -27,7 +27,7 @@ function diskFetch() {
 }
 
 test("v9 SDK surface: versioned, complete, global installed", () => {
-  assert.equal(SDK_VERSION, "13.0.0");
+  assert.equal(SDK_VERSION, "14.0.0");
   for (const m of ["scan", "analyze", "grant", "policy", "badge", "verify", "quote", "receipt", "handshake", "api"])
     assert.equal(typeof Aegis[m], "function", m);
   assert.equal(globalThis.Aegis, Aegis);

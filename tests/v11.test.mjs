@@ -107,11 +107,11 @@ test("v11 PWA: manifest installable, SW network-first HTML + versioned cache", a
   assert.match(sw, /url\.origin !== self\.location\.origin/); // peers/LLM never cached
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(index, /rel="manifest" href="\.\/manifest\.webmanifest"/);
-  assert.match(index, /styles\.css\?v=13/); assert.match(index, /app\.js\?v=13/);
+  assert.match(index, /styles\.css\?v=14/); assert.match(index, /app\.js\?v=14/);
   assert.doesNotMatch(index, /\?v=(9|10)["']/);
   for (const id of ["btn-story", "story-bar", "story-pause", "story-skip", "compare-diff",
     "policy-builder-panel", "pb-min-score", "pb-rules", "btn-evidence-bundle",
     "reduced-data", "report-skeleton"])
     assert.ok(index.includes(`id="${id}"`), id);
-  assert.equal(AEGIS_VERSION, "13.0.0");
+  assert.equal(AEGIS_VERSION, "14.0.0");
 });

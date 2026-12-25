@@ -104,11 +104,11 @@ test("v10 shareable report link round-trips and rejects garbage", async () => {
 });
 
 test("v10 versions + cache-bust + no-cache meta", async () => {
-  assert.equal(SDK_VERSION, "13.0.0");
-  assert.equal(AEGIS_VERSION, "13.0.0");
+  assert.equal(SDK_VERSION, "14.0.0");
+  assert.equal(AEGIS_VERSION, "14.0.0");
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(index, /styles\.css\?v=13/);
-  assert.match(index, /app\.js\?v=13/);
+  assert.match(index, /styles\.css\?v=14/);
+  assert.match(index, /app\.js\?v=14/);
   assert.match(index, /http-equiv="Cache-Control" content="no-cache"/);
   assert.match(index, /id="timeline-range"/);
   assert.doesNotMatch(index, /\?v=9["']/);

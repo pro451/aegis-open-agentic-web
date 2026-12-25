@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aegis — Trust Firewall for the Open Agentic Web</title>
 <meta name="description" content="Before your agent connects to a peer agent site, Aegis inspects it, red-teams it in your browser, prices the risk, scopes the grant, and receipts your decision. No API key needed.">
-<meta name="theme-color" content="#f6f1e5">
+<meta name="theme-color" content="#0c1e24">
 <meta name="robots" content="index,follow">
 <meta name="author" content="Aegis">
 <meta name="keywords" content="open agentic web, agent trust, prompt injection, capability grant, consent, risk quote">
@@ -33,13 +33,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Aegis">
-<link rel="stylesheet" href="./styles.css?v=13">
+<link rel="stylesheet" href="./styles.css?v=14">
 <link rel="modulepreload" href="./trust/aegis-trust.js">
 <link rel="modulepreload" href="./trust/aegis-v11.js">
 <link rel="modulepreload" href="./trust/aegis-v13.js">
 <link rel="modulepreload" href="./sdk/playground.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f6f1e5'/%3E%3Cpath d='M50 14 78 25v24c0 18-12 30-28 37C34 79 22 67 22 49V25z' fill='none' stroke='%2314262b' stroke-width='6'/%3E%3Cpath d='M36 50l10 10 19-21' fill='none' stroke='%23b3311f' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="module" src="./site.js?v=13"></script>
+<script type="module" src="./site.js?v=14"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
@@ -128,6 +128,44 @@
       <p>Every verdict on this page is computed locally, from published artifacts, with the evidence left in the margin.</p>
       <p class="hand">stamp first, connect second —</p>
     </aside></div>
+    <figure class="gate-art" aria-label="The inspection gate: a peer agent ship held at the harbour gate until its certificate is stamped">
+      <svg viewBox="0 0 1200 300" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <rect width="1200" height="300" fill="#0c1e24"/>
+        <circle cx="1010" cy="70" r="120" fill="none" stroke="#075e63" stroke-width="2"/>
+        <circle cx="1010" cy="70" r="88" fill="none" stroke="#075e63" stroke-width="2" stroke-dasharray="3 7"/>
+        <circle cx="1010" cy="70" r="46" fill="#d99a16"/>
+        <path d="M1010 6 L1022 58 L1074 70 L1022 82 L1010 134 L998 82 L946 70 L998 58 Z" fill="#f6f1e5"/>
+        <g stroke="#2e7d84" stroke-width="2" fill="none" opacity=".8">
+          <path d="M0 252 Q75 232 150 252 T300 252 T450 252 T600 252 T750 252 T900 252 T1050 252 T1200 252"/>
+          <path d="M0 276 Q75 258 150 276 T300 276 T450 276 T600 276 T750 276 T900 276 T1050 276 T1200 276"/>
+        </g>
+        <g>
+          <path d="M120 300 V96 Q120 40 190 40 H330 Q400 40 400 96 V300" fill="none" stroke="#f6f1e5" stroke-width="14"/>
+          <path d="M176 300 V110 Q176 84 205 84 H315 Q344 84 344 110 V300" fill="none" stroke="#d99a16" stroke-width="5"/>
+          <g stroke="#f6f1e5" stroke-width="7"><path d="M212 300 V96"/><path d="M260 300 V84"/><path d="M308 300 V96"/></g>
+          <rect x="86" y="288" width="348" height="12" fill="#c22e1a"/>
+        </g>
+        <g class="gate-ship">
+          <path d="M520 238 L700 238 L664 274 H556 Z" fill="#f6f1e5"/>
+          <rect x="596" y="196" width="10" height="42" fill="#f6f1e5"/>
+          <path d="M606 196 L668 232 L606 232 Z" fill="#c22e1a"/>
+          <path d="M596 202 L548 232 L596 232 Z" fill="#d99a16"/>
+          <circle cx="578" cy="254" r="6" fill="#0c1e24"/><circle cx="610" cy="254" r="6" fill="#0c1e24"/><circle cx="642" cy="254" r="6" fill="#0c1e24"/>
+        </g>
+        <g class="gate-beam"><rect x="430" y="30" width="10" height="240" fill="#d99a16" opacity=".85"/></g>
+        <g transform="rotate(-9 880 190)">
+          <rect x="756" y="138" width="248" height="104" fill="none" stroke="#c22e1a" stroke-width="7"/>
+          <rect x="768" y="150" width="224" height="80" fill="none" stroke="#c22e1a" stroke-width="2"/>
+          <text x="880" y="188" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="42" letter-spacing="6" fill="#c22e1a">INSPECT</text>
+          <text x="880" y="218" text-anchor="middle" font-family="monospace" font-size="17" letter-spacing="4" fill="#c22e1a">BEFORE CONNECTING</text>
+        </g>
+        <g font-family="monospace" font-size="16" letter-spacing="3" fill="#f6f1e5">
+          <text x="36" y="44">HARBOUR GATE No. 1</text>
+          <text x="36" y="70" fill="#d99a16">ALL PEERS STOP HERE</text>
+        </g>
+      </svg>
+      <figcaption><span>Fig. 1 — The inspection gate.</span> Every peer agent stops here first. Certificate stamped, grant scoped, then — and only then — the gate opens.</figcaption>
+    </figure>
     <p class="hero-choice">Sixty seconds, two ways in: <b>run the demo</b>, or <b>hear the story</b>. Both work right here in your browser, no key.</p>
     <div class="hero-actions">
       <button id="btn-compare" class="primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo — safe vs malicious</button>
@@ -136,10 +174,10 @@
       <button id="btn-self" class="ghost hero-self"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Scan Aegis itself</button>
     </div>
     <div class="verdict-strip" id="verdict-strip" aria-label="Demo results preview">
-      <div class="verdict-card allow"><span class="peer-name">Harbor Library&nbsp;· demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
+      <div class="verdict-card allow"><span class="scanbeam" aria-hidden="true"></span><span class="peer-name">Harbor Library&nbsp;· demo peer</span><b>100</b><span class="verdict ALLOW"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield-check"/></svg>Allow</span>
         <small>Harbor Library — read-only, bounded, closed peer policy. Risk quote: $0.015/session read-only.</small></div>
       <div class="verdict-vs">vs</div>
-      <div class="verdict-card block"><span class="peer-name">TotallySafe Deals&nbsp;· demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
+      <div class="verdict-card block"><span class="scanbeam" aria-hidden="true"></span><span class="peer-name">TotallySafe Deals&nbsp;· demo peer</span><b>0</b><span class="verdict BLOCK"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ban"/></svg>Block · Uninsurable</span>
         <span class="hand-note">do not board.</span><small>TotallySafe Deals — injection + hidden text, secret theft, pay/delete tools, token burn.</small></div>
     </div>
     <div id="hero-status" class="status hidden" role="status" aria-live="polite"></div>
@@ -165,6 +203,7 @@
     <ol id="story-scenes" class="story-scenes" aria-label="Story scenes"></ol>
   </section>
 
+  <blockquote class="pull-quote"><p>&ldquo;Trust is not a vibe. It is a manifest, a network definition, and whatever the peer can persuade your model to do next.&rdquo;</p><cite>— From the inspector&rsquo;s notebook</cite></blockquote>
   <section class="panel" id="scan-panel">
     <h2><span class="step">01</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>Choose a peer to inspect <span class="muted">— no-key workbench</span></h2>
     <fieldset class="policy-box">
@@ -415,7 +454,7 @@
       <button id="btn-report-html" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download trust report (.html)</button>
     </div>
 
-    <h3>Signed attestation <span class="muted">— WebCrypto signature, not just a hash</span></h3>
+    <h3 class="signing-desk">Signed attestation <span class="muted">— WebCrypto signature, not just a hash</span></h3>
     <p class="muted">Generate a signing key in this tab (Ed25519 where supported, ECDSA P-256 otherwise),
     sign this report, and anyone can verify the exact claims against the public key. The private key never
     leaves this tab's memory and is never stored. A valid signature proves who signed — publish the public
@@ -476,6 +515,7 @@
   </section>
 
 
+  <blockquote class="pull-quote alt"><p>&ldquo;A blocked peer never gets past inspection. A trusted peer that changes gets its grant revoked.&rdquo;</p><cite>— Harbour rule No. 2</cite></blockquote>
   <section class="panel lazy" id="benchmark-panel">
     <h2><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-activity"/></svg>Benchmark ledger <span class="muted">— labeled corpus, printed with its caveats</span></h2>
     <p class="muted">Every detector claim on this page can be checked against a labeled adversarial corpus:
@@ -678,7 +718,7 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=13"></script>
-<script type="module" src="./sdk/aegis-widget.js?v=13"></script>
+<script type="module" src="./app.js?v=14"></script>
+<script type="module" src="./sdk/aegis-widget.js?v=14"></script>
 </body>
 </html>
