@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Aegis Trust Firewall API",
-    "version": "17.0.0",
+    "version": "18.0.0",
     "description": "Client-side API for pre-connection trust inspection on the Open Agentic Web. EXECUTION MODEL: Aegis is statically hosted (GitHub Pages) \u2014 there is NO hosted REST server and no API key is required (optional local aegis_live_/aegis_test_ keys scope the SDK; see x-aegis-api-keys). These paths describe the SDK dispatcher Aegis.api(endpoint, payload) in sdk/aegis.js, executed locally in the caller browser or Node >= 18. Only network traffic is GET of the peer public manifest + network JSON (CORS permitting, after visitor consent). Do not POST to the site origin expecting computation. Unknown routes throw code unknown-endpoint (playground envelope status 404); other SDK errors carry a stable error.code (x-aegis-error-codes, AEGIS-KEY-* for keys).",
     "license": {
       "name": "MIT"
