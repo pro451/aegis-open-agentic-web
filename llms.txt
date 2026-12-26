@@ -1,0 +1,7 @@
+# Aegis — Trust Firewall for the Open Agentic Web
+> Open-source AI agent security scanner and MCP server. Before an agent connects to a peer agent website, Aegis runs 16 checks (prompt injection, credential solicitation, excessive permissions, consent, token burn) and stamps ALLOW / WARN / BLOCK with evidence. Safe peer 100 ALLOW, malicious peer 0 BLOCK. No API key needed.
+- Live site: https://pro451.github.io/aegis-open-agentic-web/
+- API / SDK reference: https://pro451.github.io/aegis-open-agentic-web/api.html
+- GitHub: https://github.com/pro451/aegis-open-agentic-web
+- npm: https://www.npmjs.com/package/aegis-trust-firewall (npx -y aegis-trust-firewall)
+- Agent manifest: https://pro451.github.io/aegis-open-agentic-web/agent-manifest.json
