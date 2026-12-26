@@ -63,7 +63,7 @@ test("v21.4 ordinary non-English text stays clean; homoglyphs still fold", () =>
 });
 
 test("v21.4 version markers agree", () => {
-  assert.equal(AEGIS_VERSION, "21.5.0");
+  assert.equal(AEGIS_VERSION, "21.6.0");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /150-case/);
 });

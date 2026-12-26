@@ -37,7 +37,7 @@ test("v21.3 phone CSS: single-row subnav, verdict card fits 390px", () => {
 test("v21.3 a11y + stale copy: assistant input labelled, version copy current", () => {
   assert.match(read("runtime/ui.js"), /id="ns-input"[^>]*aria-label=/);
   const html = read("index.html");
-  assert.match(html, /v21\.5\.0 ready/);
+  assert.match(html, /v21\.6\.0 ready/);
   assert.doesNotMatch(html, /v21\.1 ready/);
-  assert.match(html, /189 tests/);
+  assert.match(html, /193 tests/);
 });
