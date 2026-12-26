@@ -1,7 +1,7 @@
 # Aegis — Trust Firewall for the Open Agentic Web
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-187%20passing-brightgreen.svg)](#contributing)
+[![Tests](https://img.shields.io/badge/tests-189%20passing-brightgreen.svg)](#contributing)
 [![Live site](https://img.shields.io/badge/live-GitHub%20Pages-blue.svg)](https://pro451.github.io/aegis-open-agentic-web/)
 [![Contributors welcome](https://img.shields.io/badge/contributors-welcome-orange.svg)](CONTRIBUTING.md)
 
@@ -19,6 +19,10 @@ behavioural probes). Aegis's claim is narrower and, we think, ownable: **no othe
 ties the verdict to a priced quote, a scoped grant, drift revocation and a canary
 egress probe in one no-key console** — and Aegis is itself a real, callable agentic
 website whose bridge shares its scan/quote reads with any peer site.
+
+## Optional local model (desktop only)
+
+Hanshik/LFM3-Omni-2B (copy of LiquidAI LFM3-Omni-2B, LFM Open License v1.0) is offered on the site as an optional desktop-only door: device/WebGPU check, ~2.5 GB+ download warning, then Hugging Face. Aegis does not run it in-page (no browser build in that repo); no-key scanner and BYOK remain defaults.
 
 ## What it does
 
@@ -67,8 +71,8 @@ findings, never crashes. Hero reordered for the first ten seconds (one primary
 CTA + story choice above the certificates; marginalia desktop-only). Editorial
 `404.html`, `robots.txt`, `sitemap.xml`, complete OG/Twitter/robots meta.
 `DEVPOST.md` is paste-ready end to end (incl. 90-second video script + shot
-list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 21.4.0,
-cache-bust `?v=21`. **187 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
+list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 21.5.0,
+cache-bust `?v=21`. **189 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
 
 ## v18: Newspaper mode + daily games
 
@@ -93,7 +97,7 @@ SSRF-guarded (private/loopback targets refused), https-only, size/time caps,
 read-only, never receives the caller's LLM key. Honest limits: local stdio,
 not a hosted remote endpoint; **published on npm** as `aegis-trust-firewall` — `npx -y aegis-trust-firewall`, or clone and point the
 client at the file (configs in `mcp/README.md`). AI without MCP support uses
-the SDK/API instead. **187 tests pass**; safe 100 ALLOW, malicious 0 BLOCK.
+the SDK/API instead. **189 tests pass**; safe 100 ALLOW, malicious 0 BLOCK.
 
 ## v16: judge mode, adoption kit, impact ledger, interop proof
 
@@ -289,7 +293,7 @@ Deep links: `?demo=1` runs the safe-vs-malicious demo, `?tour=1` starts the Judg
 node --test "tests/*.test.mjs"
 ```
 
-187 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
+189 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
 insurance pricing + live repricing + UNINSURABLE, drift diff + auto-revoke + quote void,
 canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
 site-actions + bridge contracts, and a scripted-model integration test that runs the

@@ -3,13 +3,13 @@
 // cached shell offline); versioned assets (?v=21) cache-first; everything
 // else stale-while-revalidate. Bump CACHE on every release; old caches
 // are deleted on activate and skipWaiting + clients.claim take over fast.
-const CACHE = "aegis-v21-r6"; // bump on ANY asset change: unversioned modules
+const CACHE = "aegis-v21-r7"; // bump on ANY asset change: unversioned modules
 // (trust/, sdk/) would otherwise be served stale-while-revalidate and mix
 // with a fresh shell for one load after deploy.
 const CORE = [
   "./", "./index.html", "./api.html", "./404.html", "./styles.css?v=21", "./app.js?v=21",
   "./site.js?v=21", "./site-actions.js", "./trust/aegis-trust.js",
-  "./trust/aegis-v11.js", "./trust/aegis-v13.js", "./trust/aegis-v16.js", "./trust/aegis-v18.js", "./newspaper.js?v=21", "./guesswho.js?v=21", "./trust/aegis-v19.js", "./trust/aegis-v21.js", "./trust/aegis-actions-core.js",
+  "./trust/aegis-v11.js", "./trust/aegis-v13.js", "./trust/aegis-v16.js", "./trust/aegis-v18.js", "./newspaper.js?v=21", "./guesswho.js?v=21", "./trust/aegis-v19.js", "./trust/aegis-v21.js", "./trust/aegis-local-model.js", "./trust/aegis-actions-core.js",
   "./sdk/aegis.js", "./sdk/aegis-widget.js?v=21", "./sdk/playground.js",
   "./sdk/keys.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./icon.svg", "./agent-manifest.json", "./agent-mcp.json", "./aegis.network.json",

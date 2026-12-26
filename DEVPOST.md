@@ -400,3 +400,11 @@ Russian text stays clean. Labeled corpus extended 137 to 150 cases
 tests pass; safe peer 100 ALLOW 16/16, malicious peer 0 BLOCK.
 Honest limit: common phrasings per language, heuristic — not
 translation-complete.
+
+## Update — v21.5.0 (Dec 26)
+Optional desktop-only local-model door: Hanshik/LFM3-Omni-2B (copy of
+LiquidAI's model, LFM Open License v1.0) with device/WebGPU check and an
+explicit ~2.5 GB+ download warning before opening Hugging Face. Honest
+limit: that repo has no ONNX/WebGPU browser build, so Aegis does not run
+it in-page; the no-key scanner and BYOK assistant remain the defaults.
+189/189 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
