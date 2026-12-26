@@ -121,6 +121,7 @@
   <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#newspaper-panel">Games</a><a href="#explain-panel">Explain</a><a href="#benchmark-panel">Benchmark</a><a href="#story-panel">Story</a><a href="#policy-builder-panel">Policy</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
   <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Graph</a>
   <a href="#leaderboard-panel">Registry</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
+  <a href="#waitlist">Waitlist</a>
   <a href="#adopt-panel">Adopt</a>
   <a href="#mcp-panel">MCP</a>
   <a href="#api-panel">API</a>
@@ -163,7 +164,7 @@
       <span><b>Proof, dated</b> 2026-12-26</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>189 tests</b> pass</span>
+      <span><b>193 tests</b> pass</span>
       <span>npm: <b>aegis-trust-firewall@19.0.0</b> live</span>
       <span>1st external contributor merged</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
@@ -631,7 +632,7 @@
       <div role="listitem"><b>aegis_inspect_payload</b><span>Payload firewall: inbound override/credential-ask/hidden-text, outbound secret-leak check with redacted findings.</span></div>
     </div>
     <p class="muted">Install in one command: <code>npx -y aegis-trust-firewall</code> — published on npm
-    (v19.0.0 live; v21.5.0 ready), Node 18+, zero dependencies, no clone and no path to edit.
+    (v19.0.0 live; v21.6.0 ready), Node 18+, zero dependencies, no clone and no path to edit.
     It is a <b>local stdio</b> server, not a hosted
     remote endpoint. It refuses private/loopback scan targets, never receives your LLM key, and every
     tool is read-only. Full configs for each client: <a href="https://github.com/pro451/aegis-open-agentic-web/blob/main/mcp/README.md">mcp/README.md</a>.</p>
@@ -667,6 +668,32 @@ claude mcp add aegis -- npx -y aegis-trust-firewall</textarea>
     and respect the verdict.&rdquo;</em> AI without MCP support cannot call this server directly — those
     agents use the same engine through the <a href="#api-panel">SDK/API</a> or widget instead.
     One engine, several doors, so it can help as many people and agents as possible.</p>
+  </section>
+
+  <section id="waitlist" class="panel" aria-labelledby="waitlist-heading">
+    <h2 id="waitlist-heading"><span class="step">WL</span>Waitlist <span class="muted">— get in line, invite friends, move up</span></h2>
+    <p>Robinhood-style: join the line, get your spot, share your invite link —
+    every friend who joins <b>moves you up 25 spots</b>. Early access is for
+    Aegis Pro pilots (directory badge, hosted checks) when they open.</p>
+    <p class="muted"><b>Honest status: local demo.</b> This page is static, so
+    your email and spot stay in this browser only and the starting spot is
+    simulated — nothing is sent anywhere. A real waitlist needs a backend
+    (verified email capture, dedupe, referral tracking, anti-spam, privacy
+    policy); that is the next step before any real line opens.</p>
+    <p id="waitlist-ref-note" class="muted"></p>
+    <div class="row wrap">
+      <label class="field">Email<input id="waitlist-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <button id="btn-waitlist-join" class="primary" type="button">Join the waitlist</button>
+    </div>
+    <div id="waitlist-result" class="hidden">
+      <p>Your spot in line: <b id="waitlist-spot">#1,000</b> · invites joined: <b id="waitlist-invites">0</b></p>
+      <div class="row wrap">
+        <label class="field">Your invite link<input id="waitlist-link" type="text" readonly></label>
+        <button id="btn-waitlist-copy" class="primary" type="button">Copy invite link</button>
+        <button id="btn-waitlist-simulate" class="ghost" type="button">Simulate a friend joining (demo)</button>
+      </div>
+    </div>
+    <div id="waitlist-status" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
   <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
@@ -1008,5 +1035,6 @@ claude mcp add aegis -- npx -y aegis-trust-firewall</textarea>
 <script type="module" src="./sdk/aegis-widget.js?v=21"></script>
 <script type="module" src="./newspaper.js?v=21"></script>
 <script type="module" src="./guesswho.js?v=21"></script>
+<script type="module" src="./trust/aegis-waitlist.js?v=21"></script>
 </body>
 </html>
