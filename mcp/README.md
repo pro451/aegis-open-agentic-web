@@ -24,7 +24,7 @@ your agent ──MCP──────────▶ aegis_policy_grant(...)  �
 | `aegis_analyze_manifest(manifest, network, policy?)` | Same analysis offline on JSON you supply — no fetch |
 | `aegis_explain(report \| manifest+network)` | Deduction waterfall 100 → score + best-first repair plan |
 | `aegis_policy_grant(report \| manifest+network, purpose?, ttl_minutes?)` | Least-privilege grant, `aegis-policy/v1` JSON + YAML, illustrative risk quote. Blocked peer gets an empty, denied grant |
-| `aegis_benchmark()` | 101-case labeled corpus metrics, coverage, caveats, dated real-peer snapshot |
+| `aegis_benchmark()` | 150-case labeled corpus metrics, coverage, caveats, dated real-peer snapshot |
 
 Plus one prompt, `aegis_gate_before_connect(url)`, that instructs the agent
 to scan first, respect BLOCK, and stay inside the grant.

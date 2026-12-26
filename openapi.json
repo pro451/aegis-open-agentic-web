@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Aegis Trust Firewall API",
-    "version": "21.0.1",
+    "version": "21.4.0",
     "description": "Client-side API for pre-connection trust inspection on the Open Agentic Web. EXECUTION MODEL: Aegis is statically hosted (GitHub Pages) \u2014 there is NO hosted REST server and no API key is required (optional local aegis_live_/aegis_test_ keys scope the SDK; see x-aegis-api-keys). These paths describe the SDK dispatcher Aegis.api(endpoint, payload) in sdk/aegis.js, executed locally in the caller browser or Node >= 18. Only network traffic is GET of the peer public manifest + network JSON (CORS permitting, after visitor consent). Do not POST to the site origin expecting computation. Unknown routes throw code unknown-endpoint (playground envelope status 404); other SDK errors carry a stable error.code (x-aegis-error-codes, AEGIS-KEY-* for keys).",
     "license": {
       "name": "MIT"
@@ -770,6 +770,82 @@
         },
         "security": []
       }
+    },
+    "/v1/payload": {
+      "post": {
+        "summary": "Payload firewall: inspect a message, not just a peer",
+        "description": "direction=inbound checks peer/tool text for instruction override, secrecy, credential/OTP asks, exfiltration, urgent-payment pressure and hidden text. direction=outbound checks a payload about to be sent for leaked API keys, bearer/JWT tokens, private keys, OTPs and password fields (redacted). Text beyond the 1.5MB scan cap is reported unverified, never silently ALLOWed. Same engine as MCP aegis_inspect_payload.",
+        "responses": {
+          "200": {
+            "description": "Payload firewall verdict. Outbound findings are redacted; secret values are never echoed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayloadReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}; bad direction or missing text is code bad-input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Message text to inspect (inbound, or outbound as text)"
+                  },
+                  "payload": {
+                    "description": "Alternative to text: string or JSON object payload (mainly outbound)",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "inbound",
+                      "outbound"
+                    ],
+                    "default": "inbound"
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "payload"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": []
+      }
     }
   },
   "components": {
@@ -817,6 +893,87 @@
             "items": {
               "type": "object"
             }
+          }
+        }
+      },
+      "PayloadReport": {
+        "type": "object",
+        "required": [
+          "direction",
+          "verdict",
+          "critical",
+          "findings",
+          "decision"
+        ],
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Inbound only"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "ALLOW",
+              "WARN",
+              "BLOCK"
+            ]
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "findingId": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "description": "Outbound match count"
+                },
+                "deduction": {
+                  "type": "integer",
+                  "description": "Inbound score deduction"
+                },
+                "evidence": {
+                  "type": "string",
+                  "description": "Inbound hidden-text evidence only; outbound values never echoed"
+                },
+                "remediation": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "redactedPreview": {
+            "type": "string",
+            "description": "Outbound only: first 500 chars with secrets redacted"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
           }
         }
       }

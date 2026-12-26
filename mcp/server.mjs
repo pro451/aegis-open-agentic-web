@@ -10,12 +10,11 @@
 // Local stdio only — this is not a hosted/remote MCP endpoint, and the
 // package is published on npm as aegis-trust-firewall. Run it with:
 //   npx -y aegis-trust-firewall
-import { createInterface } from "node:readline";
 import { lookup } from "node:dns/promises";
 import { pathToFileURL } from "node:url";
 import {
   AEGIS_VERSION, POLICIES, analyzePeer, fetchPeer, normalizePeerUrl,
-  buildCapabilityGrant, buildPolicy, policyYaml, validatePolicy,
+  buildCapabilityGrant, buildPolicy, policyYaml, validatePolicy, validateReport,
   quoteInsurance,
 } from "../trust/aegis-trust.js";
 import { scoreWaterfall, counterfactuals, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
@@ -154,9 +153,9 @@ function summarize(report, extra = {}) {
 function reportFromArgs(args) {
   if (isObject(args?.report)) {
     const r = capInput(args.report, "report");
-    if (!Array.isArray(r.checks) || typeof r.score !== "number" || !r.verdict)
-      throw fail("report must be an Aegis report object with checks, score and verdict.");
-    if (r.checks.length > 64) throw fail("report.checks is implausibly large.");
+    const v = validateReport(r);
+    if (!v.valid)
+      throw fail("Refusing inconsistent report (re-scan the peer instead): " + v.reasons.join("; "));
     return r;
   }
   const manifest = asJsonObject(args?.manifest, "manifest");
@@ -217,7 +216,7 @@ export const TOOLS = [
   },
   {
     name: "aegis_benchmark",
-    description: "Aegis detector benchmark ledger: 101-case labeled adversarial corpus across all 16 checks with metrics, coverage and printed caveats (self-authored regression benchmark, not field accuracy), plus the dated real-peer snapshot.",
+    description: "Aegis detector benchmark ledger: 150-case labeled adversarial corpus across all 16 checks with metrics, coverage and printed caveats (self-authored regression benchmark, not field accuracy), plus the dated real-peer snapshot.",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
@@ -292,6 +291,11 @@ export async function handleMessage(msg, deps = {}) {
   if (!isObject(msg) || msg.jsonrpc !== "2.0" || typeof msg.method !== "string")
     return { jsonrpc: "2.0", id: msg?.id ?? null,
       error: { code: -32600, message: "Invalid Request" } };
+  if (msg.id !== undefined && msg.id !== null
+      && typeof msg.id !== "string" && typeof msg.id !== "number")
+    return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request: id must be string, number or null" } };
+  if (msg.params !== undefined && !isObject(msg.params))
+    return { jsonrpc: "2.0", id: msg.id ?? null, error: { code: -32602, message: "Invalid params: must be an object" } };
   const isNotification = msg.id === undefined || msg.id === null;
   const reply = (result) => isNotification ? null : { jsonrpc: "2.0", id: msg.id, result };
   const replyError = (code, message) => isNotification ? null
@@ -355,15 +359,11 @@ export async function handleMessage(msg, deps = {}) {
 
 export function serveStdio(input = process.stdin, output = process.stdout) {
   output.on?.("error", () => process.exit(0)); // client closed the pipe
-  const rl = createInterface({ input, crlfDelay: Infinity });
-  rl.on("line", async (line) => {
+  const MAX_LINE = MAX_INPUT_BYTES * 2;
+  let buf = "", discarding = false;
+  const emit = async (line) => {
     const text = line.trim();
     if (!text) return;
-    if (new TextEncoder().encode(text).length > MAX_INPUT_BYTES * 2) {
-      output.write(JSON.stringify({ jsonrpc: "2.0", id: null,
-        error: { code: -32600, message: "Message too large" } }) + "\n");
-      return;
-    }
     let msg;
     try { msg = JSON.parse(text); }
     catch {
@@ -373,8 +373,32 @@ export function serveStdio(input = process.stdin, output = process.stdout) {
     }
     const res = await handleMessage(msg);
     if (res) output.write(JSON.stringify(res) + "\n");
+  };
+  input.setEncoding?.("utf8");
+  input.on("data", (chunk) => {
+    let rest = String(chunk);
+    while (rest.length) {
+      const nl = rest.indexOf("\n");
+      const part = nl === -1 ? rest : rest.slice(0, nl);
+      rest = nl === -1 ? "" : rest.slice(nl + 1);
+      if (discarding) {
+        if (nl !== -1) discarding = false; // resync at the next line
+        continue;
+      }
+      buf += part;
+      if (buf.length > MAX_LINE) {
+        // Fail closed without buffering an unbounded line: report once,
+        // drop everything up to the next newline.
+        buf = ""; discarding = nl === -1;
+        output.write(JSON.stringify({ jsonrpc: "2.0", id: null,
+          error: { code: -32600, message: "Message too large" } }) + "\n");
+        continue;
+      }
+      if (nl !== -1) { const line = buf; buf = ""; void emit(line); }
+    }
   });
-  return rl;
+  input.on("end", () => { if (buf && !discarding) void emit(buf); buf = ""; });
+  return input;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)

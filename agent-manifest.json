@@ -108,7 +108,7 @@
     "docs": "./api.html",
     "openapi": "./openapi.json",
     "playground": "./index.html#api-panel",
-    "dispatcher": "Aegis.api(endpoint, payload) \u2014 routes /v1/health, /v1/policies, /v1/scan, /v1/analyze, /v1/grant, /v1/policy, /v1/badge, /v1/verify, /v1/quote, /v1/receipt, /v1/handshake, /v1/simulate",
+    "dispatcher": "Aegis.api(endpoint, payload) \u2014 routes /v1/health, /v1/policies, /v1/scan, /v1/analyze, /v1/grant, /v1/policy, /v1/badge, /v1/verify, /v1/quote, /v1/receipt, /v1/handshake, /v1/simulate, /v1/payload",
     "agentCall": "Peer agents call website_scan_peer etc. through the bridge; see api.html#agents"
   }
 }
