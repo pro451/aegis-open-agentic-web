@@ -113,5 +113,5 @@ test("v11 PWA: manifest installable, SW network-first HTML + versioned cache", a
     "policy-builder-panel", "pb-min-score", "pb-rules", "btn-evidence-bundle",
     "reduced-data", "report-skeleton"])
     assert.ok(index.includes(`id="${id}"`), id);
-  assert.equal(AEGIS_VERSION, "21.0.1");
+  assert.equal(AEGIS_VERSION, "21.4.0");
 });
