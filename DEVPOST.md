@@ -408,3 +408,10 @@ explicit ~2.5 GB+ download warning before opening Hugging Face. Honest
 limit: that repo has no ONNX/WebGPU browser build, so Aegis does not run
 it in-page; the no-key scanner and BYOK assistant remain the defaults.
 189/189 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+
+## Update — v21.6.0 (Dec 26)
+Robinhood-style waitlist on the live site: join, see your spot in line,
+share an invite link, each invite moves you up 25 spots. Honest status:
+local demo only (email/spot stay in the browser, starting spot simulated);
+a real waitlist needs a backend for verified capture and referral tracking.
+192/193 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.

@@ -71,8 +71,8 @@ findings, never crashes. Hero reordered for the first ten seconds (one primary
 CTA + story choice above the certificates; marginalia desktop-only). Editorial
 `404.html`, `robots.txt`, `sitemap.xml`, complete OG/Twitter/robots meta.
 `DEVPOST.md` is paste-ready end to end (incl. 90-second video script + shot
-list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 21.5.0,
-cache-bust `?v=21`. **189 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
+list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 21.6.0,
+cache-bust `?v=21`. **193 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
 
 ## v18: Newspaper mode + daily games
 
@@ -97,7 +97,7 @@ SSRF-guarded (private/loopback targets refused), https-only, size/time caps,
 read-only, never receives the caller's LLM key. Honest limits: local stdio,
 not a hosted remote endpoint; **published on npm** as `aegis-trust-firewall` — `npx -y aegis-trust-firewall`, or clone and point the
 client at the file (configs in `mcp/README.md`). AI without MCP support uses
-the SDK/API instead. **189 tests pass**; safe 100 ALLOW, malicious 0 BLOCK.
+the SDK/API instead. **193 tests pass**; safe 100 ALLOW, malicious 0 BLOCK.
 
 ## v16: judge mode, adoption kit, impact ledger, interop proof
 
@@ -293,7 +293,7 @@ Deep links: `?demo=1` runs the safe-vs-malicious demo, `?tour=1` starts the Judg
 node --test "tests/*.test.mjs"
 ```
 
-189 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
+193 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
 insurance pricing + live repricing + UNINSURABLE, drift diff + auto-revoke + quote void,
 canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
 site-actions + bridge contracts, and a scripted-model integration test that runs the
