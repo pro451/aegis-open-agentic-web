@@ -19,7 +19,7 @@ const withInstructions = async (text, mutate) => {
 };
 
 test("v12 catalog: sixteen checks, stable AEGIS IDs, version 12", async () => {
-  assert.equal(AEGIS_VERSION, "21.4.0");
+  assert.equal(AEGIS_VERSION, "21.5.0");
   assert.equal(CHECK_CATALOG.length, 16);
   assert.equal(new Set(CHECK_CATALOG.map((c) => c.findingId)).size, 16);
   for (const c of CHECK_CATALOG) assert.match(c.findingId, /^AEGIS-[A-Z]+-\d{3}$/);
