@@ -65,10 +65,10 @@ test("meta/manifest accuracy: api.html canonical+og, og dims, no og-as-icon", ()
   assert.equal(manifest.lang, "en");
 });
 
-test("real-peer snapshot dates match the 2026-12-25 live re-verification", () => {
+test("real-peer snapshot dates match the 2026-12-26 live re-verification", () => {
   for (const p of REAL_PEERS) {
     assert.equal(p.snapshot.date, "2026-12-24");
-    assert.equal(p.snapshot.reverified, "2026-12-25");
+    assert.equal(p.snapshot.reverified, "2026-12-26");
   }
-  assert.match(read("index.html"), /re-verified live 2026-12-25/);
+  assert.match(read("index.html"), /re-verified live 2026-12-26/);
 });

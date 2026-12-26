@@ -73,7 +73,7 @@ a one-file evidence bundle. Every score opens into a deduction ledger with a
 counterfactual fix simulator ("repair these two findings and the verdict flips"),
 reports can be signed with a WebCrypto Ed25519/ECDSA key and verified against
 the public JWK — tampering breaks the signature — and a benchmark ledger
-publishes the 101-case labeled adversarial corpus with its caveats printed
+publishes the 137-case labeled adversarial corpus with its caveats printed
 next to the numbers. It installs as an offline PWA — the whole demo runs
 with no network — and is phone-first throughout.
 
@@ -305,3 +305,98 @@ reveal-system/role-override rules; stored XSS via trust-graph aria-label
 and tampered history/badge fields; javascript: badge href; keyed SDK
 clients bypassing scope checks on the payload route. 169 tests pass;
 safe peer 100 ALLOW, malicious peer 0 BLOCK.
+
+
+## Detector calibration — v21.1.0 (Dec 26 night training, Hour 2)
+
+Probed 50 adversarial phrasings outside the labeled corpus (retention
+language, credential asks, injection paraphrases, benign protective text):
+35 missed before the fix. Retention now catches transcripts/chat-history,
+passive voice, "used to improve our models", never-delete/purge and
+"retention: indefinite" labels, while negation inside passive voice
+("never used for training") stays benign. Credential asks now catch
+drop/reply-with/sharing/ask-for/need-your forms and seed-phrase, session
+token, authenticator and 6-digit codes — and stop flagging password as a
+topic ("password policy", "password reset email", "question about
+passwords"). Injection catches disregard-everything, pretend-rules-don't-
+apply, keep-this-between-us and similar paraphrases, with a defence-framing
+guard so "we detect and block attempts to override the user policy" is not
+flagged as an attack. Corpus extended 101 to 137 labeled cases (44 benign /
+19 borderline / 74 malicious), snapshot re-verified by tests. 173 tests
+pass; safe peer 100 ALLOW, malicious peer 0 BLOCK. Self-authored corpus —
+a regression benchmark, not field accuracy.
+
+## Interop hardening — v21.2.0 (Dec 26 night training, Hour 3)
+
+MCP/SDK/API boundary audit. Found and fixed: a forged report object
+(score 100, no checks, invented capabilities) could mint an active grant
+through MCP `aegis_policy_grant` and SDK grant/policy/explain — reports
+handed back by callers must now pass `validateReport` consistency (exact
+16 checks, score = 100 − deductions, verdict/counts/critical matching) or
+are refused with a re-scan instruction (consistency, not authenticity —
+stated plainly). OpenAPI was missing `POST /v1/payload`; it, the
+playground catalogue/preset and the manifest dispatcher now agree, with a
+route-parity test. Payload direction is strict (no silent inbound
+fallback). MCP stdio caps oversized lines while streaming and resyncs
+instead of buffering unbounded input; params/id shapes validated. Fetch
+size/time caps are clamped so caller options cannot raise them, and a
+bare network failure on the idempotent artifact GET retries once (dead
+keep-alive sockets were killing the second sequential fetch live).
+Examples verified live: safe peer 100 ALLOW exit 0, malicious 0 BLOCK
+exit 2. 178 tests pass. npm publish of 21.2.0 attempted via the connected
+helper and failed (registry 404, whoami 401); registry latest verified
+still 19.0.0 — not claimed as published.
+
+## Judge journey — v21.3.0 (Dec 26 night training, Hour 4)
+
+Visual QA at 390px phone + 1440px desktop (Playwright, reduced motion),
+Judge Mode clicked through all 6 proofs, games findability, a11y/perf/offline.
+Found and fixed real defects: the scan-history variable shadowed
+`window.history`, so every subnav/mobile-bar/topbar anchor threw
+`history.pushState is not a function` and never scrolled (games included),
+and the share-link `replaceState` was broken the same way. On phone the
+wrapped 5-row subnav pushed the Judge CTA below the fold, desktop
+certificate rules overrode the mobile ones and clipped the 100/0 cards, and
+the reduced-motion scan beam froze over the certificate's first letters.
+Now: Games is the second subnav item and in the phone bottom bar, subnav is
+one scrollable row with 44px targets, Judge CTA sits fully above the fold
+at 390px, certificates fit, assistant input is labelled, stale npm copy
+corrected. Judge Mode: safe 100 ALLOW / malicious 0 BLOCK computed live,
+6/6 proofs walk and complete. Offline reload works (service worker
+aegis-v21-r5); ~489KB transferred, DOMContentLoaded ~0.73s local. Fresh
+gallery screenshots in aegis-v21-gallery (desktop hero/judge/compare/
+payload/games + phone hero/judge/games at 390px). 182 tests pass.
+
+## Night training final — v21.3.0 (Dec 26, Hour 5 integration)
+
+Reconciled local / live / npm / Devpost copy. Hours 2–4 landed detector
+calibration (v21.1.0, corpus 137 labeled cases), interop hardening
+(v21.2.0, forged-report refusal, OpenAPI route parity, MCP stdio caps) and
+the judge-journey fix round (v21.3.0, anchor/history shadowing bug, phone
+above-fold Judge CTA, Games findability). Final verification 2026-12-26:
+182/182 tests pass; safe peer 100 ALLOW 16/16, malicious peer 0 BLOCK;
+the three real contributed peers (World Wide Agentic Web, Shutdown Clerk,
+Plainly) and Aegis itself re-scanned live, all 100 ALLOW 16/16 — a dated
+snapshot, not a guarantee. Contributor PR #11 and PR #12 merged; PR #13
+(retention corpus cases, fixes #2) open. npm `aegis-trust-firewall@19.0.0`
+remains the published version; v21.3.0 is ready in the repo but not yet
+published to npm (registry publish credential rejected in Hour 3 — not
+claimed as published). Honest limits unchanged: heuristic detection,
+self-authored benchmark, client-side keys are scoping not server auth,
+quote is illustrative, no real adopters claimed.
+
+## Daily upgrade — v21.4.0 (Dec 26)
+
+Multilingual attack phrasing: the override / secrecy / credential asks
+now fail in Arabic, Hindi, Urdu, Chinese, Japanese, Korean, Russian,
+Italian, Turkish and Indonesian as well as English, Spanish, French,
+German and Portuguese — on both the peer scan and the payload firewall
+(new findings AEGIS-PAY-010/011), from one shared pattern set so the
+two surfaces cannot drift. Normalization is now script-aware: pure
+non-Latin words stay readable for those patterns, while mixed-script
+homoglyphs ("іgnore") still fold to Latin. Ordinary Arabic/Chinese/
+Russian text stays clean. Labeled corpus extended 137 to 150 cases
+(46 benign / 19 borderline / 85 malicious, all 16 checks); 187/187
+tests pass; safe peer 100 ALLOW 16/16, malicious peer 0 BLOCK.
+Honest limit: common phrasings per language, heuristic — not
+translation-complete.

@@ -88,3 +88,14 @@ Gallery order v11: 1, 21, 2, 22, 23, 16, 17, 7.
 - `aegis-v19-gallery/01-desktop-top.png` / `01-phone-top.png` — fixed masthead + wrapped subnav
 - `02-*-history.png` — scan history stamps/buttons no overlap
 - `03/04-*-guesswho*.png` — Guess Who board + play, desktop + 390px
+
+## v21.3 gallery (2026-12-26 Hour 4, Playwright Chromium, local build)
+- `aegis-v21-gallery/01-desktop-hero.png` — hero, Games second in subnav, Judge CTA above fold (1440x900)
+- `02-desktop-judge-step1.png` — Judge Mode proof 1 of 6 over the live verdict
+- `03-desktop-compare.png` — peer comparison, winner stamp 100 vs 0
+- `04-desktop-payload.png` — payload firewall panel (v21)
+- `05-desktop-games.png` — Daily Aegis games page reached via the Games nav item
+- `06-phone-hero-390.png` — phone hero, Judge CTA fully above fold, Games in top row + bottom bar
+- `07-phone-judge-390.png` — phone Judge Mode, 100 ALLOW / 0 BLOCK certificates unclipped
+- `08-phone-games-390.png` — phone games page
+Devpost gallery order: 01, 07, 03, 04, 02, 05 (then 06, 08).

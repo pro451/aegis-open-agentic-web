@@ -20,7 +20,7 @@ test("v20: MCP configs are copy-paste npx, no clone path to edit", () => {
 });
 
 test("v20: harbour ledger is honest and dated", () => {
-  assert.match(html, /Harbour ledger<\/b> 2026-12-25/);
+  assert.match(html, /Harbour ledger<\/b> 2026-12-26/);
   assert.match(html, /aaqilmohamedkt/);
   assert.match(html, /PR #11 merged/);
   assert.match(html, /PR #12 merged/);
@@ -31,5 +31,5 @@ test("v20: harbour ledger is honest and dated", () => {
 
 test("v20: version markers", () => {
   assert.match(html, /styles\.css\?v=21/);
-  assert.match(html, /169 tests/);
+  assert.match(html, /187 tests/);
 });

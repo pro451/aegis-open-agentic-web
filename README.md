@@ -1,7 +1,7 @@
 # Aegis — Trust Firewall for the Open Agentic Web
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-169%20passing-brightgreen.svg)](#contributing)
+[![Tests](https://img.shields.io/badge/tests-187%20passing-brightgreen.svg)](#contributing)
 [![Live site](https://img.shields.io/badge/live-GitHub%20Pages-blue.svg)](https://pro451.github.io/aegis-open-agentic-web/)
 [![Contributors welcome](https://img.shields.io/badge/contributors-welcome-orange.svg)](CONTRIBUTING.md)
 
@@ -67,8 +67,8 @@ findings, never crashes. Hero reordered for the first ten seconds (one primary
 CTA + story choice above the certificates; marginalia desktop-only). Editorial
 `404.html`, `robots.txt`, `sitemap.xml`, complete OG/Twitter/robots meta.
 `DEVPOST.md` is paste-ready end to end (incl. 90-second video script + shot
-list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 21.0.1,
-cache-bust `?v=21`. **169 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
+list); `CHECKLIST.md` lists only the remaining human steps. SDK/checker 21.4.0,
+cache-bust `?v=21`. **187 tests pass** (incl. 2026-12-25 training rounds, v13 signed attestations/explainability/benchmark, and the v14 award editorial art direction: inspection-gate plate, ink bands, oversized chapter type, pull quotes, certificate scan beams).
 
 ## v18: Newspaper mode + daily games
 
@@ -93,7 +93,7 @@ SSRF-guarded (private/loopback targets refused), https-only, size/time caps,
 read-only, never receives the caller's LLM key. Honest limits: local stdio,
 not a hosted remote endpoint; **published on npm** as `aegis-trust-firewall` — `npx -y aegis-trust-firewall`, or clone and point the
 client at the file (configs in `mcp/README.md`). AI without MCP support uses
-the SDK/API instead. **169 tests pass**; safe 100 ALLOW, malicious 0 BLOCK.
+the SDK/API instead. **187 tests pass**; safe 100 ALLOW, malicious 0 BLOCK.
 
 ## v16: judge mode, adoption kit, impact ledger, interop proof
 
@@ -124,7 +124,7 @@ safe. SDK: `Aegis.sign()`, `Aegis.verifySigned()`, `generateSigningKey()`.
 **Why this score**: a deduction ledger (waterfall) from 100 to the filed
 score — deductions past the 0 floor are shown as clamped, not hidden — plus
 a counterfactual fix simulator and best-first repair plan projecting score
-and verdict per repair. **Benchmark ledger**: the 101-case labeled adversarial
+and verdict per repair. **Benchmark ledger**: the 150-case labeled adversarial
 corpus (28 benign / 19 borderline / 48 malicious, all sixteen checks) with
 precision/recall-style metrics, a coverage matrix and the real-peer snapshot,
 printed with its caveats; a test re-runs the corpus and asserts the published
@@ -289,13 +289,13 @@ Deep links: `?demo=1` runs the safe-vs-malicious demo, `?tour=1` starts the Judg
 node --test "tests/*.test.mjs"
 ```
 
-169 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
+187 tests: the original 20 (scores pinned at safe 100 / malicious 0 / self 100), v4
 insurance pricing + live repricing + UNINSURABLE, drift diff + auto-revoke + quote void,
 canary probe both ways, hidden-text decoding, finding IDs, toolbox validation,
 site-actions + bridge contracts, and a scripted-model integration test that runs the
 published network on the real reference runtime (grounded read call; irreversible
 receipt hidden without confirmation and cancelled on decline), plus the
-v5-v13 suites and the 2026-12-25 training-round suites (101-case adversarial
+v5-v13 suites and the 2026-12-25 training-round suites (150-case adversarial
 corpus, judge-journey QA, API/SDK/key security probes, perf/a11y/offline,
 signed-attestation tamper tests, counterfactual projections, and a benchmark
 snapshot pinned to a fresh corpus run).
