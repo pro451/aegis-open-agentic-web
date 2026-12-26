@@ -16,8 +16,9 @@ import {
   policyYaml, validatePolicy, makeTrustBadge, badgeSvg, verifyAttestation,
   quoteInsurance, consentReceipt, runHandshake, simulateAttack, ATTACK_SCENARIOS,
   runCanaryProbe, assessDrift, snapshotPeer, decodeHiddenText, REAL_PEERS,
-  resolvePeerUrl, buildTrustTimeline, encodeReportShare, decodeReportShare, ATTACK_OUTCOMES,
+  resolvePeerUrl, buildTrustTimeline, encodeReportShare, decodeReportShare, ATTACK_OUTCOMES, validateReport,
 } from "../trust/aegis-trust.js";
+export { validateReport } from "../trust/aegis-trust.js";
 import { ApiKeyRegistry, parseApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
 import { generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport,
   scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
@@ -28,7 +29,7 @@ import { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "
 export { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "../trust/aegis-v21.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "21.0.1";
+export const SDK_VERSION = "21.4.0";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({
@@ -176,7 +177,12 @@ export function createAegis(defaults = {}) {
     // The outer method already authorized (incl. test-key demo rule), so
     // the fetch inside grant/policy/badge/quote/receipt/handshake does not
     // re-authorize, double-count usage, or demand an extra scan:read scope.
-    return isReport(target) ? target : scanInternal(target, options);
+    if (isReport(target)) {
+      const v = validateReport(target);
+      if (!v.valid) throw badInput("Refusing inconsistent report (re-scan the peer instead): " + v.reasons.join("; "));
+      return target;
+    }
+    return scanInternal(target, options);
   }
   function grantInternal(report, options = {}) {
     const selected = options.selected ?? defaultGrantSelection(report);
@@ -267,6 +273,8 @@ export function createAegis(defaults = {}) {
       + "Use an unkeyed client for offline explain, or scan via api() first."),
       { code: "AEGIS-KEY-005" });
     if (!isReport(report)) throw badInput("Aegis.explain(report) needs a trust report.");
+    const v = validateReport(report);
+    if (!v.valid) throw badInput("Refusing inconsistent report: " + v.reasons.join("; "));
     return { waterfall: scoreWaterfall(report), counterfactuals: counterfactuals(report) };
   }
 
@@ -325,7 +333,13 @@ export function createAegis(defaults = {}) {
       "POST /v1/handshake": async () => handshake(payload.report ?? payload.url ?? payload, opts),
       "POST /v1/simulate": async () => { await authorize("simulate", null); return simulateAttack(payload.scenario); },
       "POST /v1/payload": async () => { await authorize("payload", null);
-        return inspectPayload(payload.text ?? payload.payload ?? payload, payload.direction === "outbound" ? "outbound" : "inbound"); },
+        const direction = payload.direction ?? "inbound";
+        if (!["inbound", "outbound"].includes(direction))
+          throw badInput('direction must be "inbound" or "outbound".');
+        const text = payload.text ?? payload.payload;
+        if (typeof text !== "string" && (!text || typeof text !== "object"))
+          throw badInput("POST /v1/payload needs text (string) or payload (string/object).");
+        return inspectPayload(text, direction); },
     };
     if (!routes[route])
       throw Object.assign(new Error(`Unknown endpoint "${route}". Known: ${Object.keys(routes).join(", ")}`),

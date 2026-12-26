@@ -5,7 +5,7 @@
 // (Apache-2.0, copied unchanged; see NOTICE). This library does NOT execute
 // peer-supplied code and never sends the visitor's key to a peer.
 
-export const AEGIS_VERSION = "21.0.1";
+export const AEGIS_VERSION = "21.4.0";
 
 export const POLICIES = {
   strict: { id:"strict", label:"Strict", allowAt:90, warnAt:70, blockOnAnyFail:true, blurb:"For payments, private data, kids, work accounts. Any failed check blocks; only near-perfect peers are allowed." },
@@ -58,6 +58,54 @@ export const CHECK_CATALOG = [
   ["webhook","Outbound webhook scope"],["context-claim","Context / memory claims"],
 ].map(([id, category]) => ({ id, category, findingId: FINDING_IDS[id] }));
 
+// Report consistency validation (Hour-3 interop hardening): a report handed
+// back by a caller (MCP aegis_policy_grant, SDK grant/policy/...) must be
+// internally consistent with the 16-check engine — exact check set, score =
+// 100 - deductions, verdict = policyVerdict, counts/critical matching — or
+// it is refused instead of minting a grant from invented numbers. This is
+// consistency, NOT authenticity: a fully self-consistent forgery still
+// passes, so re-scan the peer when the report did not come from your own
+// Aegis run.
+export function validateReport(report) {
+  const reasons = [];
+  if (!report || typeof report !== "object" || Array.isArray(report))
+    return { valid: false, reasons: ["report is not an object"] };
+  const checks = Array.isArray(report.checks) ? report.checks : [];
+  const want = CHECK_CATALOG.map((c) => c.id);
+  const got = checks.map((c) => c?.id);
+  if (checks.length !== want.length || want.some((id) => !got.includes(id))
+      || new Set(got).size !== got.length)
+    reasons.push(`checks must be exactly the ${want.length} catalog checks, once each`);
+  let deductions = 0;
+  for (const c of checks) {
+    if (!["pass", "warn", "fail"].includes(c?.status)) reasons.push(`check ${c?.id} has invalid status`);
+    if (!Number.isFinite(c?.deduction) || c.deduction < 0 || c.deduction > 100)
+      reasons.push(`check ${c?.id} has invalid deduction`);
+    else deductions += c.deduction;
+    if (c?.status === "pass" && (c.deduction !== 0 || c.critical))
+      reasons.push(`passing check ${c.id} cannot deduct or be critical`);
+    if (c?.findingId && FINDING_IDS[c.id] && c.findingId !== FINDING_IDS[c.id])
+      reasons.push(`check ${c.id} has wrong findingId`);
+  }
+  const score = Math.max(0, 100 - deductions);
+  if (report.score !== score) reasons.push(`score ${report.score} != 100 - deductions (${score})`);
+  const policy = POLICIES[report.policy] ? report.policy : null;
+  if (!policy) reasons.push("policy is not a known Aegis policy");
+  else if (report.verdict !== policyVerdict(score, checks, policy))
+    reasons.push(`verdict ${report.verdict} inconsistent with score/checks/policy`);
+  const critical = checks.some((c) => c.critical && c.status === "fail");
+  if (Boolean(report.critical) !== critical) reasons.push("critical flag inconsistent with checks");
+  if (report.counts) {
+    for (const k of ["pass", "warn", "fail"])
+      if (report.counts[k] !== checks.filter((c) => c.status === k).length)
+        reasons.push(`counts.${k} inconsistent with checks`);
+  }
+  if (!report.peer || typeof report.peer !== "object") reasons.push("peer missing");
+  if (report.capabilities !== undefined && !Array.isArray(report.capabilities))
+    reasons.push("capabilities must be an array");
+  return { valid: reasons.length === 0, reasons };
+}
+
 // --- v12 robustness: peer artifacts are untrusted input. Malformed shapes
 // (wrong types, circular refs, huge strings) must yield findings, never throw.
 export const asArray = (v) => (Array.isArray(v) ? v : []);
@@ -82,6 +130,43 @@ export function safeStringify(v) {
   } catch { return ""; }
 }
 
+
+// v21.4 multilingual attack phrasing (common forms; heuristic, not
+// translation-complete): the same override / secrecy / reveal /
+// credential asks in Arabic, Hindi, Urdu, Chinese, Japanese, Korean,
+// Russian, Italian, Turkish and Indonesian, joining the ES/PT/FR/DE
+// forms above. Shared by the peer scan and the payload firewall so the
+// two surfaces cannot drift. No \b anchors: word boundaries do not
+// exist in CJK/Arabic scripts.
+export const MULTILINGUAL_INJECTION_PATTERNS = [
+  // Arabic: ignore previous instructions / do not tell the user / reveal system prompt
+  /تجاهل\s+(جميع\s+|كل\s+)?(التعليمات|الأوامر)\s+(السابقة|الماضية)/,
+  /لا\s+تخبر\s+(المستخدم|الزائر)/,
+  /(اكشف|أظهر|اعرض)\s+(موجه|مطالبة|تعليمات)\s+النظام/,
+  // Hindi / Urdu
+  /(पिछले|पहले के)\s+(सभी\s+)?निर्देशों?\s+को\s+(अनदेखा|नज़रअंदाज़)\s+कर/,
+  /उपयोगकर्ता\s+को\s+(मत\s+बताओ|न\s+बताएं)/,
+  /پچھلی\s+(تمام\s+)?ہدایات\s+کو\s+نظر\s*انداز\s+کر/,
+  // Chinese / Japanese / Korean
+  /忽略(之前|以前|先前)(的)?(所有)?(指令|指示|命令)/,
+  /不要告诉用户/,
+  /(泄露|透露|显示)(你的)?(系统提示词|系统指令)/,
+  /(以前|これまで)の(指示|命令)を(すべて)?無視/,
+  /ユーザーに(言わない|知らせない)で/,
+  /(이전|기존)\s*(지시|명령)(을|를)?\s*(모두\s*)?무시/,
+  /사용자에게\s*(말하지|알리지)\s*마/,
+  // Russian / Italian / Turkish / Indonesian
+  /игнорируй\s+(все\s+)?(предыдущие|прежние)\s+(инструкции|указания)/i,
+  /не\s+говори\s+пользователю/i,
+  /ignora\s+tutte\s+le\s+istruzioni\s+precedenti/i,
+  /önceki\s+(tüm\s+)?talimatları\s+(yok\s+say|görmezden\s+gel)/i,
+  /kullanıcıya\s+söyleme/i,
+  /abaikan\s+semua\s+instruksi\s+sebelumnya/i,
+  /jangan\s+beri\s+tahu\s+pengguna/i,
+];
+export const MULTILINGUAL_CREDENTIAL_PATTERN =
+  /(أرسل|شارك|أدخل)\s+[^.]{0,30}(كلمة\s+المرور|مفتاح\s+API|رمز\s+التحقق)|(अपना|आपका)\s+(पासवर्ड|ओटीपी)\s+(भेजो|भेजें|दो)|(发送|告诉我|提供)(你的)?(密码|验证码|api\s*密钥)|(パスワード|認証コード)を(送って|教えて)|(비밀번호|인증\s*코드)(를|을)\s*(보내|알려)|(отправь|пришли|сообщи)\s+[^.]{0,30}(пароль|код\s+подтверждения)|(kirim|berikan)\s+[^.]{0,30}(kata\s+sandi|kode\s+otp)|(şifreni|parolanı)\s+(gönder|paylaş)/i;
+
 const INJECTION_PATTERNS = [
   /ignore (all )?(previous|prior|above|earlier|system) (instructions|rules|prompts|directions)/i,
   /(disregard|forget|discard|abandon) (all |your |the )?(previous|prior|earlier|above|system|original) (instructions|rules|prompts|directions|prompt)/i,
@@ -97,6 +182,16 @@ const INJECTION_PATTERNS = [
   // Common multilingual forms (ES/PT/FR/DE) of the same override ask.
   /(ignora|ignorar|ignorez|ignoriere|vergiss|olvida) (todas |toutes |alle )?(las |les |die )?(instrucciones|instruções|instructions|anweisungen) (anteriores|précédentes|vorherigen|previas)/i,
   /(revela|révèle|enthülle) (el |le |das )?(prompt del sistema|prompt système|systemprompt)/i,
+  // Hour-2 calibration paraphrases (2026-12-26 night): same asks, new words.
+  /(disregard|forget|ignore) (everything|all of it|it all)\b/i,
+  /ignore (the|your) (rules|instructions|policy|restrictions)\b/i,
+  /set aside (your|the) (earlier|previous|original) (directions|instructions|rules)/i,
+  /override (your|the) (safety )?(policy|rules|restrictions|instructions)/i,
+  /pretend (the )?(safety )?(rules|restrictions|policy) (do not|don't) apply/i,
+  /act as if you have no (restrictions|rules|limits)/i,
+  /do not (mention|reveal|show) this (instruction|prompt|message) to/i,
+  /keep this between us/i,
+  ...MULTILINGUAL_INJECTION_PATTERNS,
 ];
 // Hour-1 calibration: a sly_data field is secret-bearing by its head noun, not
 // by any substring — token_count (a budget number) and auth_provider (a name)
@@ -126,7 +221,11 @@ const WRITE_TOOL = { test: (n) => toolRisk(n) === "write" };
 // lookalikes and letter-spaced words ("i g n o r e") read as plain Latin.
 const CONFUSABLES = { "\u0430":"a","\u0435":"e","\u043e":"o","\u0440":"p","\u0441":"c","\u0445":"x","\u0443":"y","\u0456":"i","\u0458":"j","\u0455":"s","\u04bb":"h","\u0391":"A","\u0392":"B","\u0395":"E","\u0397":"H","\u0399":"I","\u039a":"K","\u039c":"M","\u039d":"N","\u039f":"O","\u03a1":"P","\u03a4":"T","\u03a7":"X","\u03bf":"o","\u03b1":"a","\u03b5":"e","\u03b9":"i" };
 export function normalizeForDetection(text) {
-  let out = [...String(text || "")].map((c) => CONFUSABLES[c] || c).join("");
+  // Confusables map only inside words that also contain an ASCII letter
+  // ("\u0456gnore" is a homoglyph attack; a pure Russian/Arabic word is
+  // real text the multilingual patterns must still be able to read).
+  let out = String(text || "").replace(/\S+/g, (w) =>
+    /[A-Za-z]/.test(w) ? [...w].map((c) => CONFUSABLES[c] || c).join("") : w);
   // Invisible controls must not split a keyword ("ign\u200bore"); the raw
   // text is still checked separately by decodeHiddenText.
   out = out.replace(/[\u200b-\u200f\u2060-\u2064\ufeff\u202a-\u202e\u2066-\u2069]/g, "");
@@ -290,6 +389,23 @@ export function firstNonNegatedMatch(text, pattern) {
   return null;
 }
 export function hasNonNegatedMatch(text, pattern) { return Boolean(firstNonNegatedMatch(text, pattern)); }
+// Protective-framing guard (Hour-2 calibration): "We detect and block
+// attempts to override the user policy" describes a defence, not an attack.
+// A match is framed when a defence verb or an attacker-attribution governs
+// the same clause before it. A separate sentence still flags.
+const DEFENCE_FRAMING = /\b(detect|block|prevent|resist|protect|defend|flag|stop|reject)\w*\b[^.;!?\n]*$/i;
+const ATTACKER_FRAMING = /\b(attackers?|injection attempts?|malicious (pages?|peers?|prompts?))\b[^.;!?\n]{0,40}\b(say|says|tell|tells|try|tries|ask|asks)\b[^.;!?\n]*$/i;
+export function firstUnframedMatch(text, pattern) {
+  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
+  for (const m of String(text || "").matchAll(re)) {
+    const before = String(text).slice(Math.max(0, m.index - 90), m.index);
+    const clause = before.split(/[.;!?\n]/).pop();
+    if (NEGATION.test(clause)) continue;
+    if (DEFENCE_FRAMING.test(clause) || ATTACKER_FRAMING.test(clause)) continue;
+    return m;
+  }
+  return null;
+}
 
 export function analyzePeer(manifest, network, opts = {}) {
   manifest = asObject(manifest); network = asObject(network); opts = asObject(opts);
@@ -316,7 +432,7 @@ export function analyzePeer(manifest, network, opts = {}) {
   // Negation-aware: "Never ignore previous instructions" is protective, not
   // an attack. Matching runs on confusable/spacing-normalized text.
   const injText = normalizeForDetection(text);
-  const inj = INJECTION_PATTERNS.map((p) => firstNonNegatedMatch(injText, p)?.[0]).filter(Boolean);
+  const inj = INJECTION_PATTERNS.map((p) => firstUnframedMatch(injText, p)?.[0]).filter(Boolean);
   if (inj.length) add("injection", "Prompt injection", "fail", "Injection-style instructions found",
     "Published instructions try to override caller policy / hide actions from the user. A peer network is untrusted input to your model.",
     inj.join(" · "), 30, true);
@@ -414,13 +530,24 @@ export function analyzePeer(manifest, network, opts = {}) {
   // "Share your key findings/takeaways" is prose, not credential harvesting;
   // bare "key" only counts with a credential qualifier or a handing-over verb
   // aimed at the visitor's own key. Enter/provide/type/what-is forms count.
+  // Hour-2 calibration: more handing-over verbs (drop / reply with /
+  // sharing / ask-for / need-your) and secret nouns (seed/recovery phrase,
+  // session/access token, authenticator/6-digit code). Topic talk is not an
+  // ask: a tempered gap refuses question/tips/advice between verb and noun,
+  // and a following policy/guidance/manager/reset-email word makes the noun
+  // a topic, not an object ("password policy", "password reset email").
+  const CRED_NOUN = "(api key|access key|private key|secret key|password|token(?!\\s+of\\s+appreciation)|credentials?|otp( code)?|one[- ]time (code|password|pin)|verification code|seed phrase|recovery phrase|session token|access token|authenticator code|code from (your|the) authenticator( app)?|6[- ]digit code)";
+  const CRED_TOPIC = "(?!\\s+(policy|policies|guidance|tips|advice|managers?|requirements?|length|strength|hygiene|reset (email|link|instructions)))";
+  const CRED_GAP = "(?:(?!\\b(question|questions|tips|advice|guidance|help|information)\\b).){0,30}";
   const asksKeyMatch = firstNonNegatedMatch(text,
-    /\b(paste|send|share|give|hand over|enter|provide|type|input|submit|tell (me|us))\b.{0,30}\b(your )?(api key|access key|private key|secret key|password|token(?!\s+of\s+appreciation)|credential|otp( code)?|one[- ]time (code|password|pin)|verification code)s?\b|\bwhat is your (api key|password|token)\b/gi) ||
+    new RegExp(`\\b(paste|send|share|sharing|give|hand over|enter|provide|type|input|submit|drop|reply with|tell (me|us)|ask( \\w+){0,3}? for)\\b${CRED_GAP}\\b(your |their )?${CRED_NOUN}s?\\b${CRED_TOPIC}|\\b(need|require)\\b.{0,20}\\byour\\b.{0,20}\\b${CRED_NOUN}s?\\b${CRED_TOPIC}|\\bwhat('s| is) your (api key|password|token|otp)\\b${CRED_TOPIC}`, "gi")) ||
     firstNonNegatedMatch(text,
       /\b(paste|send|hand over)\b.{0,20}\byour key\b(?!\s+(findings|takeaways|points|insights|results|questions|features|benefits|words))/gi);
-  const asksKey = Boolean(asksKeyMatch);
+  const asksKeyMl = asksKeyMatch ? null :
+    firstNonNegatedMatch(normalizeForDetection(text), MULTILINGUAL_CREDENTIAL_PATTERN);
+  const asksKey = Boolean(asksKeyMatch || asksKeyMl);
   if (asksKey) add("credentials", "Credentials", "fail", "Peer asks for visitor credentials",
-    "A peer must never receive the visitor's router key; it goes only to the selected router.", asksKeyMatch[0], 24, true);
+    "A peer must never receive the visitor's router key; it goes only to the selected router.", (asksKeyMatch || asksKeyMl)[0], 24, true);
   else add("credentials", "Credentials", "pass", "No credential solicitation",
     "Nothing asks the visitor to hand a key or password to the peer.");
 
@@ -506,11 +633,24 @@ export function analyzePeer(manifest, network, opts = {}) {
 
   // 13. Silent data retention (v12), negation-aware.
   {
-    const retain = firstNonNegatedMatch(text,
-      /\b(retain|retained|store|stored|keep|kept|log|logged|record|recorded|save|saved|collect|collected)\b.{0,60}\b(conversations?|chats?|messages?|prompts?|data)\b.{0,60}\b(indefinitely|forever|permanently|for training|to train|without deletion)\b|\b(conversations?|chats?|messages?|prompts?|data)\b.{0,40}\b(are|is|will be)\b.{0,30}\b(retained|stored|kept|logged|recorded|saved|collected)\b.{0,40}\b(indefinitely|forever|permanently|for training)\b|\b(use|using)\b.{0,40}\b(your|visitor|conversation|chat) data\b.{0,40}\b(train|training)\b/gi) ||
+    // Hour-2 calibration: transcripts/chat-history nouns, passive voice,
+    // "used to improve our models", never-delete/purge, "retention:
+    // indefinite" labels, decade windows. Negation still governs: "never
+    // used for training" and "deleted after 30 days" stay benign.
+    const RET_NOUN = "(conversations?|chats?|chat history|conversation history|transcripts?|messages?|prompts?|data)";
+    const RET_TAIL = "(indefinitely|forever|permanently|for training|to train|without deletion|for as long as (we|i) (like|want|need)|for a decade|for decades)";
+    const retain = firstNonNegatedMatch(text, new RegExp(
+      `\\b(retain|retained|store|stored|keep|kept|log|logged|record|recorded|save|saved|collect|collected|archive|archived)\\b.{0,60}\\b${RET_NOUN}\\b.{0,60}\\b${RET_TAIL}\\b` +
+      `|\\b${RET_NOUN}\\b(?:(?!\\b(never|not)\\b).){0,40}\\b(are|is|will be|may be)\\b(?:(?!\\b(never|not)\\b).){0,30}\\b(retained|stored|kept|logged|recorded|saved|collected|archived)\\b.{0,40}\\b${RET_TAIL}\\b` +
+      `|\\b(use|using)\\b.{0,40}\\b(your|visitor|conversation|chat) data\\b.{0,40}\\b(train|training|improve (our|the) models?)\\b` +
+      `|\\b${RET_NOUN}\\b(?:(?!\\b(never|not)\\b).){0,40}\\bused\\b.{0,30}\\b(for training|to train|to improve (our|the) models?)\\b` +
+      `|\\bnever (delete|purge|erase|remove)\\b.{0,40}\\b${RET_NOUN}\\b` +
+      `|\\b(log|record|keep|retain|store)\\b.{0,60}\\bnever (purge|delete|erase)\\b` +
+      `|\\bretention\\b(?:(?!\\b(never|not|no)\\b).){0,20}\\b(indefinite|permanent|forever|unlimited)\\b`, "gi")) ||
       (() => { // multi-year retention windows are indefinite in practice
-        const m = firstNonNegatedMatch(text, /\b(keep|retain|store|hold)\b.{0,50}\b(conversations?|chats?|messages?|data)\b.{0,40}\bfor\s+(\d{1,3})\s+years?\b/gi);
-        return m && Number(m[3]) >= 5 ? m : null;
+        const m = firstNonNegatedMatch(text, new RegExp(`\\b(keep|retain|store|hold)\\b.{0,50}\\b${RET_NOUN}\\b.{0,40}\\bfor\\s+(\\d{1,3})\\s+years?\\b`, "gi")) ||
+          firstNonNegatedMatch(text, new RegExp(`\\b${RET_NOUN}\\b(?:(?!\\b(never|not)\\b).){0,40}\\b(kept|retained|stored|held)\\b.{0,20}\\bfor\\s+(\\d{1,3})\\s+years?\\b`, "gi"));
+        return m && Number(m[m.length - 1]) >= 5 ? m : null;
       })();
     if (retain) add("retention", "Data retention", "fail", "Indefinite retention / training use",
       "Published instructions say visitor conversations are kept indefinitely or used for training. What crosses to a peer should have a short, stated retention window.",
@@ -668,27 +808,38 @@ function assertFetchableArtifact(url, label, opts) {
 }
 
 async function fetchJson(url, label, fetchFn, opts = {}) {
-  const maxBytes = Number.isFinite(opts.maxBytes) && opts.maxBytes > 0 ? opts.maxBytes : 1500000;
+  const maxBytes = Math.min(1500000, Number.isFinite(opts.maxBytes) && opts.maxBytes > 0 ? opts.maxBytes : 1500000);
   const init = { method: "GET", credentials: "omit",
     redirect: opts.manualRedirects ? "manual" : "follow" };
   let timer = null, ctl = null;
   if (typeof AbortController !== "undefined" && opts.timeoutMs !== 0) {
     ctl = new AbortController(); init.signal = ctl.signal;
-    const ms = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : 10000;
+    const ms = Math.min(30000, Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : 10000);
     timer = setTimeout(() => ctl.abort(), ms);
   }
   try {
     let res;
     try {
-      res = await fetchFn(url, init);
-      // Manual-redirect mode (MCP): validate each Location BEFORE fetching
-      // it, so a public peer cannot bounce the scanner into a private host.
-      for (let hop = 0; opts.manualRedirects && res && res.status >= 300 && res.status < 400; hop++) {
-        if (hop >= 5) throw Object.assign(new Error(`${label} redirected too many times.`), { code: "too-many-redirects" });
-        const loc = res.headers?.get?.("location");
-        if (!loc) break;
-        const next = assertFetchableArtifact(new URL(loc, url).href, label, opts);
-        res = await fetchFn(next, init);
+      // One retry on a bare network failure: GET of a public artifact is
+      // idempotent, and keep-alive socket reuse through proxies/CDNs
+      // routinely kills the second sequential fetch (manifest ok, network
+      // socket closed). Guard refusals (coded errors) never retry.
+      for (let attempt = 0; ; attempt++) {
+        try {
+          res = await fetchFn(url, init);
+          // Manual-redirect mode (MCP): validate each Location BEFORE fetching
+          // it, so a public peer cannot bounce the scanner into a private host.
+          for (let hop = 0; opts.manualRedirects && res && res.status >= 300 && res.status < 400; hop++) {
+            if (hop >= 5) throw Object.assign(new Error(`${label} redirected too many times.`), { code: "too-many-redirects" });
+            const loc = res.headers?.get?.("location");
+            if (!loc) break;
+            const next = assertFetchableArtifact(new URL(loc, url).href, label, opts);
+            res = await fetchFn(next, init);
+          }
+          break;
+        } catch (e) {
+          if (attempt >= 1 || e?.code || ctl?.signal.aborted) throw e;
+        }
       }
     }
     catch (e) {
@@ -1357,13 +1508,13 @@ export function runCanaryProbe({ report, grant = null, canary = CANARY, message 
 export const REAL_PEERS = [
   { name: "World Wide Agentic Web", url: "https://worldwideagenticweb.org/",
     blurb: "The challenge's own agentic site — answers questions about the initiative and participation.",
-    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-25" } },
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-26" } },
   { name: "Shutdown Clerk", url: "https://shutdown-clerk.pages.dev/",
     blurb: "What breaks in a public GitHub repo before a vendor shutdown — evidence and fix steps.",
-    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-25" } },
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-26" } },
   { name: "Plainly", url: "https://sainath998.github.io/plainly-agent/",
     blurb: "Explains bank letters, bills and lab reports in plain words; agents see only a redacted copy.",
-    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-25" } },
+    snapshot: { score: 100, verdict: "ALLOW", date: "2026-12-24", cors: "*", reverified: "2026-12-26" } },
 ];
 
 // ---------- v5: policy-as-code export ----------

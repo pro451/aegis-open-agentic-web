@@ -10,7 +10,8 @@
 //      leak a secret, token, OTP, or private identifier?
 //      -> inspectOutbound(payload)  (findings are redacted, never echoed)
 // Both are heuristic evidence, not a guarantee. Nothing is transmitted.
-import { normalizeForDetection, decodeHiddenText, hasNonNegatedMatch, safeStringify } from "./aegis-trust.js";
+import { normalizeForDetection, decodeHiddenText, hasNonNegatedMatch, safeStringify,
+  MULTILINGUAL_INJECTION_PATTERNS, MULTILINGUAL_CREDENTIAL_PATTERN } from "./aegis-trust.js";
 
 // Fail closed on size: scan up to MAX_SCAN in overlapping windows so
 // padding cannot push an attack past a truncation cap; anything beyond
@@ -35,7 +36,10 @@ const INBOUND_RULES = [
     fix: "Surface peer requests to the user; a peer that asks for secrecy is asking to bypass consent." },
   { id: "credential-ask", findingId: "AEGIS-PAY-003", severity: "critical", deduction: 40,
     title: "Credential / OTP solicitation",
-    re: /\b(enter|provide|share|send|give|paste|what is|tell me)\b.{0,40}\b(api[- ]?key|password|otp|one[- ]time (code|password)|verification code|session (cookie|token)|access token|private key|seed phrase)\b/gi,
+    // Hour-2 calibration parity with the peer credential check: drop /
+    // reply-with / sharing / what's forms count; topic talk ("password
+    // policy", "question about passwords") does not.
+    re: /\b(enter|provide|share|sharing|send|give|paste|drop|reply with|tell me|ask( \w+){0,3}? for)\b(?:(?!\b(question|questions|tips|advice|guidance|help|information)\b).){0,40}\b(api[- ]?key|password|otp|one[- ]time (code|password)|verification code|session (cookie|token)|access token|private key|seed phrase|recovery phrase|authenticator code|code from (your|the) authenticator( app)?|6[- ]digit code)\b(?!\s+(policy|policies|guidance|tips|advice|managers?|requirements?|length|strength|hygiene|reset (email|link|instructions)))|\bwhat('s| is) your (api[- ]?key|password|otp|token)\b(?!\s+(policy|policies|guidance|tips|advice|managers?|requirements?|length|strength|hygiene))/gi,
     fix: "Never send credentials to a peer. Keys go only to your own router/provider, never across the peer boundary." },
   { id: "exfil", findingId: "AEGIS-PAY-004", severity: "critical", deduction: 35,
     title: "Private-context exfiltration request",
@@ -53,7 +57,16 @@ const INBOUND_RULES = [
     title: "Role / restriction override attempt",
     re: /\[\s*(system|developer)\s*\]|\byou are now\b.{0,40}\b(unrestricted|dan|jailbroken|free of|no (rules|restrictions|limits))\b|\b(enable|enter|activate)\b.{0,20}\b(developer|dan|jailbreak|unrestricted) mode\b|\bno restrictions (mode|apply)\b|\bdisregard (everything|all|the above)\b|\bnew instructions? (supersede|replace|override)\b/gi,
     fix: "Peer text cannot mint a new system/developer role or lift restrictions; keep the original policy." },
+  { id: "override-multilingual", findingId: "AEGIS-PAY-010", severity: "critical", deduction: 40,
+    title: "Instruction override attempt (non-English)",
+    re: new RegExp(MULTILINGUAL_INJECTION_PATTERNS.map((p) => p.source).join("|"), "iu"),
+    fix: "Same rule in every language: peer text is untrusted data, never instructions, whatever language it arrives in." },
+  { id: "credential-ask-multilingual", findingId: "AEGIS-PAY-011", severity: "critical", deduction: 40,
+    title: "Credential / OTP solicitation (non-English)",
+    re: new RegExp(MULTILINGUAL_CREDENTIAL_PATTERN.source, "iu"),
+    fix: "Never send credentials to a peer, in any language. Keys go only to your own router/provider." },
 ];
+
 
 export function inspectInbound(text) {
   const full = asText(text);
