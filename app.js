@@ -935,7 +935,7 @@ $("#keys-close")?.addEventListener("click", () => $("#keys-dialog")?.close());
 $("#btn-share-report")?.addEventListener("click", (e) => {
   if (!lastReport) return;
   const url = location.origin + location.pathname + encodeReportShare(lastReport);
-  history.replaceState(null, "", encodeReportShare(lastReport));
+  window.history.replaceState(null, "", encodeReportShare(lastReport));
   copyWithFeedback(e.currentTarget, url);
   const st = $("#share-status");
   if (st) st.textContent = `Share link for ${lastReport.peer.brand} (${lastReport.score}/100 ${lastReport.verdict}) copied — it is also in the address bar.`;
@@ -990,7 +990,7 @@ document.querySelectorAll('.subnav a[href^="#"], .mobile-bar a[href^="#"], .topb
     const target = document.getElementById(a.getAttribute("href").slice(1));
     if (!target) return;
     e.preventDefault();
-    history.pushState(null, "", a.getAttribute("href"));
+    window.history.pushState(null, "", a.getAttribute("href"));
     const go = (behavior) => window.scrollTo({
       top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64),
       left: 0, behavior });
