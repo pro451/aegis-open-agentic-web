@@ -35,7 +35,7 @@ test("v21.2 validateReport: real report valid, forged/inconsistent refused", asy
 
 test("v21.2 OpenAPI documents every SDK dispatcher route incl. /v1/payload", async () => {
   const spec = JSON.parse(readFileSync(new URL("../openapi.json", import.meta.url)));
-  assert.equal(spec.info.version, "21.4.0");
+  assert.equal(spec.info.version, "21.5.0");
   const sdk = readFileSync(new URL("../sdk/aegis.js", import.meta.url), "utf8");
   const routes = [...sdk.matchAll(/"(GET|POST) (\/v1\/[a-z]+)":/g)].map((m) => `${m[1]} ${m[2]}`);
   assert.ok(routes.length >= 13);
