@@ -5,6 +5,7 @@ import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
 import { STORY_SCENES, STORY_TOTAL_SECONDS, diffPeers, buildCustomPolicy, buildEvidenceBundle } from "./trust/aegis-v11.js";
 import { JUDGE_STEPS, JUDGE_TOTAL_SECONDS, impactModel, adoptionSnippets, interopProof } from "./trust/aegis-v16.js";
 import { inspectPayload } from "./trust/aegis-v21.js";
+import { assessLocalModel, LOCAL_MODEL } from "./trust/aegis-local-model.js";
 import { scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT,
   generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport } from "./trust/aegis-v13.js";
 
@@ -807,6 +808,30 @@ if (presetSel) {
     box.textContent = "Key forgotten: cleared from this panel and any saved BYOK setup in this browser. Reload to fully reset the assistant settings.";
   });
 }
+
+// Optional local model door: desktop + WebGPU check, size warning, then HF.
+// Never auto-downloads; Aegis does not run the model in-page (no browser
+// build in Hanshik's repo). Fallback stays no-key scanner / BYOK.
+$("#btn-local-model")?.addEventListener("click", () => {
+  const box = $("#local-model-status");
+  const verdict = assessLocalModel({
+    userAgent: navigator.userAgent,
+    screenWidth: window.innerWidth,
+    hasWebGPU: Boolean(navigator.gpu),
+    deviceMemory: navigator.deviceMemory,
+    saveData: Boolean(navigator.connection?.saveData),
+  });
+  box.classList.remove("hidden");
+  if (!verdict.eligible) {
+    box.className = "status error";
+    box.textContent = `Not offered here: ${verdict.reasons.join("; ")}. ${verdict.warning}`;
+    return;
+  }
+  box.className = "status ok";
+  box.textContent = verdict.warning;
+  if (window.confirm(`${verdict.warning}\n\nOpen ${LOCAL_MODEL.id} on Hugging Face?`))
+    window.open(LOCAL_MODEL.url, "_blank", "noopener,noreferrer");
+});
 
 // Keyboard help (?) + dialog close
 document.addEventListener("keydown", (e) => {

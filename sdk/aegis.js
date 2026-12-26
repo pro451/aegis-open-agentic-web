@@ -29,7 +29,7 @@ import { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "
 export { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "../trust/aegis-v21.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "21.4.0";
+export const SDK_VERSION = "21.5.0";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({

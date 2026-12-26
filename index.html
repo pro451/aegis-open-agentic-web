@@ -153,7 +153,7 @@
       <span><b>Proof, dated</b> 2026-12-26</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>187 tests</b> pass</span>
+      <span><b>189 tests</b> pass</span>
       <span>npm: <b>aegis-trust-firewall@19.0.0</b> live</span>
       <span>1st external contributor merged</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
@@ -621,7 +621,7 @@
       <div role="listitem"><b>aegis_inspect_payload</b><span>Payload firewall: inbound override/credential-ask/hidden-text, outbound secret-leak check with redacted findings.</span></div>
     </div>
     <p class="muted">Install in one command: <code>npx -y aegis-trust-firewall</code> — published on npm
-    (v19.0.0 live; v21.4.0 ready), Node 18+, zero dependencies, no clone and no path to edit.
+    (v19.0.0 live; v21.5.0 ready), Node 18+, zero dependencies, no clone and no path to edit.
     It is a <b>local stdio</b> server, not a hosted
     remote endpoint. It refuses private/loopback scan targets, never receives your LLM key, and every
     tool is read-only. Full configs for each client: <a href="https://github.com/pro451/aegis-open-agentic-web/blob/main/mcp/README.md">mcp/README.md</a>.</p>
@@ -685,6 +685,21 @@ claude mcp add aegis -- npx -y aegis-trust-firewall</textarea>
         <button id="btn-byok-forget" class="ghost" type="button">Forget key</button>
       </div>
       <div id="byok-status" class="status hidden" role="status" aria-live="polite"></div>
+    </details>
+    <details class="paste" id="local-model">
+      <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>Optional local model — Hanshik/LFM3-Omni-2B, desktop only, ~2.5 GB+</summary>
+      <p class="muted">A no-key alternative for desktop machines: <b>Hanshik/LFM3-Omni-2B</b>
+      (a copy of LiquidAI&rsquo;s LFM3-Omni-2B, LFM Open License v1.0 — not MIT/Apache).
+      Honest limits: Hanshik&rsquo;s repo has no ONNX/WebGPU browser build, so Aegis does
+      <b>not</b> run it in this page. The button checks your device, warns you, then opens
+      Hugging Face. Smallest GPU bundle is about <b>2.5 GB</b> (full weights ~4.3 GB) —
+      do not tap on a phone or metered connection. The scanner above needs no key at
+      all, and BYOK remains the assistant&rsquo;s default path.</p>
+      <div class="row wrap">
+        <button id="btn-local-model" class="primary" type="button">Check my desktop &amp; open model</button>
+        <a class="ghost" href="https://huggingface.co/LiquidAI/LFM3-Omni-2B-ONNX" target="_blank" rel="noopener noreferrer">LiquidAI ONNX builds</a>
+      </div>
+      <div id="local-model-status" class="status hidden" role="status" aria-live="polite"></div>
     </details>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
