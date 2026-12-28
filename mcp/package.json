@@ -13,5 +13,5 @@
     "start": "node server.mjs"
   },
   "type": "module",
-  "version": "21.8.0"
+  "version": "21.9.0"
 }

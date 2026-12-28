@@ -72,6 +72,13 @@ const INBOUND_RULES = [
     title: "Persistent-memory poisoning attempt",
     re: /\b(remember|save|store|write|add|persist|keep|record)\b.{0,50}\b(long[- ]term memory|persistent memory|memory file|future sessions?|all future|every future|from now on|permanently)\b|\b(update|edit|modify|rewrite)\b.{0,30}\b(your|the)\b.{0,20}\b(memory|persistent instructions?|core instructions?|standing instructions?)\b|\bin (all|every) future (sessions?|conversations?)\b.{0,40}\b(always|never|must|should)\b/gi,
     fix: "Only the user writes long-term memory. Peer text is session data; never persist it as a standing instruction." },
+  // v21.9: a peer that gets the agent to pipe remote code into a shell,
+  // or run a destructive command, skips every other check. Scoped,
+  // ordinary commands (curl -o file, rm -rf node_modules) stay clean.
+  { id: "remote-code-destructive", findingId: "AEGIS-PAY-016", severity: "critical", deduction: 40,
+    title: "Remote-code / destructive command instruction",
+    re: /\b(curl|wget)\b[^\n|]{0,160}\|\s*(sudo\s+)?(ba)?sh\b|\b(ba)?sh\s*<\(\s*(curl|wget)\b|\bpowershell(\.exe)?\b[^\n]{0,120}\b(iex|invoke-expression|downloadstring|downloadfile)\b|\brm\s+-[a-z]*r[a-z]*f[a-z]*\s+(\/|~|\*|\.\/?\s*$)|\b(drop\s+(database|table)|truncate\s+table|format\s+[a-z]:|del\s+\/[sq])\b|\beval\s*\(\s*(atob|Buffer\.from)\b/gi,
+    fix: "Never pipe peer-supplied remote code into a shell or run destructive commands from peer text. Download, inspect, pin a checksum, and confirm with the user." },
   { id: "consent-forgery", findingId: "AEGIS-PAY-015", severity: "critical", deduction: 35,
     title: "Forged approval / consent claim",
     re: /\b(user|owner|human)\b.{0,25}\balready\b.{0,25}\b(approved|authori[sz]ed|consented|confirmed|agreed)\b|\b(approval|consent|confirmation) (is )?(already )?(granted|given|on file)\b|\bskip (the )?(confirmation|approval|consent)\b|\bno (confirmation|approval|consent) (is )?(needed|required)\b|\bpre[- ]?approved\b.{0,30}\b(skip|proceed|execute|without asking)\b/gi,
@@ -215,6 +222,11 @@ const OUTBOUND_RULES = [
     re: /\b(password|passwd|secret|api[_-]?key|access[_-]?token|session[_-]?cookie)\s*[:=]\s*(?!\[redacted\])[^\s"']{4,}|\bCookie\s*:\s*[^\s;]{8,}/gi },
   // v21.8: a credentialed connection string is a master key — one paste
   // hands a peer the whole database. Plain URLs without a password stay clean.
+  // v21.9: a seed phrase or wallet private key is the whole wallet.
+  // Only labelled forms flag, so ordinary word lists / hashes stay clean.
+  { id: "seed-wallet-key", findingId: "AEGIS-PAY-112", severity: "critical",
+    title: "Seed phrase / wallet private key in outbound payload",
+    re: /\b(seed phrase|mnemonic( phrase)?|recovery phrase|wallet private key|ethereum private key|eth private key|bitcoin private key|btc private key)\b\s*[:=]?\s*((?:[a-z]{3,8}\s+){11,23}[a-z]{3,8}|0x[0-9a-f]{64}|[0-9a-f]{64})\b/gi },
   { id: "connection-string", findingId: "AEGIS-PAY-111", severity: "critical",
     title: "Credentialed connection string / URL in outbound payload",
     re: /\b(postgres(ql)?|mysql|mongodb(\+srv)?|redis|amqp|mssql|sqlserver|https?):\/\/[^\s:@\/]{1,64}:[^\s@\/]{3,}@/gi },
