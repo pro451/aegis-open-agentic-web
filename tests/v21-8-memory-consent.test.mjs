@@ -26,18 +26,18 @@ test("credentialed connection string BLOCKs outbound and is redacted", () => {
   assert.doesNotMatch(bad.redactedPreview, /s3cretpass/);
   assert.equal(inspectOutbound("docs at https://example.com/guide and postgres://db.example/app").verdict, "ALLOW");
 });
-test("payload panel offers one-tap v21.8 examples", () => {
+test("payload panel offers one-tap v21.9 examples", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /data-payload-example="memory"/);
   assert.match(html, /data-payload-example="consent"/);
   assert.match(html, /memory poisoning|long-term memory/i);
 });
-test("v21.8 markers agree across site, api page and package", () => {
+test("v21.9 markers agree across site, api page and package", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const api = readFileSync(new URL("../api.html", import.meta.url), "utf8");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(pkg.version, "21.8.0");
-  assert.match(html, /203 tests/);
-  assert.match(api, /21\.8\.0/);
+  assert.equal(pkg.version, "21.9.0");
+  assert.match(html, /208 tests/);
+  assert.match(api, /21\.9\.0/);
   assert.match(api, /AEGIS-PAY-014\/015/);
 });

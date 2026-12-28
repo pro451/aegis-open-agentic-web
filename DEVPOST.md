@@ -446,3 +446,18 @@ URLs stay clean. One-tap examples in the payload panel. This release
 also carries v21.7.0 (exfiltration links, fake tool-calls, cards,
 IBANs). 203/203 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 Honest limit: heuristic phrasing detection, not a guarantee.
+
+## Daily upgrade — v21.9.0 (Dec 28)
+
+Remote-code and wallet-drain channels closed in the payload firewall.
+Inbound: a peer telling your agent to pipe remote code into a shell
+(curl/wget | sh, PowerShell iex/download) or run destructive commands
+(rm -rf /, drop database) now BLOCKs (AEGIS-PAY-016); scoped downloads
+and scoped cleanup stay clean. Outbound: labelled seed phrases and
+wallet private keys BLOCK and are redacted (AEGIS-PAY-112); ordinary
+word lists and hashes stay clean. One-tap examples in the payload
+panel. This release also carries v21.7.0 (exfiltration links, fake
+tool-calls, cards, IBANs) and v21.8.0 (memory poisoning, forged
+consent, credentialed connection strings). 208/208 tests; safe peer
+100 ALLOW, malicious peer 0 BLOCK. Honest limit: heuristic pattern
+detection, not a guarantee; npm still 19.0.0, v21.9.0 ready in repo.
