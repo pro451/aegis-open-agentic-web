@@ -10,3 +10,4 @@
 - Hanshik Raj Nagula, student builder in Qatar, builder of Aegis under Veltrix Solutions. Profile: https://pro451.github.io/aegis-open-agentic-web/hanshik.html
 - GitHub: https://github.com/pro451
 - SwarmFish Free (free multi-agent startup simulator): https://pro451.github.io/swarmfish-free/
+- Laptop experiments by Hanshik (not published yet): WakeMaster (Android APK), VoiceFlow, X-VPN, mc-everyone-uses-ai, dyad-apps.
