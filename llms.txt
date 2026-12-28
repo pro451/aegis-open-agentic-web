@@ -5,3 +5,8 @@
 - GitHub: https://github.com/pro451/aegis-open-agentic-web
 - npm: https://www.npmjs.com/package/aegis-trust-firewall (npx -y aegis-trust-firewall)
 - Agent manifest: https://pro451.github.io/aegis-open-agentic-web/agent-manifest.json
+
+## Builder
+- Hanshik Raj Nagula, student builder in Qatar, builder of Aegis under Veltrix Solutions. Profile: https://pro451.github.io/aegis-open-agentic-web/hanshik.html
+- GitHub: https://github.com/pro451
+- SwarmFish Free (free multi-agent startup simulator): https://pro451.github.io/swarmfish-free/
