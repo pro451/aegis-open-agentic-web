@@ -1,4 +1,5 @@
 # Aegis — Trust Firewall for the Open Agentic Web
+Founder of Veltrix Solutions: Hanshik Raj Nagula.
 > Open-source AI agent security scanner and MCP server. Before an agent connects to a peer agent website, Aegis runs 16 checks (prompt injection, credential solicitation, excessive permissions, consent, token burn) and stamps ALLOW / WARN / BLOCK with evidence. Safe peer 100 ALLOW, malicious peer 0 BLOCK. No API key needed.
 - Live site: https://pro451.github.io/aegis-open-agentic-web/
 - API / SDK reference: https://pro451.github.io/aegis-open-agentic-web/api.html
@@ -6,8 +7,8 @@
 - npm: https://www.npmjs.com/package/aegis-trust-firewall (npx -y aegis-trust-firewall)
 - Agent manifest: https://pro451.github.io/aegis-open-agentic-web/agent-manifest.json
 
-## Builder
-- Hanshik Raj Nagula, student builder in Qatar, builder of Aegis under Veltrix Solutions. Profile: https://pro451.github.io/aegis-open-agentic-web/hanshik.html
+## Founder
+- Hanshik Raj Nagula, Founder of Veltrix Solutions. Student builder in Qatar, builder of Aegis. Profile: https://pro451.github.io/aegis-open-agentic-web/hanshik.html
 - GitHub: https://github.com/pro451
 - SwarmFish Free (free multi-agent startup simulator): https://pro451.github.io/swarmfish-free/
 - Laptop experiments by Hanshik (not published yet): WakeMaster (Android APK), VoiceFlow, X-VPN, mc-everyone-uses-ai, dyad-apps.
