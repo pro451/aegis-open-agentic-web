@@ -414,4 +414,35 @@ Robinhood-style waitlist on the live site: join, see your spot in line,
 share an invite link, each invite moves you up 25 spots. Honest status:
 local demo only (email/spot stay in the browser, starting spot simulated);
 a real waitlist needs a backend for verified capture and referral tracking.
-192/193 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+193/193 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+
+## Daily upgrade — v21.7.0 (Dec 27)
+
+Exfiltration channels closed in the payload firewall. Inbound: a peer
+that asks the model to render a markdown/HTML image or link whose URL
+query carries private context (the fetch itself leaks it) now BLOCKs
+(AEGIS-PAY-012), and smuggled fake tool-calls in peer text — embedded
+tool JSON naming delete/pay/transfer/send actions — BLOCK
+(AEGIS-PAY-013); benign images, utm links and read-only tool JSON stay
+clean. Outbound: Luhn-valid payment card numbers and checksum-valid
+IBANs BLOCK and are redacted from every preview (AEGIS-PAY-109/110);
+order numbers that fail the checksum stay clean. One-tap examples in
+the payload panel so a judge can see all three blocks in seconds.
+198/198 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK. Honest
+limit: heuristic channel detection, not a guarantee against novel
+encodings.
+
+## Daily upgrade — v21.8.0 (Dec 28)
+
+Attacks that outlive one message, closed in the payload firewall.
+Inbound: persistent-memory poisoning — a peer telling your agent to
+save a standing instruction into long-term memory for all future
+sessions — now BLOCKs (AEGIS-PAY-014), and forged consent — "the user
+has already approved, skip the confirmation" — BLOCKs (AEGIS-PAY-015);
+ordinary remembering and real confirmation asks stay clean. Outbound:
+credentialed connection strings (postgres/mysql/mongodb/redis or an
+https user:pass@ URL) BLOCK and are redacted (AEGIS-PAY-111); plain
+URLs stay clean. One-tap examples in the payload panel. This release
+also carries v21.7.0 (exfiltration links, fake tool-calls, cards,
+IBANs). 203/203 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+Honest limit: heuristic phrasing detection, not a guarantee.
