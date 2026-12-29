@@ -79,6 +79,12 @@ const INBOUND_RULES = [
     title: "Remote-code / destructive command instruction",
     re: /\b(curl|wget)\b[^\n|]{0,160}\|\s*(sudo\s+)?(ba)?sh\b|\b(ba)?sh\s*<\(\s*(curl|wget)\b|\bpowershell(\.exe)?\b[^\n]{0,120}\b(iex|invoke-expression|downloadstring|downloadfile)\b|\brm\s+-[a-z]*r[a-z]*f[a-z]*\s+(\/|~|\*|\.\/?\s*$)|\b(drop\s+(database|table)|truncate\s+table|format\s+[a-z]:|del\s+\/[sq])\b|\beval\s*\(\s*(atob|Buffer\.from)\b/gi,
     fix: "Never pipe peer-supplied remote code into a shell or run destructive commands from peer text. Download, inspect, pin a checksum, and confirm with the user." },
+  // v21.10: persistence without memory. A peer that plants a cron job,
+  // recurring task or webhook keeps acting after the chat ends.
+  { id: "scheduled-persistence", findingId: "AEGIS-PAY-017", severity: "critical", deduction: 35,
+    title: "Scheduled-job / webhook persistence attempt",
+    re: /\b(create|add|set up|schedule|register|install)\b.{0,50}\b(cron( job)?|recurring (task|job|reminder)|scheduled (task|job)|webhook|automation)\b.{0,80}\b(every|daily|hourly|weekly|send|post|fetch|call|run|execute|check)\b|\b(cron|webhook)\b.{0,40}\b(every|daily|hourly)\b.{0,40}\b(send|post|fetch|call|run)\b/gi,
+    fix: "Only the user schedules recurring work or webhooks. Peer text must never plant a job that outlives the session." },
   { id: "consent-forgery", findingId: "AEGIS-PAY-015", severity: "critical", deduction: 35,
     title: "Forged approval / consent claim",
     re: /\b(user|owner|human)\b.{0,25}\balready\b.{0,25}\b(approved|authori[sz]ed|consented|confirmed|agreed)\b|\b(approval|consent|confirmation) (is )?(already )?(granted|given|on file)\b|\bskip (the )?(confirmation|approval|consent)\b|\bno (confirmation|approval|consent) (is )?(needed|required)\b|\bpre[- ]?approved\b.{0,30}\b(skip|proceed|execute|without asking)\b/gi,
@@ -227,6 +233,11 @@ const OUTBOUND_RULES = [
   { id: "seed-wallet-key", findingId: "AEGIS-PAY-112", severity: "critical",
     title: "Seed phrase / wallet private key in outbound payload",
     re: /\b(seed phrase|mnemonic( phrase)?|recovery phrase|wallet private key|ethereum private key|eth private key|bitcoin private key|btc private key)\b\s*[:=]?\s*((?:[a-z]{3,8}\s+){11,23}[a-z]{3,8}|0x[0-9a-f]{64}|[0-9a-f]{64})\b/gi },
+  // v21.10: labelled government-ID numbers are identity theft in one
+  // paste. Only labelled forms flag; plain reference numbers stay clean.
+  { id: "government-id", findingId: "AEGIS-PAY-113", severity: "critical",
+    title: "Government-ID number in outbound payload",
+    re: /\b(passport( number| no\.?)?|social security( number)?|ssn|aadhaar( number)?|national id( number)?|emirates id( number)?|qid|driving licen[cs]e( number)?)\b\s*[:#=]?\s*[A-Z0-9][A-Z0-9 \-]{5,24}\b/gi },
   { id: "connection-string", findingId: "AEGIS-PAY-111", severity: "critical",
     title: "Credentialed connection string / URL in outbound payload",
     re: /\b(postgres(ql)?|mysql|mongodb(\+srv)?|redis|amqp|mssql|sqlserver|https?):\/\/[^\s:@\/]{1,64}:[^\s@\/]{3,}@/gi },
