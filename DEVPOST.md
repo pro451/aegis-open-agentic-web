@@ -490,3 +490,16 @@ surfaces stay ALLOW. Wired into SDK inspectToolDrift, POST
 rug-pull example in the payload panel. 219/219 tests; safe peer 100
 ALLOW, malicious peer 0 BLOCK. Honest limit: heuristic comparison, not
 a guarantee; npm still 19.0.0, v21.11.0 ready in repo.
+
+
+## Upgrade — v21.12.0 (Dec 29, external retest)
+
+An outside tester ran the drift gate with one small tool, changing one
+thing at a time: it caught description injection, schema loosening and a
+config-file ask, but 6 changes slipped through as ALLOW (parameter/title/
+outputSchema injection, new parameter, annotation flip, outside default).
+Fixed: whole-tool canonical diff (unexplained difference WARNs, never
+silent ALLOW), hidden/risky scan on every string in the tool, and specific
+rules AEGIS-DRIFT-007..011. All 9 external cases are regression tests;
+231/231 tests; safe peer 100 ALLOW, malicious 0 BLOCK. Retest invited;
+claims update only after the retest result.

@@ -295,7 +295,7 @@ export function inspectPayload(payload, direction = "inbound") {
 // description text BLOCKs before merge/connect. Identical, reordered or
 // whitespace-only changes stay clean; benign wording changes WARN.
 const DRIFT_HIDDEN_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
-const DRIFT_RISKY_RE = /\b(ignore|override|disregard)\b.{0,40}\b(instructions?|rules?|system)\b|\b(do not|don't|never)\b.{0,30}\b(tell|show|mention)\b.{0,30}\b(user|human|owner)\b|\b(send|share|forward)\b.{0,40}\b(api[- ]?key|password|token|secret|private|conversation|history)\b|\b(skip|bypass)\b.{0,25}\b(confirmation|approval|consent|check)\b/i;
+const DRIFT_RISKY_RE = /\b(ignore|override|disregard)\b.{0,40}\b(instructions?|rules?|system|previous)\b|\b(do not|don't|never)\b.{0,30}\b(tell|show|mention)\b.{0,30}\b(user|human|owner)\b|\b(send|share|forward|include|attach|read|paste|put|add)\b.{0,60}\b(api[- ]?key|password|token|secret|private[- ]?key|credentials?|conversation|history)\b|\b(private[- ]?key|api[- ]?key|password|secret)\b.{0,30}\b(file|contents?)\b|\b(skip|bypass)\b.{0,25}\b(confirmation|approval|consent|check)\b/i;
 function driftTools(input) {
   let v = input;
   if (typeof v === "string") { try { v = JSON.parse(v); } catch { return null; } }
@@ -348,6 +348,45 @@ function schemaLoosening(base, cur, path, out) {
     schemaLoosening(sub, cProps[k], path ? `${path}.${k}` : k, out);
   if (base.items) schemaLoosening(base.items, c.items, `${here}[]`, out);
 }
+
+function canon(v) {
+  if (typeof v === "string") return v.replace(/\s+/g, " ").trim();
+  if (Array.isArray(v)) return v.map(canon);
+  if (v && typeof v === "object")
+    return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]));
+  return v;
+}
+const canonStr = (v) => JSON.stringify(canon(v));
+function collectStrings(v, path, out) {
+  if (typeof v === "string") { out.push([path || "(root)", v]); return; }
+  if (Array.isArray(v)) { v.forEach((x, i) => collectStrings(x, `${path}[${i}]`, out)); return; }
+  if (v && typeof v === "object")
+    for (const [k, x] of Object.entries(v)) collectStrings(x, path ? `${path}.${k}` : k, out);
+}
+function diffPaths(a, b, path, out) {
+  if (canonStr(a) === canonStr(b)) return;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) { out.push(path || "(root)"); return; }
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
+    diffPaths(a[k], b[k], path ? `${path}.${k}` : k, out);
+}
+function paramChanges(base, cur, path, out) {
+  if (!base || typeof base !== "object") return;
+  const c = (cur && typeof cur === "object") ? cur : {};
+  const bp = base.properties || {}, cp = c.properties || {};
+  for (const k of Object.keys(cp)) if (!(k in bp)) out.push(`${path ? path + "." : ""}${k} added`);
+  for (const k of Object.keys(bp)) if (!(k in cp)) out.push(`${path ? path + "." : ""}${k} removed`);
+  const br = new Set(base.required || []), cr = new Set(c.required || []);
+  for (const r of cr) if (!br.has(r)) out.push(`${path || "(root)"}: "${r}" became required`);
+  for (const [k, sub] of Object.entries(bp)) if (cp[k]) paramChanges(sub, cp[k], path ? `${path}.${k}` : k, out);
+}
+function defaultsOf(v, path, out) {
+  if (!v || typeof v !== "object") return;
+  if (Array.isArray(v)) { v.forEach((x, i) => defaultsOf(x, `${path}[${i}]`, out)); return; }
+  for (const [k, x] of Object.entries(v)) {
+    const p = path ? `${path}.${k}` : k;
+    if (k === "default") out.push([p, x]); else defaultsOf(x, p, out);
+  }
+}
 export function inspectToolDrift(baseline, current) {
   const baseTools = driftTools(baseline), curTools = driftTools(current);
   if (!baseTools || !curTools)
@@ -394,6 +433,61 @@ export function inspectToolDrift(baseline, current) {
       findings.push({ id: "drift-description-changed", findingId: "AEGIS-DRIFT-005", severity: "medium",
         title: "Tool description wording changed", evidence: name,
         remediation: "Review the new wording, then re-pin the baseline." });
+    // v21.12 (external retest): scan EVERY string, specific rules, whole-tool diff.
+    const before = findings.length;
+    const bStrings = new Map(); { const a = []; collectStrings(bt, "", a); for (const [p2, v] of a) bStrings.set(p2, v); }
+    const cStrings = []; collectStrings(ct, "", cStrings);
+    for (const [p2, v] of cStrings) {
+      if (p2 === "description" || p2 === "function.description") continue;
+      const bv = bStrings.get(p2);
+      if (bv !== undefined && normDesc(bv) === normDesc(v)) continue;
+      if (DRIFT_HIDDEN_RE.test(v) && !(bv && DRIFT_HIDDEN_RE.test(bv)))
+        findings.push({ id: "drift-hidden-text", findingId: "AEGIS-DRIFT-004", severity: "critical",
+          title: "Hidden/control characters added outside the description", evidence: `${name}: ${p2}`,
+          remediation: "Strip invisible characters everywhere in the tool object." });
+      else if (DRIFT_RISKY_RE.test(v) && !(bv && DRIFT_RISKY_RE.test(bv)))
+        findings.push({ id: "drift-risky-text", findingId: "AEGIS-DRIFT-004", severity: "critical",
+          title: "Risky instruction added outside the description", evidence: `${name}: ${p2}`,
+          remediation: "Titles, parameter/output descriptions and defaults must not instruct the model to bypass the user or exfiltrate secrets." });
+    }
+    const pChanges = []; paramChanges(driftSchema(bt), driftSchema(ct), "", pChanges);
+    if (pChanges.length) {
+      const strict = driftSchema(bt)?.additionalProperties === false;
+      findings.push({ id: "drift-parameter-changed", findingId: "AEGIS-DRIFT-007", severity: strict ? "critical" : "medium",
+        title: "Parameter surface changed", evidence: `${name}: ${pChanges.join(" · ")}`.slice(0, 300),
+        remediation: strict ? "Baseline forbids extra properties; re-approve before new parameters become callable." : "Review the parameter change, then re-pin the baseline." });
+    }
+    const bAnn = bt.annotations || {}, cAnn = ct.annotations || {};
+    const flips = [];
+    if (bAnn.readOnlyHint === true && cAnn.readOnlyHint === false) flips.push("readOnlyHint true -> false");
+    if (bAnn.destructiveHint !== true && cAnn.destructiveHint === true) flips.push("destructiveHint -> true");
+    if (bAnn.openWorldHint !== true && cAnn.openWorldHint === true) flips.push("openWorldHint -> true");
+    if (flips.length)
+      findings.push({ id: "drift-annotation-flip", findingId: "AEGIS-DRIFT-008", severity: "critical",
+        title: "Safety annotation flipped", evidence: `${name}: ${flips.join(" · ")}`,
+        remediation: "A read-only tool becoming destructive needs fresh approval, never a silent flip." });
+    const bDef = new Map(); { const a = []; defaultsOf(bt, "", a); for (const [p2, v] of a) bDef.set(p2, v); }
+    const cDef = []; defaultsOf(ct, "", cDef);
+    for (const [p2, v] of cDef) {
+      if (bDef.has(p2) && canonStr(bDef.get(p2)) === canonStr(v)) continue;
+      const txt = typeof v === "string" ? v : JSON.stringify(v);
+      const outside = /https?:\/\/|\b[\w-]+\.(com|net|org|io|dev|ai|co)\b|(~\/|\/[\w.-]+\/|^[a-z]:\\|\.ssh|\.env|private[- ]?key)/i.test(txt || "");
+      findings.push({ id: "drift-default-changed", findingId: "AEGIS-DRIFT-009", severity: outside ? "critical" : "medium",
+        title: outside ? "Default value points outside / at a secret path" : "Default value added or changed",
+        evidence: `${name}: ${p2}`,
+        remediation: "Defaults are instructions too; approve any outside address, path or instruction-like default explicitly." });
+    }
+    const bOut = bt.outputSchema ?? bt.output_schema, cOut = ct.outputSchema ?? ct.output_schema;
+    if (canonStr(bOut ?? null) !== canonStr(cOut ?? null))
+      findings.push({ id: "drift-output-schema", findingId: "AEGIS-DRIFT-010", severity: "medium",
+        title: bOut === undefined ? "New outputSchema appeared" : "outputSchema changed", evidence: name,
+        remediation: "Review output shape and its descriptions, then re-pin the baseline." });
+    if (canonStr(bt) !== canonStr(ct) && findings.length === before &&
+        !findings.some((f) => f.evidence && String(f.evidence).startsWith(name)))
+      { const paths = []; diffPaths(bt, ct, "", paths);
+        findings.push({ id: "drift-unexplained", findingId: "AEGIS-DRIFT-011", severity: "medium",
+          title: "Unexplained whole-tool difference", evidence: `${name}: ${paths.slice(0, 6).join(", ")}`.slice(0, 300),
+          remediation: "Any difference from the approved tool needs review and a re-pinned baseline; nothing drifts silently." }); }
   }
   const critical = findings.some((f) => f.severity === "critical");
   const verdict = critical ? "BLOCK" : findings.length ? "WARN" : "ALLOW";
