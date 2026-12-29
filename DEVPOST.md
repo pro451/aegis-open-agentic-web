@@ -474,3 +474,19 @@ numbers stay clean. One-tap examples in the payload panel.
 213/213 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK. Honest
 limit: heuristic pattern detection, not a guarantee; npm still
 19.0.0, v21.10.0 ready in repo.
+
+## Upgrade — v21.11.0 (Dec 29)
+
+Tool-surface drift (rug-pull) gate, Aegis-native and inspired by
+FastAssert (https://mcp.fastassert.ai/?ref=devhunt), which we recommend
+as the CI lockfile companion — no FastAssert code is bundled. Approve a
+baseline tool list once; a new tool appearing (AEGIS-DRIFT-001), an
+input-schema constraint loosened — pattern removed, enum/type widened,
+required dropped (002), visibility widened to lower roles (003), or
+hidden/risky description text (004) now BLOCKs before merge/connect.
+Benign wording changes WARN; identical, reordered or whitespace-only
+surfaces stay ALLOW. Wired into SDK inspectToolDrift, POST
+/v1/tool-drift, MCP aegis_inspect_tool_drift (7th tool) and a one-tap
+rug-pull example in the payload panel. 219/219 tests; safe peer 100
+ALLOW, malicious peer 0 BLOCK. Honest limit: heuristic comparison, not
+a guarantee; npm still 19.0.0, v21.11.0 ready in repo.

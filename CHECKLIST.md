@@ -1,4 +1,4 @@
-# Aegis v21.10.0 — submission checklist (human steps only)
+# Aegis v21.11.0 — submission checklist (human steps only)
 
 Deadline: **January 11, 2027, 16:00 UTC** (7:00 PM Qatar).
 Everything buildable is built: 187 tests, sixteen checks, safe/self 100 ALLOW,
