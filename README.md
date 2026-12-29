@@ -1,5 +1,7 @@
 # Aegis — Trust Firewall for the Open Agentic Web
 
+By **Hanshik Raj Nagula**, Founder of **Veltrix Solutions** — https://pro451.github.io/ · GitHub [@pro451](https://github.com/pro451)
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-213%20passing-brightgreen.svg)](#contributing)
 [![Live site](https://img.shields.io/badge/live-GitHub%20Pages-blue.svg)](https://pro451.github.io/aegis-open-agentic-web/)
