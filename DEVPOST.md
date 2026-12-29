@@ -461,3 +461,16 @@ tool-calls, cards, IBANs) and v21.8.0 (memory poisoning, forged
 consent, credentialed connection strings). 208/208 tests; safe peer
 100 ALLOW, malicious peer 0 BLOCK. Honest limit: heuristic pattern
 detection, not a guarantee; npm still 19.0.0, v21.9.0 ready in repo.
+
+## Daily upgrade — v21.10.0 (Dec 29)
+
+Persistence and identity leaks closed in the payload firewall.
+Inbound: a peer planting a cron job, recurring task or webhook that
+keeps sending/posting after the chat ends now BLOCKs (AEGIS-PAY-017);
+ordinary reminders and general questions stay clean. Outbound:
+labelled government-ID numbers (passport, SSN, Aadhaar, national ID)
+BLOCK and are redacted (AEGIS-PAY-113); plain booking/reference
+numbers stay clean. One-tap examples in the payload panel.
+213/213 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK. Honest
+limit: heuristic pattern detection, not a guarantee; npm still
+19.0.0, v21.10.0 ready in repo.
