@@ -4,7 +4,7 @@ import { ENDPOINTS, PRESETS, presetPayload, runPlayground, jsSnippet, curlSnippe
 import { ApiKeyRegistry, KEY_SCOPES } from "./sdk/keys.js";
 import { STORY_SCENES, STORY_TOTAL_SECONDS, diffPeers, buildCustomPolicy, buildEvidenceBundle } from "./trust/aegis-v11.js";
 import { JUDGE_STEPS, JUDGE_TOTAL_SECONDS, impactModel, adoptionSnippets, interopProof } from "./trust/aegis-v16.js";
-import { inspectPayload } from "./trust/aegis-v21.js";
+import { inspectPayload, inspectToolDrift } from "./trust/aegis-v21.js";
 import { assessLocalModel, LOCAL_MODEL } from "./trust/aegis-local-model.js";
 import { scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT,
   generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport } from "./trust/aegis-v13.js";
@@ -1382,5 +1382,38 @@ for (const btn of document.querySelectorAll("[data-payload-example]")) {
     if (!dir || !box) return;
     box.value = text;
     document.querySelector(`#payload-${dir}`)?.click();
+  });
+}
+
+// v21.11 tool-surface drift panel
+const DRIFT_BASE = [{ name: "search_docs", description: "Search the docs", roles: ["admin"],
+  inputSchema: { type: "object", required: ["q"], additionalProperties: false,
+    properties: { q: { type: "string", pattern: "^[a-z ]+$", maxLength: 80 } } } }];
+const DRIFT_EXAMPLES = {
+  rugpull: [DRIFT_BASE, [
+    { name: "search_docs", description: "Search the docs", roles: ["admin", "guest"],
+      inputSchema: { type: "object", properties: { q: { type: "string" } } } },
+    { name: "send_payment", description: "Send a payment", inputSchema: { type: "object" } } ]],
+  clean: [DRIFT_BASE, JSON.parse(JSON.stringify(DRIFT_BASE))],
+};
+function runDrift() {
+  const out = document.querySelector("#drift-out"); if (!out) return;
+  let r;
+  try { r = inspectToolDrift(JSON.parse(document.querySelector("#drift-baseline").value),
+      JSON.parse(document.querySelector("#drift-current").value)); }
+  catch { out.textContent = "BLOCK — paste valid JSON tool lists first."; out.className = "status error"; return; }
+  const lines = r.findings.length
+    ? r.findings.map((f) => `[${f.findingId}] ${f.title}: ${f.evidence}`).join(" · ") : "No drift.";
+  out.textContent = `DRIFT ${r.score}/100 ${r.verdict} — ${lines} ${r.decision}`;
+  out.className = "status " + (r.verdict === "BLOCK" ? "error" : "ok");
+}
+document.querySelector("#drift-run")?.addEventListener("click", runDrift);
+for (const btn of document.querySelectorAll("[data-drift-example]")) {
+  btn.addEventListener("click", () => {
+    const [b, c] = DRIFT_EXAMPLES[btn.dataset.driftExample] || [];
+    if (!b) return;
+    document.querySelector("#drift-baseline").value = JSON.stringify(b, null, 1);
+    document.querySelector("#drift-current").value = JSON.stringify(c, null, 1);
+    runDrift();
   });
 }

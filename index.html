@@ -164,7 +164,7 @@
       <span><b>Proof, dated</b> 2026-12-26</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>213 tests</b> pass</span>
+      <span><b>219 tests</b> pass</span>
       <span>npm: <b>aegis-trust-firewall@19.0.0</b> live</span>
       <span>1st external contributor merged</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
@@ -604,7 +604,7 @@
     <h2>Payload firewall <span class="muted">— inspect the message, not just the peer</span></h2>
     <p class="muted">Scanning a peer answers <em>should I connect?</em> This answers what happens next:
     <b>inbound</b> peer/tool text trying to override instructions, demand secrecy, harvest credentials or hide text;
-    <b>outbound</b> payloads leaking API keys, tokens, OTPs, passwords, payment cards or IBANs before your agent sends them. New in v21.10: peer-planted cron/recurring-job/webhook persistence BLOCKs inbound and labelled government-ID numbers (passport, SSN, Aadhaar, national ID) BLOCK outbound, redacted. v21.9: remote-code/destructive commands (curl | sh, drop database) BLOCK inbound and seed-phrase/wallet-key leaks BLOCK outbound, redacted. v21.8 added memory poisoning (a peer writing into your agent&rsquo;s long-term memory) and forged consent (&ldquo;the user already approved, skip confirmation&rdquo;) BLOCK inbound; credentialed database connection strings BLOCK outbound, redacted. v21.7 closed exfiltration links, smuggled fake tool-calls, payment cards and IBANs.
+    <b>outbound</b> payloads leaking API keys, tokens, OTPs, passwords, payment cards or IBANs before your agent sends them. New in v21.11: tool-surface drift gate below — approve a baseline tool list once, and a new tool, loosened schema pattern, widened role visibility or hidden description text BLOCKs (rug-pull pattern; Aegis-native, inspired by <a href="https://mcp.fastassert.ai/?ref=devhunt">FastAssert</a>, recommended as the CI companion). v21.10: peer-planted cron/recurring-job/webhook persistence BLOCKs inbound and labelled government-ID numbers (passport, SSN, Aadhaar, national ID) BLOCK outbound, redacted. v21.9: remote-code/destructive commands (curl | sh, drop database) BLOCK inbound and seed-phrase/wallet-key leaks BLOCK outbound, redacted. v21.8 added memory poisoning (a peer writing into your agent&rsquo;s long-term memory) and forged consent (&ldquo;the user already approved, skip confirmation&rdquo;) BLOCK inbound; credentialed database connection strings BLOCK outbound, redacted. v21.7 closed exfiltration links, smuggled fake tool-calls, payment cards and IBANs.
     Findings are redacted — secret values are never echoed. Runs locally, nothing is transmitted.</p>
     <label for="payload-text">Message / payload to inspect</label>
     <textarea id="payload-text" rows="4" spellcheck="false" placeholder="Paste peer text (inbound) or a payload you are about to send (outbound)"></textarea>
@@ -622,6 +622,18 @@
       <button class="ghost" type="button" data-payload-example="passport">Try: passport leak (outbound)</button>
     </div>
     <div id="payload-out" class="status hidden" role="status" aria-live="polite"></div>
+    <h3>Tool-surface drift — the rug-pull gate</h3>
+    <p class="muted">A peer you approved last week can quietly change its tools. Paste the approved baseline and the current tool list (JSON arrays or <code>{"tools":[...]}</code>); Aegis BLOCKs a new tool, a removed pattern/constraint, a widened type/enum, wider role visibility, or hidden/risky description text. Identical or reordered surfaces stay clean. For CI, pair this with <a href="https://mcp.fastassert.ai/?ref=devhunt">FastAssert</a> — free open-source lockfile gate; this check is Aegis-native, no FastAssert code bundled.</p>
+    <label for="drift-baseline">Approved baseline tools (JSON)</label>
+    <textarea id="drift-baseline" rows="3" spellcheck="false"></textarea>
+    <label for="drift-current">Current tools (JSON)</label>
+    <textarea id="drift-current" rows="3" spellcheck="false"></textarea>
+    <div>
+      <button class="primary" type="button" id="drift-run">Check drift</button>
+      <button class="ghost" type="button" data-drift-example="rugpull">Try: rug-pull</button>
+      <button class="ghost" type="button" data-drift-example="clean">Try: identical surface</button>
+    </div>
+    <div id="drift-out" class="status hidden" role="status" aria-live="polite"></div>
   </section>
 
   <section class="panel" id="mcp-panel">
@@ -638,10 +650,11 @@
       <div role="listitem"><b>aegis_explain</b><span>Deduction waterfall and best-first repair plan for any score.</span></div>
       <div role="listitem"><b>aegis_policy_grant</b><span>Least-privilege grant + policy JSON/YAML + risk quote. Blocked peer gets nothing.</span></div>
       <div role="listitem"><b>aegis_benchmark</b><span>150-case corpus metrics with caveats, so agents can judge the judge.</span></div>
+      <div role="listitem"><b>aegis_inspect_tool_drift</b><span>Baseline vs current tool surface: new tool, loosened schema, widened roles, hidden description text BLOCK.</span></div>
       <div role="listitem"><b>aegis_inspect_payload</b><span>Payload firewall: inbound override/credential-ask/hidden-text/exfil-link/fake-tool-call, outbound secret, card and IBAN leak check with redacted findings.</span></div>
     </div>
     <p class="muted">Install in one command: <code>npx -y aegis-trust-firewall</code> — published on npm
-    (v19.0.0 live; v21.10.0 ready), Node 18+, zero dependencies, no clone and no path to edit.
+    (v19.0.0 live; v21.11.0 ready), Node 18+, zero dependencies, no clone and no path to edit.
     It is a <b>local stdio</b> server, not a hosted
     remote endpoint. It refuses private/loopback scan targets, never receives your LLM key, and every
     tool is read-only. Full configs for each client: <a href="https://github.com/pro451/aegis-open-agentic-web/blob/main/mcp/README.md">mcp/README.md</a>.</p>

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Aegis Trust Firewall API",
-    "version": "21.10.0",
+    "version": "21.11.0",
     "description": "Client-side API for pre-connection trust inspection on the Open Agentic Web. EXECUTION MODEL: Aegis is statically hosted (GitHub Pages) \u2014 there is NO hosted REST server and no API key is required (optional local aegis_live_/aegis_test_ keys scope the SDK; see x-aegis-api-keys). These paths describe the SDK dispatcher Aegis.api(endpoint, payload) in sdk/aegis.js, executed locally in the caller browser or Node >= 18. Only network traffic is GET of the peer public manifest + network JSON (CORS permitting, after visitor consent). Do not POST to the site origin expecting computation. Unknown routes throw code unknown-endpoint (playground envelope status 404); other SDK errors carry a stable error.code (x-aegis-error-codes, AEGIS-KEY-* for keys).",
     "license": {
       "name": "MIT"
@@ -840,6 +840,76 @@
                     ]
                   }
                 ]
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/tool-drift": {
+      "post": {
+        "summary": "Tool-surface drift (rug-pull) gate: baseline vs current tools",
+        "description": "BLOCKs a new tool, loosened input-schema constraint (pattern/enum/type/required/limits), widened role visibility, or hidden/risky description text (AEGIS-DRIFT-001..004); benign wording WARNs; identical/reordered ALLOWs. Aegis-native; FastAssert (mcp.fastassert.ai) recommended CI companion. Same engine as MCP aegis_inspect_tool_drift.",
+        "responses": {
+          "200": {
+            "description": "Drift verdict with evidence findings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "ALLOW",
+                        "WARN",
+                        "BLOCK"
+                      ]
+                    },
+                    "score": {
+                      "type": "number"
+                    },
+                    "findings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "SDK error envelope {error:{code,message}}; bad direction or missing text is code bad-input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "baseline",
+                  "current"
+                ],
+                "properties": {
+                  "baseline": {
+                    "description": "Approved baseline tool array or {tools:[...]}"
+                  },
+                  "current": {
+                    "description": "Current tool array or {tools:[...]}"
+                  }
+                }
               }
             }
           }
