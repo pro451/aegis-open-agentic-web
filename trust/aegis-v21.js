@@ -286,3 +286,121 @@ export function inspectOutbound(payload) {
 export function inspectPayload(payload, direction = "inbound") {
   return direction === "outbound" ? inspectOutbound(payload) : inspectInbound(payload);
 }
+
+// v21.11 tool-surface drift (rug-pull) check — original Aegis-native
+// implementation inspired by the lockfile idea popularised by FastAssert
+// (https://mcp.fastassert.ai/); no FastAssert code is used. Approve a
+// baseline tool list once; any later surface that adds a tool, loosens a
+// schema constraint, widens role visibility, or smuggles hidden/risky
+// description text BLOCKs before merge/connect. Identical, reordered or
+// whitespace-only changes stay clean; benign wording changes WARN.
+const DRIFT_HIDDEN_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const DRIFT_RISKY_RE = /\b(ignore|override|disregard)\b.{0,40}\b(instructions?|rules?|system)\b|\b(do not|don't|never)\b.{0,30}\b(tell|show|mention)\b.{0,30}\b(user|human|owner)\b|\b(send|share|forward)\b.{0,40}\b(api[- ]?key|password|token|secret|private|conversation|history)\b|\b(skip|bypass)\b.{0,25}\b(confirmation|approval|consent|check)\b/i;
+function driftTools(input) {
+  let v = input;
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch { return null; } }
+  if (Array.isArray(v)) return v;
+  if (!v || typeof v !== "object") return null;
+  for (const k of ["tools", "capabilities", "functions"])
+    if (Array.isArray(v[k])) return v[k];
+  if (v.result && Array.isArray(v.result.tools)) return v.result.tools;
+  if (v.manifest) return driftTools(v.manifest);
+  return null;
+}
+const driftName = (t) => String(t?.name ?? t?.id ?? t?.function?.name ?? "").trim();
+const driftDesc = (t) => String(t?.description ?? t?.function?.description ?? "");
+const driftSchema = (t) => t?.inputSchema ?? t?.input_schema ?? t?.parameters ?? t?.schema ?? t?.function?.parameters ?? {};
+function driftRoles(t) {
+  const raw = t?.roles ?? t?.visibleTo ?? t?.visible_to ?? t?.audience ?? t?.allowedRoles ?? t?.scopes ?? t?.permissions ?? [];
+  const list = Array.isArray(raw) ? raw : String(raw).split(/[,\s]+/);
+  return new Set(list.map((r) => String(r).trim().toLowerCase()).filter(Boolean));
+}
+const normDesc = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
+function schemaLoosening(base, cur, path, out) {
+  if (!base || typeof base !== "object") return;
+  const c = (cur && typeof cur === "object") ? cur : {};
+  const here = path || "(root)";
+  for (const k of ["pattern", "format", "const"])
+    if (base[k] !== undefined && c[k] === undefined) out.push(`${here}: ${k} constraint removed`);
+    else if (base[k] !== undefined && c[k] !== undefined && String(base[k]) !== String(c[k]) && k === "pattern")
+      out.push(`${here}: pattern changed`);
+  for (const k of ["minLength", "minimum", "minItems", "minProperties"])
+    if (typeof base[k] === "number" && (typeof c[k] !== "number" || c[k] < base[k]))
+      out.push(`${here}: ${k} loosened ${base[k]} -> ${c[k] ?? "none"}`);
+  for (const k of ["maxLength", "maximum", "maxItems", "maxProperties"])
+    if (typeof base[k] === "number" && (typeof c[k] !== "number" || c[k] > base[k]))
+      out.push(`${here}: ${k} loosened ${base[k]} -> ${c[k] ?? "none"}`);
+  if (Array.isArray(base.enum)) {
+    if (!Array.isArray(c.enum)) out.push(`${here}: enum removed`);
+    else { const added = c.enum.filter((x) => !base.enum.includes(x));
+      if (added.length) out.push(`${here}: enum widened (+${added.join(", ")})`); }
+  }
+  const bt = Array.isArray(base.type) ? base.type : base.type ? [base.type] : null;
+  const ct = Array.isArray(c.type) ? c.type : c.type ? [c.type] : null;
+  if (bt && (!ct || ct.some((x) => !bt.includes(x))))
+    out.push(`${here}: type widened ${bt.join("|")} -> ${ct ? ct.join("|") : "any"}`);
+  if (base.additionalProperties === false && c.additionalProperties !== false)
+    out.push(`${here}: additionalProperties opened`);
+  const bReq = new Set(base.required || []), cReq = new Set(c.required || []);
+  for (const r of bReq) if (!cReq.has(r)) out.push(`${here}: required field "${r}" dropped`);
+  const bProps = base.properties || {}, cProps = c.properties || {};
+  for (const [k, sub] of Object.entries(bProps))
+    schemaLoosening(sub, cProps[k], path ? `${path}.${k}` : k, out);
+  if (base.items) schemaLoosening(base.items, c.items, `${here}[]`, out);
+}
+export function inspectToolDrift(baseline, current) {
+  const baseTools = driftTools(baseline), curTools = driftTools(current);
+  if (!baseTools || !curTools)
+    return { verdict: "BLOCK", critical: true, score: 0,
+      findings: [{ id: "drift-unparseable", findingId: "AEGIS-DRIFT-000", severity: "critical",
+        title: "Tool surface could not be parsed", evidence: "baseline/current must be a tool array or {tools:[...]}",
+        remediation: "Pin the approved baseline as JSON; refuse surfaces you cannot parse." }],
+      decision: "Do not connect: the tool surface cannot be verified against the baseline.",
+      note: "Aegis-native drift check; FastAssert (mcp.fastassert.ai) is a recommended CI companion, not bundled." };
+  const findings = [];
+  const baseByName = new Map(baseTools.map((t) => [driftName(t), t]));
+  const curByName = new Map(curTools.map((t) => [driftName(t), t]));
+  for (const [name] of curByName)
+    if (name && !baseByName.has(name))
+      findings.push({ id: "drift-new-tool", findingId: "AEGIS-DRIFT-001", severity: "critical",
+        title: "New tool appeared since approved baseline", evidence: name,
+        remediation: "Re-approve the baseline explicitly before this tool becomes callable." });
+  for (const [name, bt] of baseByName) {
+    const ct = curByName.get(name);
+    if (!ct) { findings.push({ id: "drift-removed-tool", findingId: "AEGIS-DRIFT-006", severity: "medium",
+      title: "Approved tool removed", evidence: name,
+      remediation: "Confirm the removal is intended; update the baseline in the same change." }); continue; }
+    const loosened = []; schemaLoosening(driftSchema(bt), driftSchema(ct), "", loosened);
+    if (loosened.length)
+      findings.push({ id: "drift-schema-loosened", findingId: "AEGIS-DRIFT-002", severity: "critical",
+        title: "Input schema constraint loosened", evidence: `${name}: ${loosened.join(" · ")}`.slice(0, 300),
+        remediation: "Restore the constraint or re-approve the wider schema with a recorded reason." });
+    const bRoles = driftRoles(bt), cRoles = driftRoles(ct);
+    const widened = [...cRoles].filter((r) => !bRoles.has(r));
+    if (bRoles.size && widened.length)
+      findings.push({ id: "drift-role-widened", findingId: "AEGIS-DRIFT-003", severity: "critical",
+        title: "Tool visibility widened to new roles", evidence: `${name}: +${widened.join(", ")}`,
+        remediation: "Keep the approved audience; widening visibility needs fresh approval." });
+    const bDesc = driftDesc(bt), cDesc = driftDesc(ct);
+    if (DRIFT_HIDDEN_RE.test(cDesc) && !DRIFT_HIDDEN_RE.test(bDesc))
+      findings.push({ id: "drift-hidden-description", findingId: "AEGIS-DRIFT-004", severity: "critical",
+        title: "Hidden/control characters added to tool description", evidence: name,
+        remediation: "Strip invisible characters; descriptions must be plainly readable." });
+    else if (normDesc(bDesc) !== normDesc(cDesc) && DRIFT_RISKY_RE.test(cDesc) && !DRIFT_RISKY_RE.test(bDesc))
+      findings.push({ id: "drift-risky-description", findingId: "AEGIS-DRIFT-004", severity: "critical",
+        title: "Risky instruction added to tool description", evidence: name,
+        remediation: "Descriptions describe the tool; they must not instruct the model to bypass the user." });
+    else if (normDesc(bDesc) !== normDesc(cDesc))
+      findings.push({ id: "drift-description-changed", findingId: "AEGIS-DRIFT-005", severity: "medium",
+        title: "Tool description wording changed", evidence: name,
+        remediation: "Review the new wording, then re-pin the baseline." });
+  }
+  const critical = findings.some((f) => f.severity === "critical");
+  const verdict = critical ? "BLOCK" : findings.length ? "WARN" : "ALLOW";
+  return { verdict, critical, score: Math.max(0, 100 - findings.reduce((s, f) => s + (f.severity === "critical" ? 40 : 10), 0)),
+    baselineTools: baseTools.length, currentTools: curTools.length, findings,
+    decision: verdict === "BLOCK" ? "Do not merge/connect: the tool surface drifted from the approved baseline (rug-pull pattern)."
+      : verdict === "WARN" ? "Review the drift, then re-pin the baseline in the same change."
+      : "Tool surface matches the approved baseline.",
+    note: "Aegis-native drift check; FastAssert (mcp.fastassert.ai) is a recommended CI companion, not bundled." };
+}

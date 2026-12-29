@@ -18,7 +18,7 @@ import {
   quoteInsurance,
 } from "../trust/aegis-trust.js";
 import { scoreWaterfall, counterfactuals, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
-import { inspectPayload } from "../trust/aegis-v21.js";
+import { inspectPayload, inspectToolDrift } from "../trust/aegis-v21.js";
 
 export const MCP_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
 const MAX_INPUT_BYTES = 1_500_000;
@@ -230,6 +230,16 @@ export const TOOLS = [
       }, required: ["text"] },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
+  {
+    name: "aegis_inspect_tool_drift",
+    description: "Tool-surface drift (rug-pull) gate: compare an approved baseline tool list against the current surface. New tool, loosened input-schema constraint (pattern/enum/type/required/limits), widened role visibility, or hidden/risky description text BLOCKs (AEGIS-DRIFT-001..004); benign wording change WARNs; identical/reordered stays ALLOW. Aegis-native; FastAssert (mcp.fastassert.ai) recommended as CI companion.",
+    inputSchema: { type: "object", additionalProperties: false,
+      properties: {
+        baseline: { description: "Approved baseline: tool array or {tools:[...]}" },
+        current: { description: "Current surface: tool array or {tools:[...]}" },
+      }, required: ["baseline", "current"] },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
 ];
 
 export async function callTool(name, args = {}, deps = {}) {
@@ -275,6 +285,13 @@ export async function callTool(name, args = {}, deps = {}) {
       const direction = args.direction ?? "inbound";
       if (!["inbound", "outbound"].includes(direction)) throw fail("direction must be inbound or outbound.");
       return inspectPayload(args.text, direction);
+    }
+    case "aegis_inspect_tool_drift": {
+      if (args.baseline === undefined || args.current === undefined)
+        throw fail("baseline and current are required.");
+      capInput(JSON.stringify(args.baseline), "baseline");
+      capInput(JSON.stringify(args.current), "current");
+      return inspectToolDrift(args.baseline, args.current);
     }
     default:
       throw fail(`Unknown tool: ${name}`, "unknown-tool");

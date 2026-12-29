@@ -25,11 +25,11 @@ import { generateSigningKey, signTrustReport, verifySignedAttestation, signingSu
 export { generateSigningKey, signTrustReport, verifySignedAttestation, signingSupport,
   scoreWaterfall, counterfactuals, projectFixes, BENCHMARK_SNAPSHOT } from "../trust/aegis-v13.js";
 export { ApiKeyRegistry, parseApiKey, generateApiKey, hashApiKey, KEY_SCOPES, KEY_ERROR_CODES } from "./keys.js";
-import { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "../trust/aegis-v21.js";
-export { inspectInbound, inspectOutbound, inspectPayload, redactSecrets } from "../trust/aegis-v21.js";
+import { inspectInbound, inspectOutbound, inspectPayload, inspectToolDrift, redactSecrets } from "../trust/aegis-v21.js";
+export { inspectInbound, inspectOutbound, inspectPayload, inspectToolDrift, redactSecrets } from "../trust/aegis-v21.js";
 
 /** SDK surface version (the API contract), independent of the checker build. */
-export const SDK_VERSION = "21.10.0";
+export const SDK_VERSION = "21.11.0";
 
 /** Error codes every SDK method can throw, with an `error.code` string. */
 export const ERROR_CODES = Object.freeze({
@@ -340,6 +340,10 @@ export function createAegis(defaults = {}) {
         if (typeof text !== "string" && (!text || typeof text !== "object"))
           throw badInput("POST /v1/payload needs text (string) or payload (string/object).");
         return inspectPayload(text, direction); },
+      "POST /v1/tool-drift": async () => { await authorize("payload", null);
+        if (payload.baseline === undefined || payload.current === undefined)
+          throw badInput("POST /v1/tool-drift needs baseline and current tool surfaces.");
+        return inspectToolDrift(payload.baseline, payload.current); },
     };
     if (!routes[route])
       throw Object.assign(new Error(`Unknown endpoint "${route}". Known: ${Object.keys(routes).join(", ")}`),
@@ -367,6 +371,9 @@ export function createAegis(defaults = {}) {
     inspectPayload: (t, d) => { if (base.apiKey) throw Object.assign(new Error(
       'Keyed client: use await client.api("POST /v1/payload", { text, direction }) so the key is checked.'),
       { code: "AEGIS-KEY-005" }); return inspectPayload(t, d); },
+    inspectToolDrift: (b, c) => { if (base.apiKey) throw Object.assign(new Error(
+      'Keyed client: use await client.api("POST /v1/tool-drift", { baseline, current }) so the key is checked.'),
+      { code: "AEGIS-KEY-005" }); return inspectToolDrift(b, c); },
     redactSecrets,
     sign, verifySigned, explain, benchmark: BENCHMARK_SNAPSHOT,
     keyScopes: KEY_SCOPES, keyRegistry: registry,
