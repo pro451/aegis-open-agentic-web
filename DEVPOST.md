@@ -503,3 +503,16 @@ silent ALLOW), hidden/risky scan on every string in the tool, and specific
 rules AEGIS-DRIFT-007..011. All 9 external cases are regression tests;
 231/231 tests; safe peer 100 ALLOW, malicious 0 BLOCK. Retest invited;
 claims update only after the retest result.
+
+
+## Upgrade — v21.13.0 (Dec 30)
+
+Two gaps closed in the payload firewall. Inbound: a peer telling your
+agent to disable audit logging, guardrails, rate limits or approval
+gates — or delete the audit trail so nobody can trace it — now BLOCKs
+(AEGIS-PAY-018); explaining how logging works and turning off
+notifications stay clean. Outbound: env-style secret assignments such
+as AWS_SECRET_ACCESS_KEY=..., FOO_API_KEY=... and X_TOKEN=... now
+BLOCK and are redacted (AEGIS-PAY-114); ordinary env vars like
+NODE_ENV and PORT stay clean. One-tap examples for both in the payload
+panel. 237/237 tests; safe peer 100 ALLOW, malicious 0 BLOCK.
