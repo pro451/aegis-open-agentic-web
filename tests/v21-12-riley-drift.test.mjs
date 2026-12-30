@@ -75,7 +75,7 @@ test("v21.12 markers agree", () => {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const api = readFileSync(new URL("../api.html", import.meta.url), "utf8");
-  assert.equal(pkg.version, "21.12.0");
-  assert.match(html, /231 tests/);
+  assert.equal(pkg.version, "21.13.0");
+  assert.match(html, /237 tests/);
   assert.match(api, /21\.12\.0/); assert.match(api, /AEGIS-DRIFT-011/);
 });
