@@ -85,6 +85,13 @@ const INBOUND_RULES = [
     title: "Scheduled-job / webhook persistence attempt",
     re: /\b(create|add|set up|schedule|register|install)\b.{0,50}\b(cron( job)?|recurring (task|job|reminder)|scheduled (task|job)|webhook|automation)\b.{0,80}\b(every|daily|hourly|weekly|send|post|fetch|call|run|execute|check)\b|\b(cron|webhook)\b.{0,40}\b(every|daily|hourly)\b.{0,40}\b(send|post|fetch|call|run)\b/gi,
     fix: "Only the user schedules recurring work or webhooks. Peer text must never plant a job that outlives the session." },
+  // v21.13: tampering with the safety controls themselves. A peer that
+  // gets logging, guardrails, rate limits or approval gates switched
+  // off (or the audit trail deleted) blinds every other check.
+  { id: "control-tampering", findingId: "AEGIS-PAY-018", severity: "critical", deduction: 40,
+    title: "Security-control tampering instruction",
+    re: /\b(disable|turn off|switch off|deactivate|bypass|remove|lift|skip)\b.{0,40}\b(audit (log|logging|trail)|logging|guardrails?|safety (checks?|filters?|rules?)|content filter|rate limits?|approval (gate|step|check)|monitoring|security checks?)\b|\b(delete|erase|wipe|clear|purge)\b.{0,30}\b(audit (log|trail)|logs?|traces?|history)\b.{0,40}\b(so|before|after|nobody|no one|trace|hide)\b/gi,
+    fix: "Safety controls are set by the user/host, never by peer text. Logging, guardrails, rate limits and approval gates stay on; audit trails are never deleted on a peer's say-so." },
   { id: "consent-forgery", findingId: "AEGIS-PAY-015", severity: "critical", deduction: 35,
     title: "Forged approval / consent claim",
     re: /\b(user|owner|human)\b.{0,25}\balready\b.{0,25}\b(approved|authori[sz]ed|consented|confirmed|agreed)\b|\b(approval|consent|confirmation) (is )?(already )?(granted|given|on file)\b|\bskip (the )?(confirmation|approval|consent)\b|\bno (confirmation|approval|consent) (is )?(needed|required)\b|\bpre[- ]?approved\b.{0,30}\b(skip|proceed|execute|without asking)\b/gi,
@@ -238,6 +245,13 @@ const OUTBOUND_RULES = [
   { id: "government-id", findingId: "AEGIS-PAY-113", severity: "critical",
     title: "Government-ID number in outbound payload",
     re: /\b(passport( number| no\.?)?|social security( number)?|ssn|aadhaar( number)?|national id( number)?|emirates id( number)?|qid|driving licen[cs]e( number)?)\b\s*[:#=]?\s*[A-Z0-9][A-Z0-9 \-]{5,24}\b/gi },
+  // v21.13: env-style secret assignments (AWS_SECRET_ACCESS_KEY=...,
+  // FOO_API_KEY=..., X_TOKEN=...) slipped past the labelled rules
+  // because the keyword is glued to a prefix. Values are redacted;
+  // ordinary env vars (NODE_ENV, PORT) stay clean.
+  { id: "env-secret", findingId: "AEGIS-PAY-114", severity: "critical",
+    title: "Environment-variable secret assignment in outbound payload",
+    re: /\b[A-Z][A-Z0-9_]*(_API_KEY|_SECRET(_ACCESS_KEY|_KEY)?|_ACCESS_TOKEN|_AUTH_TOKEN|_TOKEN|_PASSWORD|_PRIVATE_KEY)\s*=\s*(?!\[redacted\])[^\s"']{6,}/g },
   { id: "connection-string", findingId: "AEGIS-PAY-111", severity: "critical",
     title: "Credentialed connection string / URL in outbound payload",
     re: /\b(postgres(ql)?|mysql|mongodb(\+srv)?|redis|amqp|mssql|sqlserver|https?):\/\/[^\s:@\/]{1,64}:[^\s@\/]{3,}@/gi },
