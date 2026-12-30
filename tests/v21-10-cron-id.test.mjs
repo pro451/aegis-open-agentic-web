@@ -27,8 +27,8 @@ test("v21.10 markers and one-tap examples agree", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const api = readFileSync(new URL("../api.html", import.meta.url), "utf8");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(pkg.version, "21.12.0");
-  assert.match(html, /231 tests/);
+  assert.equal(pkg.version, "21.13.0");
+  assert.match(html, /237 tests/);
   assert.match(html, /data-payload-example="cron"/);
   assert.match(html, /data-payload-example="passport"/);
   assert.match(api, /AEGIS-PAY-017/);
