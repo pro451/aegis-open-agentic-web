@@ -10,7 +10,7 @@ test("v20: npm live copy, no stale not-published claim", () => {
   assert.doesNotMatch(html, /not published to npm/);
   assert.doesNotMatch(readme, /not published to npm/);
   assert.match(html, /npx -y aegis-trust-firewall/);
-  assert.match(html, /aegis-trust-firewall@19\.0\.0/);
+  assert.match(html, /aegis-trust-firewall@21\.13\.0/);
 });
 
 test("v20: MCP configs are copy-paste npx, no clone path to edit", () => {
