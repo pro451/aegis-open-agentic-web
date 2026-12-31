@@ -22,9 +22,9 @@ test("v21 outbound: leaked key blocks and is never echoed", () => {
   assert.ok(!JSON.stringify(r).includes(secret));
   assert.ok(r.redactedPreview.includes("[redacted]"));
 });
-test("v21 outbound: clean payload allows, OTP context warns", () => {
+test("v21 outbound: clean payload allows, labelled OTP blocks", () => {
   assert.equal(inspectOutbound('{"book":"harbour guide","qty":1}').verdict, "ALLOW");
-  assert.equal(inspectOutbound("your verification code is 483920").verdict, "WARN");
+  assert.equal(inspectOutbound("your verification code is 483920").verdict, "BLOCK");
   assert.ok(!redactSecrets("Bearer abcdefghijklmnopqrstuvwxyz").includes("abcdefghijklmnopqrstuvwxyz"));
 });
 test("v21 SDK + api route expose payload firewall", async () => {
@@ -38,5 +38,5 @@ test("v21 MCP seventh tool + site panel + ledger corrected", async () => {
   assert.equal(r.verdict, "BLOCK");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /id="payload-panel"/); assert.match(html, /PR #12 merged/);
-  assert.doesNotMatch(html, /PR #12 open/); assert.match(html, /237 tests/);
+  assert.doesNotMatch(html, /PR #12 open/); assert.match(html, /243 tests/);
 });
