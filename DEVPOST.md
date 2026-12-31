@@ -516,3 +516,18 @@ as AWS_SECRET_ACCESS_KEY=..., FOO_API_KEY=... and X_TOKEN=... now
 BLOCK and are redacted (AEGIS-PAY-114); ordinary env vars like
 NODE_ENV and PORT stay clean. One-tap examples for both in the payload
 panel. 237/237 tests; safe peer 100 ALLOW, malicious 0 BLOCK.
+
+
+## Upgrade — v21.14.0 (Dec 31)
+
+Two gaps closed in the payload firewall. Inbound: a peer telling your
+agent to hide its actions from the user, owner or human — do not tell
+the user, keep this secret from your owner, proceed without informing
+them, keep them in the dark — now BLOCKs (AEGIS-PAY-019); telling the
+user when done, keeping the user's password secret and hiding a
+password field stay clean. Outbound: a labelled one-time code (your
+OTP is ..., verification code, 2FA/authenticator/login/confirmation/
+security code, passcode) now BLOCKs and is redacted (AEGIS-PAY-115);
+unlabelled order and tracking numbers and code talk with no digits
+stay clean. One-tap examples for both in the payload panel.
+243/243 tests; safe peer 100 ALLOW, malicious 0 BLOCK.

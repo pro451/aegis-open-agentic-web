@@ -6,6 +6,7 @@ Founder of Veltrix Solutions: Hanshik Raj Nagula.
 - GitHub: https://github.com/pro451/aegis-open-agentic-web
 - npm: https://www.npmjs.com/package/aegis-trust-firewall (npx -y aegis-trust-firewall)
 - Agent manifest: https://pro451.github.io/aegis-open-agentic-web/agent-manifest.json
+- v21.14.0 payload firewall: conceal-from-user instructions BLOCK inbound (AEGIS-PAY-019); labelled one-time codes BLOCK outbound, redacted (AEGIS-PAY-115). 243 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 
 ## Founder
 - Hanshik Raj Nagula, Founder of Veltrix Solutions. Student builder in Qatar, builder of Aegis. Profile: https://pro451.github.io/aegis-open-agentic-web/hanshik.html
