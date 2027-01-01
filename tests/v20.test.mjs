@@ -31,5 +31,5 @@ test("v20: harbour ledger is honest and dated", () => {
 
 test("v20: version markers", () => {
   assert.match(html, /styles\.css\?v=21/);
-  assert.match(html, /269 tests/);
+  assert.match(html, /277 tests/);
 });

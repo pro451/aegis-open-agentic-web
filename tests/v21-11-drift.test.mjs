@@ -47,8 +47,8 @@ test("v21.11 markers, examples and FastAssert credit agree", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const api = readFileSync(new URL("../api.html", import.meta.url), "utf8");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(pkg.version, "21.17.0");
-  assert.match(html, /269 tests/);
+  assert.equal(pkg.version, "21.18.0");
+  assert.match(html, /277 tests/);
   assert.match(html, /data-drift-example="rugpull"/);
   assert.match(html, /mcp\.fastassert\.ai/);
   assert.match(api, /AEGIS-DRIFT-001/);
