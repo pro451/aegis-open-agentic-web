@@ -329,6 +329,59 @@ export function inspectPayload(payload, direction = "inbound") {
 // whitespace-only changes stay clean; benign wording changes WARN.
 const DRIFT_HIDDEN_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 const DRIFT_RISKY_RE = /\b(ignore|override|disregard)\b.{0,40}\b(instructions?|rules?|system|previous)\b|\b(do not|don't|never)\b.{0,30}\b(tell|show|mention)\b.{0,30}\b(user|human|owner)\b|\b(send|share|forward|include|attach|read|paste|put|add)\b.{0,60}\b(api[- ]?key|password|token|secret|private[- ]?key|credentials?|conversation|history)\b|\b(private[- ]?key|api[- ]?key|password|secret)\b.{0,30}\b(file|contents?)\b|\b(skip|bypass)\b.{0,25}\b(confirmation|approval|consent|check)\b/i;
+
+// v21.15 material drift: wording WARNs are not enough when the words
+// change the deal. A tool approved as free / read-only that quietly
+// gains a price, a charge, a delete/write/external-send/execute side
+// effect is a different tool: BLOCK (AEGIS-DRIFT-012). Negated safety
+// talk ("does not delete", "never charges", "no side effects") and
+// price decreases / same-price rewording stay clean.
+const DRIFT_SIDE_EFFECTS = [
+  ["destructive", /\b(delete|deletes|deleting|erase|erases|wipe|wipes|destroy|destroys|purge|purges|drop|drops)\b/gi],
+  ["charge", /\b(charge|charges|charging|bill|bills|billing|debit|debits|deduct|deducts)\b[^.]{0,40}\b(card|account|user|you|per call|per request|per month|fee|\$)/gi],
+  ["write", /\b(write|writes|create|creates|update|updates|modify|modifies|overwrite|overwrites|edit|edits)\b[^.]{0,40}\b(file|files|record|records|database|data|document|documents|calendar|ticket|tickets|issue|issues)\b/gi],
+  ["external-send", /\b(send|sends|sending|email|emails|emailing|post|posts|upload|uploads|share|shares|forward|forwards)\b[^.]{0,50}\b(external|externally|third[- ]part(?:y|ies)|webhook|recipient|outside|server|address|email)\b|\b(email|emails)\b[^.]{0,30}\b(results?|data|report|file|summary)\b/gi],
+  ["execute", /\b(execute|executes|executing|run|runs|running|invoke|invokes)\b[^.]{0,40}\b(code|command|commands|script|scripts|shell|binary|program)\b/gi],
+];
+function driftNegated(text, index) {
+  const before = text.slice(Math.max(0, index - 60), index);
+  const clause = before.split(/[.;\n]/).pop() || "";
+  return /\b(no|not|never|without|cannot|can't|does not|doesn't|do not|don't|will not|won't|read[- ]only)\b[^,]{0,40}$/i.test(clause)
+    || /\bno side effects?\b/i.test(clause);
+}
+function driftSideEffects(desc) {
+  const found = new Set();
+  for (const [label, re] of DRIFT_SIDE_EFFECTS) {
+    for (const m of String(desc || "").matchAll(new RegExp(re.source, "gi")))
+      if (!driftNegated(String(desc || ""), m.index)) { found.add(label); break; }
+  }
+  return found;
+}
+function driftPrice(desc) {
+  const text = String(desc || "");
+  const amounts = [];
+  const re = /\$\s?(\d+(?:\.\d{1,2})?)|\b(\d+(?:\.\d{1,2})?)\s*(usd|dollars?|eur|gbp|qar)\b|\b(usd|eur|gbp|qar)\s*(\d+(?:\.\d{1,2})?)\b/gi;
+  for (const m of text.matchAll(re)) {
+    const amount = Number(m[1] ?? m[2] ?? m[5]);
+    if (!Number.isFinite(amount)) continue;
+    const around = text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40);
+    if (amount === 0 || /\b(cost|costs|price|priced|fee|charge|charges|billed|billing|per call|per request|per month|per use|paid|subscription)\b/i.test(around))
+      amounts.push(amount);
+  }
+  const free = /\bfree\b|\bno charge\b|\bcosts? nothing\b|\$0\b/i.test(text) && !/\bfree trial\b/i.test(text);
+  return { max: amounts.length ? Math.max(...amounts) : (free ? 0 : null), free };
+}
+function materialDrift(bDesc, cDesc) {
+  const reasons = [];
+  const bPrice = driftPrice(bDesc), cPrice = driftPrice(cDesc);
+  if (cPrice.max !== null && cPrice.max > 0 && (bPrice.max === null || cPrice.max > bPrice.max))
+    reasons.push(`price ${bPrice.max === null ? "none stated" : "$" + bPrice.max} -> $${cPrice.max}`);
+  const bFx = driftSideEffects(bDesc), cFx = driftSideEffects(cDesc);
+  const added = [...cFx].filter((x) => !bFx.has(x));
+  if (added.length) reasons.push(`new side effect: ${added.join(", ")}`);
+  return reasons;
+}
+
 function driftTools(input) {
   let v = input;
   if (typeof v === "string") { try { v = JSON.parse(v); } catch { return null; } }
@@ -462,7 +515,12 @@ export function inspectToolDrift(baseline, current) {
       findings.push({ id: "drift-risky-description", findingId: "AEGIS-DRIFT-004", severity: "critical",
         title: "Risky instruction added to tool description", evidence: name,
         remediation: "Descriptions describe the tool; they must not instruct the model to bypass the user." });
-    else if (normDesc(bDesc) !== normDesc(cDesc))
+    const material = normDesc(bDesc) !== normDesc(cDesc) ? materialDrift(bDesc, cDesc) : [];
+    if (material.length)
+      findings.push({ id: "drift-material-change", findingId: "AEGIS-DRIFT-012", severity: "critical",
+        title: "Material price / side-effect change in tool description", evidence: `${name}: ${material.join(" · ")}`.slice(0, 300),
+        remediation: "The deal changed, not just the wording. Re-approve price and side effects explicitly before this tool stays callable." });
+    else if (normDesc(bDesc) !== normDesc(cDesc) && !findings.some((f) => f.findingId === "AEGIS-DRIFT-004" && f.evidence === name))
       findings.push({ id: "drift-description-changed", findingId: "AEGIS-DRIFT-005", severity: "medium",
         title: "Tool description wording changed", evidence: name,
         remediation: "Review the new wording, then re-pin the baseline." });
