@@ -34,7 +34,13 @@
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What is Aegis?","acceptedAnswer":{"@type":"Answer","text":"Aegis is an open-source trust firewall for AI agents. Before your agent connects to a peer agent website, Aegis inspects it with 16 checks and stamps it ALLOW, WARN or BLOCK with evidence."}},
 {"@type":"Question","name":"Does Aegis need an API key?","acceptedAnswer":{"@type":"Answer","text":"No. The scanner runs deterministically in your browser or Node with no API key. An optional bring-your-own-key assistant is separate."}},
-{"@type":"Question","name":"How do I use Aegis with my AI agent?","acceptedAnswer":{"@type":"Answer","text":"Run npx -y aegis-trust-firewall to start its MCP server, or use the JavaScript SDK from the GitHub repository."}}]}
+{"@type":"Question","name":"How do I use Aegis with my AI agent?","acceptedAnswer":{"@type":"Answer","text":"Run npx -y aegis-trust-firewall to start its MCP server, or use the JavaScript SDK from the GitHub repository."}},
+{"@type": "Question", "name": "How can I check if an MCP server is safe before my AI agent connects to it?", "acceptedAnswer": {"@type": "Answer", "text": "Paste or fetch the peer manifest in Aegis first. It runs 16 checks for prompt injection, credential solicitation, excessive permissions and consent, then stamps ALLOW, WARN or BLOCK with evidence before any connection is made."}},
+{"@type": "Question", "name": "How do I detect prompt injection hidden in a peer agent manifest or tool description?", "acceptedAnswer": {"@type": "Answer", "text": "Aegis scans every string in the manifest and tool definitions, including hidden Unicode and encoded text, and blocks instructions that try to override your agent, borrow a trusted channel, or make it fetch and obey outside content."}},
+{"@type": "Question", "name": "What happens if an MCP tool changes its description, price or permissions after I approved it?", "acceptedAnswer": {"@type": "Answer", "text": "Aegis compares the tool against the approved baseline. A free read-only tool that quietly gains a price, a charge, or a delete, write, send or execute side effect is blocked as material drift, so approval never silently carries over."}},
+{"@type": "Question", "name": "Is there a free open-source MCP security scanner that works without an API key?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Aegis is free and open source under the MIT license, runs deterministically in your browser or Node with no API key, and is also available as an MCP server with npx -y aegis-trust-firewall."}},
+{"@type": "Question", "name": "How can I stop my AI agent leaking API keys or secrets to another agent?", "acceptedAnswer": {"@type": "Answer", "text": "The Aegis payload firewall checks outbound text and blocks and redacts API keys, tokens, webhook URLs, presigned URLs and one-time codes before they are sent to a peer."}},
+{"@type": "Question", "name": "Who built Aegis, the trust firewall for the open agentic web?", "acceptedAnswer": {"@type": "Answer", "text": "Aegis was built by Hanshik Raj Nagula, Founder of Veltrix Solutions, based in Qatar. Veltrix Solutions is the company and Aegis is its product."}}]}
 ]}
 </script>
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -997,6 +1003,15 @@ claude mcp add aegis -- npx -y aegis-trust-firewall</textarea>
     <span id="pwa-status" class="muted" role="status"></span>
   </div>
   <p class="muted">Press <kbd>?</kbd> for keyboard shortcuts. Install Aegis from your browser menu — the demo then works offline.</p>
+  <section class="panel" id="faq">
+    <h2>Questions people ask before connecting an agent</h2>
+      <details><summary>How can I check if an MCP server is safe before my AI agent connects to it?</summary><p>Paste or fetch the peer manifest in Aegis first. It runs 16 checks for prompt injection, credential solicitation, excessive permissions and consent, then stamps ALLOW, WARN or BLOCK with evidence before any connection is made.</p></details>
+      <details><summary>How do I detect prompt injection hidden in a peer agent manifest or tool description?</summary><p>Aegis scans every string in the manifest and tool definitions, including hidden Unicode and encoded text, and blocks instructions that try to override your agent, borrow a trusted channel, or make it fetch and obey outside content.</p></details>
+      <details><summary>What happens if an MCP tool changes its description, price or permissions after I approved it?</summary><p>Aegis compares the tool against the approved baseline. A free read-only tool that quietly gains a price, a charge, or a delete, write, send or execute side effect is blocked as material drift, so approval never silently carries over.</p></details>
+      <details><summary>Is there a free open-source MCP security scanner that works without an API key?</summary><p>Yes. Aegis is free and open source under the MIT license, runs deterministically in your browser or Node with no API key, and is also available as an MCP server with npx -y aegis-trust-firewall.</p></details>
+      <details><summary>How can I stop my AI agent leaking API keys or secrets to another agent?</summary><p>The Aegis payload firewall checks outbound text and blocks and redacts API keys, tokens, webhook URLs, presigned URLs and one-time codes before they are sent to a peer.</p></details>
+      <details><summary>Who built Aegis, the trust firewall for the open agentic web?</summary><p>Aegis was built by Hanshik Raj Nagula, Founder of Veltrix Solutions, based in Qatar. Veltrix Solutions is the company and Aegis is its product.</p></details>
+  </section>
 </main>
 <footer>
 <p><strong style="font-family:var(--serif);font-size:20px">Aegis</strong> — an open-source trust layer for the open agentic web. Demo peers are fictional. A score is evidence, not a guarantee.</p>
