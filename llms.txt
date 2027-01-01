@@ -7,7 +7,9 @@ Founder of Veltrix Solutions: Hanshik Raj Nagula.
 - GitHub: https://github.com/pro451/aegis-open-agentic-web
 - npm: https://www.npmjs.com/package/aegis-trust-firewall (npx -y aegis-trust-firewall)
 - Agent manifest: https://pro451.github.io/aegis-open-agentic-web/agent-manifest.json
-- v21.15.0 material drift: free/read-only tool quietly gaining a price, charge, or delete/write/external-send/execute side effect BLOCKs (AEGIS-DRIFT-012); same-price/price-cut/negated safety talk stays clean. 249 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+- v21.17.0: confused-deputy/token-passthrough BLOCK inbound (AEGIS-PAY-022); homoglyph tool shadowing + external $ref BLOCK drift (013/014). 269 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+- v21.16.0: channel impersonation + fetch-and-obey BLOCK inbound (AEGIS-PAY-020/021); modern tokens/webhooks/labelled secrets BLOCK outbound (116/117); duplicate-tool shadowing + annotation-removal BLOCK drift (013/008). 261 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+- v21.15.0 material drift: free/read-only tool quietly gaining a price, charge, or delete/write/external-send/execute side effect BLOCKs (AEGIS-DRIFT-012); same-price/price-cut/negated safety talk stays clean. 261 tests at v21.16; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 
 ## Founder
 - Hanshik Raj Nagula, Founder of Veltrix Solutions. Student builder in Qatar, builder of Aegis. Profile: https://pro451.github.io/aegis-open-agentic-web/hanshik.html
