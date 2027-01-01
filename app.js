@@ -1436,3 +1436,20 @@ for (const btn of document.querySelectorAll("[data-drift-example]")) {
     runDrift();
   });
 }
+
+// v21.19 first-time guide: highlight each step in turn, then land on step 1.
+document.querySelector("#btn-guide")?.addEventListener("click", () => {
+  const steps = [...document.querySelectorAll("[data-guide-step]")];
+  const status = document.querySelector("#guide-status");
+  const notes = ["Step 1: pick a demo peer, or paste a real peer URL.",
+    "Step 2: read the score and the ALLOW / WARN / BLOCK stamp.",
+    "Step 3: connect only on ALLOW, with the smallest grant."];
+  steps.forEach((el) => el.classList.remove("guide-active"));
+  steps.forEach((el, i) => setTimeout(() => {
+    steps.forEach((x) => x.classList.remove("guide-active"));
+    el.classList.add("guide-active");
+    if (status) status.textContent = notes[i];
+    if (i === steps.length - 1) setTimeout(() =>
+      document.querySelector("#scan-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 900);
+  }, i * 1100));
+});

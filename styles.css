@@ -1102,3 +1102,30 @@ pre{overflow-x:auto}
    the certificate's first letters; remove it instead of freezing it. */
 @media(prefers-reduced-motion:reduce){.verdict-card .scanbeam{display:none}}
 @media(max-width:760px){.verdict-card .scanbeam{display:none}}
+
+/* v21.19 UX feedback: guide, density, card hierarchy */
+.start-guide{margin:30px 0 4px;border:2px solid var(--ink);background:var(--paper2);padding:20px 22px}
+.start-guide-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.start-guide h2{font:700 clamp(24px,3vw,34px)/1.1 var(--serif);margin:0}
+.guide-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 10px;padding:0}
+.guide-steps li{display:flex;flex-direction:column;gap:7px;border:1.5px solid var(--ink);background:var(--paper);padding:16px;min-height:150px;transition:box-shadow .25s,transform .25s}
+.guide-steps li.guide-active{box-shadow:7px 7px 0 var(--gold);transform:translate(-2px,-2px)}
+.guide-num{font:700 13px var(--mono);color:var(--paper2);background:var(--stamp);width:28px;height:28px;display:grid;place-items:center}
+.guide-steps b{font:700 20px var(--serif)}
+.guide-steps span{color:var(--ink2);font-size:14.5px;line-height:1.45}
+.guide-steps a{margin-top:auto;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.guide-status{margin:6px 0 0;color:var(--ink2);font-size:14.5px}
+.more-proof{margin:14px 0}
+.more-proof summary{cursor:pointer;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:10px 0}
+.panel{margin-top:64px}
+.panel p{line-height:1.65;max-width:58em}
+.peer-grid{align-items:stretch;gap:18px}
+.peer-card{display:flex;flex-direction:column;gap:10px;height:100%;padding:22px}
+.peer-card code{margin-top:auto}
+.verdict-strip{gap:18px}
+.verdict-card{display:flex;flex-direction:column}
+.verdict-card small{margin-top:auto;padding-top:12px}
+.checks{gap:14px 28px}
+.pillars li{padding-top:16px;padding-bottom:16px}
+@media(max-width:760px){.guide-steps{grid-template-columns:1fr}.guide-steps li{min-height:0}.verdict-strip{grid-template-columns:1fr}.panel{margin-top:46px}}
+@media(prefers-reduced-motion:reduce){.guide-steps li{transition:none}}

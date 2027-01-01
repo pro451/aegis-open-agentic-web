@@ -595,3 +595,18 @@ flows is part of the approval. One-tap examples for each.
 277/277 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 Honest limit: heuristic pattern detection, not a guarantee; npm
 still 21.13.0 live, v21.18.0 ready in repo.
+
+## UX feedback fix — v21.19.0 (Jan 1)
+
+A first-time visitor said the demo was hard to start, the page was
+dense, and the cards felt unorganised. Fixed all three: a
+"Start here — 30 seconds" guide in the hero (1 Pick a peer,
+2 Read the stamp, 3 Decide, then connect) with a "Walk me
+through it" button that highlights each step and lands on the
+scan panel; a shorter hero lede and section nav, with proof
+detail and the payload version history collapsed behind
+disclosure instead of filling the page; and aligned,
+equal-height card grids (guide, peer and verdict cards) with
+consistent spacing on desktop and phone. No detector or API
+change. 282/282 tests; safe peer 100 ALLOW, malicious peer
+0 BLOCK. Honest limit: npm still 21.13.0 live, v21.19.0 in repo.

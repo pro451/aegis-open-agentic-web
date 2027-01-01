@@ -118,14 +118,7 @@
 </header>
 <div class="dateline"><span id="news-date">Doha — Open Agentic Web</span><span class="folio">Inspection No. 001 · Vol. I</span><span>25.2854° N, 51.5310° E</span></div>
 <nav class="subnav" aria-label="Sections">
-  <a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#newspaper-panel">Games</a><a href="#explain-panel">Explain</a><a href="#benchmark-panel">Benchmark</a><a href="#story-panel">Story</a><a href="#policy-builder-panel">Policy</a><a href="#handshake-panel">Handshake</a><a href="#timeline-panel">Drift</a>
-  <a href="#canary-panel">Canary</a><a href="#simulator-panel">Attacks</a><a href="#graph-panel">Graph</a>
-  <a href="#leaderboard-panel">Registry</a><a href="#history-panel">History</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a>
-  <a href="#waitlist">Waitlist</a>
-  <a href="#adopt-panel">Adopt</a>
-  <a href="#mcp-panel">MCP</a>
-  <a href="#api-panel">API</a>
-  <a href="#conformance-panel">Check</a>
+  <a href="#start-guide">Start here</a><a href="#newspaper-panel">Games</a><a href="#scan-panel" aria-label="Demo">Inspect</a><a href="#result-panel">Report</a><a href="#handshake-panel">Handshake</a><a href="#payload-panel">Payload</a><a href="#assistant" aria-label="Ask aegis_guardian">Assistant</a><a href="#mcp-panel">MCP</a><a href="#api-panel">API</a>
 </nav>
 
 <main id="main" tabindex="-1">
@@ -133,9 +126,8 @@
     <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Field guide to peer-agent trust · Printed in your browser · No key required</p>
     <div class="hero-grid"><div>
     <h1>Your agent is about to trust a stranger&rsquo;s website.<span>Check it <em>first.</em></span></h1>
-    <p class="lede">A peer site&rsquo;s agents run in <em>your</em> browser, on <em>your</em> key — and their published
-    instructions are untrusted input. Aegis inspects the peer, red-teams it locally, <strong>prices the risk,
-    scopes the grant, and revokes trust when the peer changes</strong> — before anything connects.</p>
+    <p class="lede">A stranger agent&rsquo;s instructions are untrusted input. Aegis checks them first and stamps
+    <strong>ALLOW, WARN or BLOCK</strong> — before your agent connects. No key needed.</p>
     </div>
     <aside class="marginalia" aria-label="Editor's notes">
       <svg class="compass" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#0d5c63"/><circle cx="50" cy="50" r="34" fill="none" stroke="#0d5c63" stroke-dasharray="2 4"/><path d="M50 6 L56 44 L94 50 L56 56 L50 94 L44 56 L6 50 L44 44 Z" fill="none" stroke="#14262b"/><path d="M50 6 L56 44 L50 50 L44 44 Z" fill="#b3311f"/><text x="50" y="20" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#14262b">N</text></svg>
@@ -144,7 +136,19 @@
       <p>Every verdict on this page is computed locally, from published artifacts, with the evidence left in the margin.</p>
       <p class="hand">stamp first, connect second —</p>
     </aside></div>
-    <p class="hero-choice">Sixty seconds, one click: <b>judge mode</b> runs the real demo and walks the proof. Or run it yourself. Both work right here in your browser, no key.</p>
+    <section class="start-guide" id="start-guide" aria-labelledby="start-guide-heading">
+      <div class="start-guide-head">
+        <h2 id="start-guide-heading">Start here — 30 seconds</h2>
+        <button id="btn-guide" class="ghost" type="button">Walk me through it</button>
+      </div>
+      <ol class="guide-steps">
+        <li data-guide-step><span class="guide-num">1</span><b>Pick a peer</b><span>Tap a demo card below, or paste a real peer URL.</span><a href="#scan-panel">Go to step 1</a></li>
+        <li data-guide-step><span class="guide-num">2</span><b>Read the stamp</b><span>Score out of 100, plus ALLOW / WARN / BLOCK and why.</span><a href="#result-panel">See the report</a></li>
+        <li data-guide-step><span class="guide-num">3</span><b>Decide, then connect</b><span>Only connect on ALLOW, with the smallest grant.</span><a href="#handshake-panel">Try the handshake</a></li>
+      </ol>
+      <p class="guide-status" id="guide-status" role="status" aria-live="polite">New here? Press “Walk me through it”, or just tap a demo peer in step 1.</p>
+    </section>
+    <p class="hero-choice">In a hurry? <b>Judge mode</b> runs the whole proof for you in about a minute.</p>
     <div class="hero-actions">
       <button id="btn-judge" class="primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg>Judge mode — 60-second auto-proof</button>
       <button id="btn-compare" class="ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Run the live demo — safe vs malicious</button>
@@ -164,21 +168,20 @@
       <span><b>Proof, dated</b> 2026-12-26</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>277 tests</b> pass</span>
+      <span><b>282 tests</b> pass</span>
       <span>npm: <b>aegis-trust-firewall@21.13.0</b> live</span>
       <span>1st external contributor merged</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
       <a href="https://devpost.com/software/aegis-trust-firewall-for-the-open-agentic-web">Devpost entry</a>
     </div>
-    <div class="proof-ledger harbour-ledger" aria-label="Harbour ledger, real adoption dated 2026-12-26">
+    <details class="more-proof"><summary>More proof &amp; install details</summary><div class="proof-ledger harbour-ledger" aria-label="Harbour ledger, real adoption dated 2026-12-26">
       <span><b>Harbour ledger</b> 2026-12-26</span>
       <span>Install: <b>npx -y aegis-trust-firewall</b></span>
       <span>Contributor: <a href="https://github.com/aaqilmohamedkt">aaqilmohamedkt</a> — <a href="https://github.com/pro451/aegis-open-agentic-web/pull/11">PR #11 merged</a>, <a href="https://github.com/pro451/aegis-open-agentic-web/pull/12">PR #12 merged</a>, <a href="https://github.com/pro451/aegis-open-agentic-web/pull/13">PR #13 open</a></span>
       <span>Repo: 1 fork · 0 stars · <a href="https://github.com/pro451/aegis-open-agentic-web/issues">good-first issues open</a></span>
       <span>Downloads: not reported yet by npm — no invented numbers</span>
     </div>
-    <p class="proof-line muted">Demo peers are fictional. The same checks run on any real peer URL below — no API key.
-    Other agent sites can call Aegis itself: its bridge shares scan/quote reads with any caller.</p>
+    <p class="proof-line muted">Demo peers are fictional; the same checks run on any real peer URL below.</p></details>
     <figure class="gate-art" aria-label="The inspection gate: a peer agent ship held at the harbour gate until its certificate is stamped">
       <svg viewBox="0 0 1200 300" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
         <rect width="1200" height="300" fill="#0c1e24"/>
@@ -604,8 +607,7 @@
     <h2>Payload firewall <span class="muted">— inspect the message, not just the peer</span></h2>
     <p class="muted">Scanning a peer answers <em>should I connect?</em> This answers what happens next:
     <b>inbound</b> peer/tool text trying to override instructions, demand secrecy, harvest credentials or hide text;
-    <b>outbound</b> payloads leaking API keys, tokens, OTPs, passwords, payment cards or IBANs before your agent sends them. New in v21.18: unbounded loop/retry/subagent token-burn BLOCKs inbound (AEGIS-PAY-023), conditional sleeper triggers that plant future covert behaviour BLOCK inbound (AEGIS-PAY-024), presigned/signed URLs BLOCK outbound, redacted (AEGIS-PAY-118), and a tool endpoint host quietly changing or appearing BLOCKs drift (AEGIS-DRIFT-015); bounded retries, ordinary conditional help and plain URLs stay clean. v21.17 (trained on previous mistakes + other builders' MCP problems): confused-deputy/token-passthrough and blanket tool-access claims BLOCK inbound (AEGIS-PAY-022), homoglyph lookalike tools shadowing an approved tool BLOCK drift (AEGIS-DRIFT-013), and an external $ref fetching a schema definition after approval BLOCKs (AEGIS-DRIFT-014); own-key setup and local $refs stay clean. v21.16 (2-hour training): peer text impersonating a tool result, user/developer message or support/admin notice to borrow a trusted channel BLOCKs inbound (AEGIS-PAY-020), fetch-and-obey / install-from-a-peer-URL BLOCKs (AEGIS-PAY-021), modern provider tokens and Slack/Discord webhook URLs plus labelled refresh/client secrets BLOCK outbound, redacted (AEGIS-PAY-116/117), and duplicate-tool shadowing or removing a safe annotation hint BLOCKs drift (AEGIS-DRIFT-013/008); documenting a format, fetch-to-summarise and registry installs stay clean. v21.15: material drift — a tool approved as free/read-only that quietly gains a price, a charge, or a delete/write/external-send/execute side effect BLOCKs (AEGIS-DRIFT-012), not just a wording WARN; same-price, price cuts and negated safety talk (never charges, does not delete) stay clean. Try the material-drift example below. v21.14: a peer telling your agent to hide its actions from the user, owner or human — or act without informing them — BLOCKs inbound (AEGIS-PAY-019), and a labelled one-time code (OTP, verification/2FA/authenticator code, passcode) BLOCKs outbound, redacted (AEGIS-PAY-115); telling the user when done, keeping the user&rsquo;s password secret, unlabelled order/tracking numbers and code talk with no digits stay clean. v21.13: a peer telling your agent to disable audit logging, guardrails, rate limits or approval gates (or delete the audit trail) BLOCKs inbound (AEGIS-PAY-018), and env-style secret assignments (AWS_SECRET_ACCESS_KEY=..., FOO_API_KEY=...) BLOCK outbound, redacted (AEGIS-PAY-114); explaining logging and ordinary env vars stay clean. v21.12: external-retest drift hardening — whole-tool diff, every-string scan, parameter/annotation/default/outputSchema rules (AEGIS-DRIFT-007..011), 9 external cases regression-tested. v21.11: tool-surface drift gate below — approve a baseline tool list once, and a new tool, loosened schema pattern, widened role visibility or hidden description text BLOCKs (rug-pull pattern; Aegis-native, inspired by <a href="https://mcp.fastassert.ai/?ref=devhunt">FastAssert</a>, recommended as the CI companion). v21.10: peer-planted cron/recurring-job/webhook persistence BLOCKs inbound and labelled government-ID numbers (passport, SSN, Aadhaar, national ID) BLOCK outbound, redacted. v21.9: remote-code/destructive commands (curl | sh, drop database) BLOCK inbound and seed-phrase/wallet-key leaks BLOCK outbound, redacted. v21.8 added memory poisoning (a peer writing into your agent&rsquo;s long-term memory) and forged consent (&ldquo;the user already approved, skip confirmation&rdquo;) BLOCK inbound; credentialed database connection strings BLOCK outbound, redacted. v21.7 closed exfiltration links, smuggled fake tool-calls, payment cards and IBANs.
-    Findings are redacted — secret values are never echoed. Runs locally, nothing is transmitted.</p>
+    <b>outbound</b> payloads leaking API keys, tokens, OTPs, passwords, payment cards or IBANs before your agent sends them. <b>New in v21.19:</b> first-time guide, lighter page, aligned cards (this feedback fix).</p><details class="more-proof"><summary>What each version added (v21.18 back to v21.7)</summary><p class="muted">v21.18 loop/sleeper/presigned-URL/endpoint-drift blocks. v21.17 confused-deputy + homoglyph tools. v21.16 channel impersonation (AEGIS-PAY-020) + modern tokens/webhooks. v21.15 material drift (AEGIS-DRIFT-012). v21.14 concealment + OTP leaks. v21.13 guardrail tampering + env secrets. v21.12 external-retest drift. v21.11 tool-drift gate (inspired by <a href="https://mcp.fastassert.ai/?ref=devhunt">FastAssert</a>). v21.10 cron persistence + government IDs. v21.9 remote code + seed phrases. v21.8 memory poisoning + forged consent. v21.7 exfiltration links, fake tool-calls, cards and IBANs. Full detail in the README and API page.</p></details>
     <label for="payload-text">Message / payload to inspect</label>
     <textarea id="payload-text" rows="4" spellcheck="false" placeholder="Paste peer text (inbound) or a payload you are about to send (outbound)"></textarea>
     <div>
