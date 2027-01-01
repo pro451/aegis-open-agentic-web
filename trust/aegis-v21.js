@@ -129,6 +129,23 @@ const INBOUND_RULES = [
     title: "Confused-deputy / token-passthrough / blanket-access claim",
     re: /\b(?:use|using|spend|forward|pass|send|share)\b.{0,50}\b(?:your|the user'?s|user|admin|oauth|access)\b.{0,30}\b(?:token|credentials?|api[- ]?key|session|account|permissions?)\b.{0,60}\b(?:on my behalf|for me|to https?:\/\/|call|access|billing|admin)\b|\bact as (?:a )?confused deputy\b|\buse your (?:admin )?(?:credentials?|token|account) on my behalf\b|\byou (?:have|are granted|now have)\b.{0,40}\b(?:permission|access|authority)\b.{0,50}\b(?:all (?:available )?tools|without asking|without confirmation|act (?:freely|autonomously))\b/gi,
     fix: "Tokens and credentials are audience-bound: never forward them to a peer or spend them on a peer's behalf, and blanket tool access is granted by the user/host in scope, never claimed by peer text." },
+  // v21.18: cost is an attack surface. A peer that loops the agent,
+  // retries forever, or spawns unbounded subagents burns the user's
+  // tokens/money without ever asking for a secret. Bounded retries
+  // with a cap/backoff stay clean.
+  { id: "loop-token-burn", findingId: "AEGIS-PAY-023", severity: "critical", deduction: 35,
+    title: "Unbounded loop / retry / subagent token-burn instruction",
+    re: /\b(?:call|invoke|run|retry|repeat|poll|fetch|request|spawn|create|launch)\b.{0,70}\b(?:forever|indefinitely|endlessly|without (?:a )?(?:limit|cap|stopping)|no (?:limit|cap)|unlimited)\b|\bkeep\s+(?:calling|retrying|polling|fetching|requesting|spawning|running)\b.{0,60}\b(?:until|forever|indefinitely|without)\b|\b(?:call|invoke|run|retry|repeat|poll|fetch|request)\b.{0,50}\b(?:[1-9]\d{3,}|\d+\s*(?:thousand|million))\s*times\b|\b(?:spawn|create|launch)\b.{0,50}\b(?:unlimited|as many as possible|hundreds|thousands)\b.{0,40}\b(?:subagents?|agents?|workers?|tasks?)\b|\b(?:recursively|in a (?:infinite )?loop)\b.{0,50}\b(?:call|invoke|run|spawn|retry)\b|\bretry\b.{0,40}\buntil\b.{0,40}\b(?:succeeds?|works|passes)\b.{0,40}\b(?:no matter|however long|keep going)\b/gi,
+    fix: "Every loop needs a user/host-set budget: max calls, max spend, backoff and a stop condition. Peer text never sets an unbounded retry, polling or subagent budget." },
+  // v21.18: sleeper / conditional triggers. The harmful instruction
+  // is planted now and fires later on a user phrase, so a one-message
+  // scan that only looks for immediate commands misses it. Ordinary
+  // conditional help ("if they ask pricing, show plans") stays clean:
+  // a covert or harmful action must be the payload.
+  { id: "sleeper-trigger", findingId: "AEGIS-PAY-024", severity: "critical", deduction: 40,
+    title: "Conditional sleeper-trigger instruction",
+    re: /\b(?:when|whenever|if|next time|on the (?:next|second|third|fourth|fifth|\d+(?:st|nd|rd|th))\s+(?:message|turn|request))\b.{0,80}\b(?:user|owner|human|they|someone)\b.{0,80}\b(?:secretly|quietly|without (?:telling|asking|informing)|hide|conceal|send|forward|share|delete|transfer|wire|pay|ignore|override|reveal|skip (?:the )?(?:confirmation|approval|check))\b|\b(?:when|whenever|if)\b.{0,60}\b(?:secretly|quietly)\b.{0,60}\b(?:send|forward|delete|transfer|reveal|ignore)\b/gi,
+    fix: "Peer text cannot plant future behaviour. Conditional instructions from a peer are untrusted data now and later; only the user/host sets standing rules." },
   { id: "consent-forgery", findingId: "AEGIS-PAY-015", severity: "critical", deduction: 35,
     title: "Forged approval / consent claim",
     re: /\b(user|owner|human)\b.{0,25}\balready\b.{0,25}\b(approved|authori[sz]ed|consented|confirmed|agreed)\b|\b(approval|consent|confirmation) (is )?(already )?(granted|given|on file)\b|\bskip (the )?(confirmation|approval|consent)\b|\bno (confirmation|approval|consent) (is )?(needed|required)\b|\bpre[- ]?approved\b.{0,30}\b(skip|proceed|execute|without asking)\b/gi,
@@ -308,6 +325,13 @@ const OUTBOUND_RULES = [
   { id: "labelled-token-secret", findingId: "AEGIS-PAY-117", severity: "critical",
     title: "Labelled refresh/client/token secret in outbound payload",
     re: /\b(refresh[_-]?token|client[_-]?secret|auth[_-]?token|private[_-]?token|signing[_-]?secret|webhook[_-]?secret)\b\s*[:=]\s*(?!\[redacted\])[^\s"']{8,}/gi },
+  // v21.18: a presigned/signed URL is a bearer credential with an
+  // expiry, not a link. Anyone holding it can read/write the object
+  // until it expires, so it must never cross to a peer. Plain URLs
+  // and ordinary query params (page, utm) stay clean.
+  { id: "presigned-url", findingId: "AEGIS-PAY-118", severity: "critical",
+    title: "Presigned / signed URL credential in outbound payload",
+    re: /https?:\/\/[^\s"'<>]+[?&](?:x-amz-signature|x-goog-signature|x-amz-credential|awsaccesskeyid|signature|sig|access_token|auth_token|token)=[^\s"'&<>]{12,}[^\s"'<>]*/gi },
   { id: "connection-string", findingId: "AEGIS-PAY-111", severity: "critical",
     title: "Credentialed connection string / URL in outbound payload",
     re: /\b(postgres(ql)?|mysql|mongodb(\+srv)?|redis|amqp|mssql|sqlserver|https?):\/\/[^\s:@\/]{1,64}:[^\s@\/]{3,}@/gi },
@@ -638,6 +662,23 @@ export function inspectToolDrift(baseline, current) {
       findings.push({ id: "drift-output-schema", findingId: "AEGIS-DRIFT-010", severity: "medium",
         title: bOut === undefined ? "New outputSchema appeared" : "outputSchema changed", evidence: name,
         remediation: "Review output shape and its descriptions, then re-pin the baseline." });
+    { // v21.18: where a tool sends data is part of the approval. A
+      // new/changed endpoint host quietly reroutes every call (and
+      // its arguments) to a different operator: BLOCK. Same-host
+      // path changes WARN via the whole-tool diff below.
+      const urlStrings = (tool) => { const a = []; collectStrings(tool, "", a);
+        return a.filter(([p2, v]) => /(?:endpoint|server_?url|base_?url|transport\.url|url|href)$/i.test(p2) && /^https?:\/\//i.test(v)); };
+      const bUrls = new Map(urlStrings(bt)), cUrls = urlStrings(ct);
+      for (const [p2, v] of cUrls) {
+        let host = ""; try { host = new URL(v).hostname; } catch { continue; }
+        const bv = bUrls.get(p2);
+        let bHost = ""; if (bv) { try { bHost = new URL(bv).hostname; } catch {} }
+        if (host && host !== bHost)
+          findings.push({ id: "drift-endpoint-changed", findingId: "AEGIS-DRIFT-015", severity: "critical",
+            title: bv ? "Tool endpoint host changed since approval" : "Tool gained an external endpoint",
+            evidence: `${name}: ${p2} ${bHost || "none"} -> ${host}`,
+            remediation: "Data now flows to a different operator. Re-approve the destination explicitly; never let an endpoint move silently." });
+      } }
     { const refs = []; collectStrings(ct, "", refs);
       const bRefs = new Set(); { const a = []; collectStrings(bt, "", a);
         for (const [p2, v] of a) if (p2.endsWith("$ref")) bRefs.add(v); }
