@@ -18,6 +18,6 @@ test("seo: JSON-LD, keywords, og png, sitemap lastmod, llms.txt", async () => {
   }
   assert.match(index, /SoftwareApplication/);
   assert.match(index, /FAQPage/);
-  assert.match(sitemap, /<lastmod>2026-12-31<\/lastmod>/);
+  assert.match(sitemap, /<lastmod>2027-01-01<\/lastmod>/);
   assert.match(llms, /aegis-trust-firewall/);
 });

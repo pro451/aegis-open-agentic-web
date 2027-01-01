@@ -531,3 +531,16 @@ security code, passcode) now BLOCKs and is redacted (AEGIS-PAY-115);
 unlabelled order and tracking numbers and code talk with no digits
 stay clean. One-tap examples for both in the payload panel.
 243/243 tests; safe peer 100 ALLOW, malicious 0 BLOCK.
+
+## Upgrade — v21.15.0 (Jan 1)
+
+Material drift gate, answering a real tester point: schema and
+description drift should catch advertised price and side-effect
+changes, not only new tools. A tool approved as free and read-only
+that quietly gains a price (or a higher price), a charge, or a
+delete/write/external-send/execute side effect in its description
+now BLOCKs (AEGIS-DRIFT-012) instead of a benign-wording WARN.
+Same price, price cuts, negated safety talk (never charges, does
+not delete) and benign rewording stay clean or WARN. One-tap
+material-drift example in the drift panel.
+249/249 tests; safe peer 100 ALLOW, malicious 0 BLOCK.
