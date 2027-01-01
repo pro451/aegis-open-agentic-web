@@ -34,13 +34,13 @@ test("v21.15 markers and one-tap material example agree, npm wording stays hones
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const api = readFileSync(new URL("../api.html", import.meta.url), "utf8");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(pkg.version, "21.17.0");
-  assert.match(html, /269 tests/);
+  assert.equal(pkg.version, "21.18.0");
+  assert.match(html, /277 tests/);
   assert.match(html, /data-drift-example="material"/);
   assert.match(html, /AEGIS-DRIFT-012/);
   assert.match(html, /aegis-trust-firewall@21\.13\.0<\/b> live/);
-  assert.doesNotMatch(html, /aegis-trust-firewall@21\.17\.0/);
-  assert.match(api, /21\.17\.0/);
+  assert.doesNotMatch(html, /aegis-trust-firewall@21\.18\.0/);
+  assert.match(api, /21\.18\.0/);
   assert.match(api, /AEGIS-DRIFT-012/);
 });
 test("safe peer 100 ALLOW and malicious peer 0 BLOCK still pinned", async () => {

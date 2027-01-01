@@ -48,8 +48,8 @@ test("v21.14 markers and one-tap examples agree, npm wording stays honest", () =
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const api = readFileSync(new URL("../api.html", import.meta.url), "utf8");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(pkg.version, "21.17.0");
-  assert.match(html, /269 tests/);
+  assert.equal(pkg.version, "21.18.0");
+  assert.match(html, /277 tests/);
   assert.match(html, /data-payload-example="conceal"/);
   assert.match(html, /data-payload-example="otp"/);
   assert.match(html, /aegis-trust-firewall@21\.13\.0<\/b> live/);
