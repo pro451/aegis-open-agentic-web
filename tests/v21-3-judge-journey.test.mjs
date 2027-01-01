@@ -39,5 +39,5 @@ test("v21.3 a11y + stale copy: assistant input labelled, version copy current", 
   const html = read("index.html");
   assert.match(html, /v21\.13\.0 live on npm/);
   assert.doesNotMatch(html, /v21\.1 ready/);
-  assert.match(html, /243 tests/);
+  assert.match(html, /249 tests/);
 });
