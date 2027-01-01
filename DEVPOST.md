@@ -578,3 +578,20 @@ examples/tests (runtime-built, so secret scanners stay quiet —
 the same trap that bit TeleVault), and a consistency test now
 fails if any version/test-count surface goes stale.
 269/269 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+
+## Upgrade — v21.18.0 (Jan 1)
+
+Cost, time and destination attacks closed. Inbound: unbounded
+loop/retry/polling and unlimited-subagent instructions that burn
+the user's tokens BLOCK (AEGIS-PAY-023), and conditional sleeper
+triggers — plant now, fire later on a user phrase to secretly
+send/delete/transfer — BLOCK (AEGIS-PAY-024); bounded retries with
+a cap/backoff and ordinary conditional help stay clean. Outbound:
+presigned/signed URLs, which are bearer credentials until expiry,
+BLOCK and are redacted (AEGIS-PAY-118); plain URLs stay clean.
+Drift: a tool endpoint host quietly changing, or an external
+endpoint appearing, BLOCKs (AEGIS-DRIFT-015) because where data
+flows is part of the approval. One-tap examples for each.
+277/277 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+Honest limit: heuristic pattern detection, not a guarantee; npm
+still 21.13.0 live, v21.18.0 ready in repo.

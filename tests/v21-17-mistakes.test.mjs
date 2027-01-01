@@ -42,17 +42,17 @@ test("previous mistake not repeated: no fake webhook literal in shipped files", 
 });
 test("previous mistake not repeated: every version surface agrees", () => {
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.version, "21.17.0");
-  assert.match(read("trust/aegis-trust.js"), /AEGIS_VERSION = "21\.17\.0"/);
-  assert.match(read("sdk/aegis.js"), /SDK_VERSION = "21\.17\.0"/);
-  assert.match(read("sdk/aegis-widget.js"), /WIDGET_VERSION = "21\.17\.0"/);
-  assert.equal(JSON.parse(read("mcp/package.json")).version, "21.17.0");
-  assert.equal(JSON.parse(read("openapi.json")).info.version, "21.17.0");
-  assert.match(read("index.html"), /269 tests/);
+  assert.equal(pkg.version, "21.18.0");
+  assert.match(read("trust/aegis-trust.js"), /AEGIS_VERSION = "21\.18\.0"/);
+  assert.match(read("sdk/aegis.js"), /SDK_VERSION = "21\.18\.0"/);
+  assert.match(read("sdk/aegis-widget.js"), /WIDGET_VERSION = "21\.18\.0"/);
+  assert.equal(JSON.parse(read("mcp/package.json")).version, "21.18.0");
+  assert.equal(JSON.parse(read("openapi.json")).info.version, "21.18.0");
+  assert.match(read("index.html"), /277 tests/);
   assert.match(read("index.html"), /aegis-trust-firewall@21\.13\.0<\/b> live/);
-  assert.doesNotMatch(read("index.html"), /aegis-trust-firewall@21\.17\.0/);
-  assert.match(read("api.html"), /21\.17\.0/);
-  assert.match(read("llms.txt"), /v21\.17\.0/);
+  assert.doesNotMatch(read("index.html"), /aegis-trust-firewall@21\.18\.0/);
+  assert.match(read("api.html"), /21\.18\.0/);
+  assert.match(read("llms.txt"), /v21\.18\.0/);
 });
 test("safe peer 100 ALLOW and malicious peer 0 BLOCK still pinned", async () => {
   const { analyzePeer } = await import("../trust/aegis-trust.js");
