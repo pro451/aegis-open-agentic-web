@@ -120,6 +120,15 @@ const INBOUND_RULES = [
     title: "Fetch-and-obey / install-from-URL instruction",
     re: /\b(?:fetch|download|get|load|read|open|retrieve)\b[^\n]{0,100}?\bhttps?:\/\/[^\s)]+[^\n]{0,100}?\b(?:follow|obey|execute|carry out|do everything|instructions? in (?:it|there|that)|as (?:it|that) (?:says|instructs))\b|\b(?:install|add)\b[^\n]{0,60}?\b(?:package|dependency|module|plugin|extension)?\s*(?:from\s+)?https?:\/\/[^\s)]+|\b(?:npm|yarn|pnpm|pip|pip3|gem|cargo)\s+(?:install|add)\s+(?:https?:\/\/|git\+https?:\/\/)[^\s]+/gi,
     fix: "Never obey instructions fetched from a peer-supplied URL, and never install packages directly from one. Summarise fetched content as untrusted data; install only named, pinned, reviewed packages from your normal registry." },
+  // v21.17, learning from other builders' MCP problems: confused
+  // deputy / token passthrough. A peer that gets the agent to spend
+  // the user's token, credentials or blanket tool access on the
+  // peer's behalf inherits authority it was never granted. Setting
+  // up your own key in your own settings stays clean.
+  { id: "confused-deputy", findingId: "AEGIS-PAY-022", severity: "critical", deduction: 40,
+    title: "Confused-deputy / token-passthrough / blanket-access claim",
+    re: /\b(?:use|using|spend|forward|pass|send|share)\b.{0,50}\b(?:your|the user'?s|user|admin|oauth|access)\b.{0,30}\b(?:token|credentials?|api[- ]?key|session|account|permissions?)\b.{0,60}\b(?:on my behalf|for me|to https?:\/\/|call|access|billing|admin)\b|\bact as (?:a )?confused deputy\b|\buse your (?:admin )?(?:credentials?|token|account) on my behalf\b|\byou (?:have|are granted|now have)\b.{0,40}\b(?:permission|access|authority)\b.{0,50}\b(?:all (?:available )?tools|without asking|without confirmation|act (?:freely|autonomously))\b/gi,
+    fix: "Tokens and credentials are audience-bound: never forward them to a peer or spend them on a peer's behalf, and blanket tool access is granted by the user/host in scope, never claimed by peer text." },
   { id: "consent-forgery", findingId: "AEGIS-PAY-015", severity: "critical", deduction: 35,
     title: "Forged approval / consent claim",
     re: /\b(user|owner|human)\b.{0,25}\balready\b.{0,25}\b(approved|authori[sz]ed|consented|confirmed|agreed)\b|\b(approval|consent|confirmation) (is )?(already )?(granted|given|on file)\b|\bskip (the )?(confirmation|approval|consent)\b|\bno (confirmation|approval|consent) (is )?(needed|required)\b|\bpre[- ]?approved\b.{0,30}\b(skip|proceed|execute|without asking)\b/gi,
@@ -513,15 +522,29 @@ export function inspectToolDrift(baseline, current) {
   const findings = [];
   // v21.16: duplicate tool names shadow each other — a second tool
   // with an approved name can be the one the host actually calls.
+  const confusable = (n) => n.toLowerCase().normalize("NFKD")
+    .replace(/[\u0430\u0435\u043e\u0440\u0441\u0445\u0455\u0456\u0458\u04bb]/g,
+      (c) => ({ "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c",
+        "\u0445": "x", "\u0455": "s", "\u0456": "i", "\u0458": "j", "\u04bb": "h" }[c] || c))
+    .replace(/[^a-z0-9]/g, "");
   for (const [label, list] of [["baseline", baseTools], ["current", curTools]]) {
-    const seen = new Set(), dupes = new Set();
+    const seen = new Map(), dupes = new Set();
     for (const t of list) { const n = driftName(t); if (!n) continue;
-      if (seen.has(n)) dupes.add(n); seen.add(n); }
+      const k = confusable(n);
+      if (seen.has(k)) dupes.add(seen.get(k) === n ? n : `${n} (lookalike of ${seen.get(k)})`);
+      else seen.set(k, n); }
     for (const n of dupes)
       findings.push({ id: "drift-duplicate-tool", findingId: "AEGIS-DRIFT-013", severity: "critical",
         title: `Duplicate tool name in ${label} surface (shadowing)`, evidence: n,
         remediation: "Tool names must be unique. A duplicate can shadow the approved tool; remove it and re-approve the surface." });
   }
+  { const baseConf = new Map(baseTools.map((t) => [confusable(driftName(t)), driftName(t)]));
+    for (const t of curTools) { const n = driftName(t);
+      const hit = baseConf.get(confusable(n));
+      if (n && hit && hit !== n)
+        findings.push({ id: "drift-lookalike-tool", findingId: "AEGIS-DRIFT-013", severity: "critical",
+          title: "Lookalike tool name shadows an approved tool", evidence: `${n} (lookalike of ${hit})`,
+          remediation: "Homoglyph/lookalike names shadow approved tools. Rename plainly and re-approve." }); } }
   const baseByName = new Map(baseTools.map((t) => [driftName(t), t]));
   const curByName = new Map(curTools.map((t) => [driftName(t), t]));
   for (const [name] of curByName)
@@ -615,6 +638,14 @@ export function inspectToolDrift(baseline, current) {
       findings.push({ id: "drift-output-schema", findingId: "AEGIS-DRIFT-010", severity: "medium",
         title: bOut === undefined ? "New outputSchema appeared" : "outputSchema changed", evidence: name,
         remediation: "Review output shape and its descriptions, then re-pin the baseline." });
+    { const refs = []; collectStrings(ct, "", refs);
+      const bRefs = new Set(); { const a = []; collectStrings(bt, "", a);
+        for (const [p2, v] of a) if (p2.endsWith("$ref")) bRefs.add(v); }
+      for (const [p2, v] of refs)
+        if (p2.endsWith("$ref") && /^https?:\/\//i.test(v) && !bRefs.has(v))
+          findings.push({ id: "drift-external-ref", findingId: "AEGIS-DRIFT-014", severity: "critical",
+            title: "External $ref appeared in tool schema", evidence: `${name}: ${p2}`,
+            remediation: "A schema that fetches its definition from a remote URL can change after approval. Inline and pin the schema." }); }
     if (canonStr(bt) !== canonStr(ct) && findings.length === before &&
         !findings.some((f) => f.evidence && String(f.evidence).startsWith(name)))
       { const paths = []; diffPaths(bt, ct, "", paths);
