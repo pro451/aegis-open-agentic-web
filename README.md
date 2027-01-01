@@ -259,9 +259,17 @@ Aegis is a conforming agentic website, not just a scanner page:
   `verify_attestation`. No bridge writes, ever. A bridge `scan_peer` fetches the scan
   target's two public files (GET, credentials omitted, https, caps); the caller's
   consent card runs before the Aegis network starts.
-- Aegis calls **no partner network** yet: arbitrary-URL peer *execution* is impossible
-  by design (static declaration + consent), and adding a named partner requires
-  verifying it with `check_partner.mjs` first. Arbitrary-URL *inspection* is the
+- **Linked partner: Deadline Desk** (added 2027-01-01 for the Connections Map).
+  Aegis declares exactly one partner network,
+  `https://deadline-desk-agent.pages.dev/deadline_desk` (origin in
+  `allowed_peers`, `peer_policy` stays `closed`, `link_labels` names it on the
+  consent card). Flow is Aegis-first: `aegis_guardian` scans Deadline Desk with
+  `website_scan_peer` and shows the verdict before any call — live scan
+  2027-01-01 scored **76/100 WARN** (its shortlist write tools; no injection,
+  hidden text, credential ask or retention claim) — then the runtime consent
+  card asks the visitor, and only then a read-only request under 140 characters
+  with no personal data is sent. No shortlist writes, ever. Arbitrary-URL peer
+  *execution* stays impossible by design; arbitrary-URL *inspection* is the
   differentiator. Harbor Library is same-origin and fully callable as a demo.
 
 Network URL: `https://pro451.github.io/aegis-open-agentic-web/aegis` once deployed

@@ -44,7 +44,12 @@ test("agentified: network passes runtime validation, grounding rules intact", as
   assert.ok(front.instructions.includes("Never ask for passwords or payment card details."));
   assert.ok(front.instructions.includes("cannot guarantee"));
   assert.equal(loaded.manifest.peer_policy.mode, "closed");
-  assert.deepEqual(loaded.manifest.allowed_peers, []);
+  assert.deepEqual(loaded.manifest.allowed_peers, ["https://deadline-desk-agent.pages.dev"]);
+  assert.equal(loaded.config.link_labels["https://deadline-desk-agent.pages.dev/deadline_desk"], "Deadline Desk");
+  assert.ok(front.tools.includes("https://deadline-desk-agent.pages.dev/deadline_desk"));
+  assert.ok(front.instructions.includes("scan it first with website_scan_peer"));
+  assert.ok(front.instructions.includes("under 140 characters"));
+  assert.ok(front.instructions.includes("no personal data"));
   assert.deepEqual(loaded.config.metadata.sample_queries, loaded.manifest.networks[0].sample_queries);
 });
 

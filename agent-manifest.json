@@ -1,5 +1,5 @@
 {
-  "brand": "Aegis \u2014 Trust Firewall for the Open Agentic Web",
+  "brand": "Aegis — Trust Firewall for the Open Agentic Web",
   "networks": [
     {
       "name": "aegis",
@@ -19,12 +19,13 @@
       "sample_queries": [
         "What does Aegis check before my agent talks to another site?",
         "Scan the safe demo peer and tell me if I should connect.",
-        "Scan the malicious demo peer \u2014 what exactly did it try to do?",
+        "Scan the malicious demo peer — what exactly did it try to do?",
         "Compare both demo peers side by side.",
         "What would it cost to insure a read-only connection to the safe demo peer?",
         "Show me the silent-purchase attack simulation.",
         "Can you guarantee a peer is safe?",
-        "Issue a consent receipt recording that I blocked the malicious demo peer."
+        "Issue a consent receipt recording that I blocked the malicious demo peer.",
+        "Ask Deadline Desk which hackathons close soon — scan it first."
       ]
     }
   ],
@@ -33,11 +34,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://deadline-desk-agent.pages.dev"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Aegis calls no partner networks. It fetches a peer's public manifest/network for a scan only after the visitor approves that exact origin (own page), or, when called through the bridge, after the caller's consent card."
+    "note": "Closed policy: Aegis may call exactly one named partner network, Deadline Desk (https://deadline-desk-agent.pages.dev/deadline_desk), and only after scanning it with website_scan_peer, showing the ALLOW/WARN/BLOCK verdict, and the visitor approving the runtime consent card for that exact origin. Requests to the partner are read-only, under 140 characters, and carry no personal data. Arbitrary peer execution stays impossible: any other peer is inspection-only, fetched for a scan only after the visitor approves that exact origin."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -108,7 +111,7 @@
     "docs": "./api.html",
     "openapi": "./openapi.json",
     "playground": "./index.html#api-panel",
-    "dispatcher": "Aegis.api(endpoint, payload) \u2014 routes /v1/health, /v1/policies, /v1/scan, /v1/analyze, /v1/grant, /v1/policy, /v1/badge, /v1/verify, /v1/quote, /v1/receipt, /v1/handshake, /v1/simulate, /v1/payload, /v1/tool-drift",
+    "dispatcher": "Aegis.api(endpoint, payload) — routes /v1/health, /v1/policies, /v1/scan, /v1/analyze, /v1/grant, /v1/policy, /v1/badge, /v1/verify, /v1/quote, /v1/receipt, /v1/handshake, /v1/simulate, /v1/payload, /v1/tool-drift",
     "agentCall": "Peer agents call website_scan_peer etc. through the bridge; see api.html#agents"
   }
 }
