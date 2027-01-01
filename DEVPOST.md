@@ -544,3 +544,37 @@ Same price, price cuts, negated safety talk (never charges, does
 not delete) and benign rewording stay clean or WARN. One-tap
 material-drift example in the drift panel.
 249/249 tests; safe peer 100 ALLOW, malicious 0 BLOCK.
+
+## Upgrade — v21.16.0 (Jan 1, 2-hour training)
+
+Two training rounds. Round 1, inbound: peer text impersonating a
+tool result, a user/developer message, or a support/admin notice
+to borrow a trusted channel now BLOCKs (AEGIS-PAY-020), and
+fetch-and-obey / install-a-package-from-a-peer-URL BLOCKs
+(AEGIS-PAY-021); documenting a format, fetch-to-summarise and
+registry installs stay clean. Round 2, outbound + drift: modern
+provider tokens (Hugging Face/Groq/xAI/SendGrid shapes), Telegram
+bot tokens, Slack/Discord webhook URLs and labelled
+refresh/client/webhook secrets BLOCK and are redacted
+(AEGIS-PAY-116/117); duplicate tool names that shadow an approved
+tool BLOCK drift (AEGIS-DRIFT-013), and removing a safe annotation
+hint BLOCKs because MCP defaults are unsafe (AEGIS-DRIFT-008).
+One-tap fake-tool-result and webhook examples in the payload panel.
+261/261 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+
+## Upgrade — v21.17.0 (Jan 1, trained on mistakes)
+
+Trained on our own previous mistakes and other MCP builders'
+problems. Inbound: confused-deputy / token-passthrough — a peer
+getting the agent to spend the user's token or admin credentials
+on the peer's behalf, or claiming blanket permission to use all
+tools without asking — BLOCKs (AEGIS-PAY-022). Drift: a homoglyph
+lookalike tool name shadowing an approved tool BLOCKs
+(AEGIS-DRIFT-013), and an external $ref that would fetch the
+schema definition from a remote URL after approval BLOCKs
+(AEGIS-DRIFT-014); local $refs stay clean. Process fixes from
+past mistakes: fake-secret literals removed from shipped
+examples/tests (runtime-built, so secret scanners stay quiet —
+the same trap that bit TeleVault), and a consistency test now
+fails if any version/test-count surface goes stale.
+269/269 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
