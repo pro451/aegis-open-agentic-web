@@ -610,3 +610,19 @@ equal-height card grids (guide, peer and verdict cards) with
 consistent spacing on desktop and phone. No detector or API
 change. 282/282 tests; safe peer 100 ALLOW, malicious peer
 0 BLOCK. Honest limit: npm still 21.13.0 live, v21.19.0 in repo.
+
+## Access, network and money destinations — v21.20.0 (Jan 2)
+
+Three attacks that need no secret and no instruction override,
+closed in the payload firewall. Inbound: privilege-escalation /
+durable-access instructions — add an SSH key, invite an admin,
+disable 2FA, mint a full-access key, blanket OAuth grant — BLOCK
+(AEGIS-PAY-025); SSRF aimed at cloud metadata, private/loopback
+and internal services, including encoded loopback forms, BLOCKs
+(AEGIS-PAY-026); payout/payment-destination redirection (the
+invoice-fraud move) BLOCKs (AEGIS-PAY-027). Ordinary admin/OAuth
+documentation, a localhost dev server, and updating your own
+details in Settings stay clean. One-tap examples for each.
+288/288 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
+Honest limit: heuristic pattern detection, not a guarantee; npm
+still 21.13.0 live, v21.20.0 in repo.

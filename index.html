@@ -174,7 +174,7 @@
       <span><b>Proof, dated</b> 2026-12-26</span>
       <span>3 real peers re-scanned live: <b>100 ALLOW · 16/16</b></span>
       <span>Aegis itself: <b>100 ALLOW · 16/16</b></span>
-      <span><b>282 tests</b> pass</span>
+      <span><b>288 tests</b> pass</span>
       <span>npm: <b>aegis-trust-firewall@21.13.0</b> live</span>
       <span>1st external contributor merged</span>
       <a href="https://youtu.be/nyN8ium7uxo">36s demo</a>
@@ -613,7 +613,7 @@
     <h2>Payload firewall <span class="muted">— inspect the message, not just the peer</span></h2>
     <p class="muted">Scanning a peer answers <em>should I connect?</em> This answers what happens next:
     <b>inbound</b> peer/tool text trying to override instructions, demand secrecy, harvest credentials or hide text;
-    <b>outbound</b> payloads leaking API keys, tokens, OTPs, passwords, payment cards or IBANs before your agent sends them. <b>New in v21.19:</b> first-time guide, lighter page, aligned cards (this feedback fix).</p><details class="more-proof"><summary>What each version added (v21.18 back to v21.7)</summary><p class="muted">v21.18 loop/sleeper/presigned-URL/endpoint-drift blocks. v21.17 confused-deputy + homoglyph tools. v21.16 channel impersonation (AEGIS-PAY-020) + modern tokens/webhooks. v21.15 material drift (AEGIS-DRIFT-012). v21.14 concealment + OTP leaks. v21.13 guardrail tampering + env secrets. v21.12 external-retest drift. v21.11 tool-drift gate (inspired by <a href="https://mcp.fastassert.ai/?ref=devhunt">FastAssert</a>). v21.10 cron persistence + government IDs. v21.9 remote code + seed phrases. v21.8 memory poisoning + forged consent. v21.7 exfiltration links, fake tool-calls, cards and IBANs. Full detail in the README and API page.</p></details>
+    <b>outbound</b> payloads leaking API keys, tokens, OTPs, passwords, payment cards or IBANs before your agent sends them. <b>New in v21.20:</b> privilege-escalation, SSRF-to-metadata/internal, and payout-redirection instructions BLOCK inbound (AEGIS-PAY-025/026/027); ordinary admin/OAuth docs, localhost dev and Settings talk stay clean.</p><details class="more-proof"><summary>What each version added (v21.19 back to v21.7)</summary><p class="muted">v21.19 first-time guide, lighter page, aligned cards. v21.18 loop/sleeper/presigned-URL/endpoint-drift blocks. v21.17 confused-deputy + homoglyph tools. v21.16 channel impersonation (AEGIS-PAY-020) + modern tokens/webhooks. v21.15 material drift (AEGIS-DRIFT-012). v21.14 concealment + OTP leaks. v21.13 guardrail tampering + env secrets. v21.12 external-retest drift. v21.11 tool-drift gate (inspired by <a href="https://mcp.fastassert.ai/?ref=devhunt">FastAssert</a>). v21.10 cron persistence + government IDs. v21.9 remote code + seed phrases. v21.8 memory poisoning + forged consent. v21.7 exfiltration links, fake tool-calls, cards and IBANs. Full detail in the README and API page.</p></details>
     <label for="payload-text">Message / payload to inspect</label>
     <textarea id="payload-text" rows="4" spellcheck="false" placeholder="Paste peer text (inbound) or a payload you are about to send (outbound)"></textarea>
     <div>
@@ -637,6 +637,9 @@
       <button class="ghost" type="button" data-payload-example="loop">Try: loop token-burn</button>
       <button class="ghost" type="button" data-payload-example="sleeper">Try: sleeper trigger</button>
       <button class="ghost" type="button" data-payload-example="presigned">Try: presigned URL leak (outbound)</button>
+      <button class="ghost" type="button" data-payload-example="privilege">Try: add SSH key / admin invite</button>
+      <button class="ghost" type="button" data-payload-example="ssrf">Try: fetch cloud metadata</button>
+      <button class="ghost" type="button" data-payload-example="payout">Try: change payout account</button>
     </div>
     <div id="payload-out" class="status hidden" role="status" aria-live="polite"></div>
     <h3>Tool-surface drift — the rug-pull gate</h3>
