@@ -36,8 +36,8 @@ test("v21.9 markers agree across site, api page and package", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const api = readFileSync(new URL("../api.html", import.meta.url), "utf8");
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(pkg.version, "21.18.0");
-  assert.match(html, /277 tests/);
+  assert.equal(pkg.version, "21.20.0");
+  assert.match(html, /288 tests/);
   assert.match(api, /21\.10\.0/);
   assert.match(api, /AEGIS-PAY-014\/015/);
 });

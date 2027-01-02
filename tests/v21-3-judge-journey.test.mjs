@@ -16,8 +16,8 @@ test("v21.3 anchor nav: window.history, scan-history var must not shadow it", ()
 test("v21.3 games discoverable: Games label early in subnav and in mobile bar", () => {
   const html = read("index.html");
   const subnav = html.slice(html.indexOf('class="subnav"'), html.indexOf("</nav>", html.indexOf('class="subnav"')));
-  assert.ok(subnav.indexOf(">Games<") > -1 && subnav.indexOf(">Games<") < subnav.indexOf(">Explain<"),
-    "Games is the second subnav item, visible at 390px without scrolling the row");
+  assert.ok(subnav.indexOf(">Games<") > -1 && subnav.indexOf(">Games<") < subnav.indexOf(">Inspect<"),
+    "Games is early in the subnav, visible at 390px without scrolling the row");
   const bar = html.slice(html.indexOf('class="mobile-bar"'), html.indexOf("</nav>", html.indexOf('class="mobile-bar"')));
   assert.match(bar, /href="#newspaper-panel">Games</);
   assert.doesNotMatch(html, />Newspaper<\/a>/);
@@ -39,5 +39,5 @@ test("v21.3 a11y + stale copy: assistant input labelled, version copy current", 
   const html = read("index.html");
   assert.match(html, /v21\.13\.0 live on npm/);
   assert.doesNotMatch(html, /v21\.1 ready/);
-  assert.match(html, /277 tests/);
+  assert.match(html, /288 tests/);
 });

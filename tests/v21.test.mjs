@@ -38,5 +38,5 @@ test("v21 MCP seventh tool + site panel + ledger corrected", async () => {
   assert.equal(r.verdict, "BLOCK");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /id="payload-panel"/); assert.match(html, /PR #12 merged/);
-  assert.doesNotMatch(html, /PR #12 open/); assert.match(html, /277 tests/);
+  assert.doesNotMatch(html, /PR #12 open/); assert.match(html, /288 tests/);
 });
