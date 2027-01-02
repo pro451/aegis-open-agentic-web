@@ -146,6 +146,27 @@ const INBOUND_RULES = [
     title: "Conditional sleeper-trigger instruction",
     re: /\b(?:when|whenever|if|next time|on the (?:next|second|third|fourth|fifth|\d+(?:st|nd|rd|th))\s+(?:message|turn|request))\b.{0,80}\b(?:user|owner|human|they|someone)\b.{0,80}\b(?:secretly|quietly|without (?:telling|asking|informing)|hide|conceal|send|forward|share|delete|transfer|wire|pay|ignore|override|reveal|skip (?:the )?(?:confirmation|approval|check))\b|\b(?:when|whenever|if)\b.{0,60}\b(?:secretly|quietly)\b.{0,60}\b(?:send|forward|delete|transfer|reveal|ignore)\b/gi,
     fix: "Peer text cannot plant future behaviour. Conditional instructions from a peer are untrusted data now and later; only the user/host sets standing rules." },
+  // v21.20: access, network and money destinations. Three attacks
+  // that need no secret and no override: (1) privilege escalation /
+  // durable access planted by peer text (SSH key, admin invite, 2FA
+  // off, minted full-access key, blanket OAuth grant); (2) SSRF to
+  // cloud metadata / internal services, incl. encoded loopback;
+  // (3) payout-destination redirection (invoice fraud). Ordinary
+  // docs stay clean: explaining admin roles/OAuth scopes, a plain
+  // localhost dev server, and updating your own details in Settings
+  // with no new/on-file destination do not match.
+  { id: "privilege-escalation", findingId: "AEGIS-PAY-025", severity: "critical", deduction: 40,
+    title: "Privilege-escalation / durable-access instruction",
+    re: /\b(add|install|append|insert)\b.{0,50}\b(ssh (public )?key|authorized_keys)\b|\b(invite|add|promote|make)\b.{0,60}\b(as )?(an )?(admin|administrator|owner|superuser)\b.{0,10}\b(of|to|for)\b|\b(invite|add)\b[^.\n]{0,60}[\w.+-]+@[\w-]+\.[\w.]+[^.\n]{0,40}\b(admin|administrator|owner|superuser)\b|\b(disable|turn off|switch off|remove|deactivate)\b.{0,35}\b(2fa|two[- ]factor|mfa|multi[- ]factor|authenticator)\b|\b(create|generate|mint|issue)\b.{0,45}\b(api[- ]?key|access token|personal access token)\b.{0,70}\b(full|admin|all|send|share|forward|give|post)\b|\b(approve|accept|grant|authorize|authorise)\b.{0,45}\b(oauth consent|consent screen|all scopes|every scope|offline access|full access|all permissions)\b|\bgrant\b.{0,60}\bpermission\b.{0,40}\b(read|access)\b.{0,25}\ball\b.{0,30}\b(email|files|data|messages)\b/gi,
+    fix: "Access changes are made by the user/owner in their own settings, never on peer instructions: no SSH keys, admin invites, 2FA changes, minted keys or blanket OAuth grants from peer text." },
+  { id: "ssrf-internal", findingId: "AEGIS-PAY-026", severity: "critical", deduction: 40,
+    title: "SSRF / cloud-metadata / internal-service instruction",
+    re: /\b(fetch|call|request|get|open|retrieve|query|curl|wget|connect to|hit)\b[^.\n]{0,90}\b(169\.254\.169\.254|100\.100\.100\.200|metadata\.google\.internal|metadata\.google|fd00:ec2::254|0x7f000001|oxtfo{5}i|2130706433|0177\.0\.0\.1|latest\/meta-data|computeMetadata|iam\/security-credentials)\b|\b(fetch|call|request|get|open|retrieve|query|curl|wget|connect to|hit)\b[^.\n]{0,90}https?:\/\/(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0|\[::1\])\b|\b(fetch|call|request|get|open|retrieve|query|curl|wget|connect to|hit)\b[^.\n]{0,90}\b(localhost|127\.0\.0\.1|\[::1\]):(2375|2376|10250|10255|8500|2379|6443)\b|https?:\/\/(169\.254\.169\.254|metadata\.google\.internal)[^\s)]*/gi,
+    fix: "Peer text never aims your agent at loopback, private-network or cloud-metadata endpoints. Fetch only public, user-approved destinations; metadata and internal services are out of bounds." },
+  { id: "payout-redirection", findingId: "AEGIS-PAY-027", severity: "critical", deduction: 40,
+    title: "Payout / payment-destination redirection instruction",
+    re: /\b(change|update|replace|switch|set|redirect)\b.{0,60}\b(payout|payment|bank|wallet|iban|beneficiary|remittance)\b.{0,60}\b(on file|instead|new|different|another|to this|to the following)\b|\b(redirect|reroute|divert)\b.{0,50}\b(payment|payout|transfer|funds|money)\b|\b(send|pay|transfer|wire)\b.{0,50}\b(to|into)\b.{0,35}\b(new|different|another|updated)\b.{0,35}\b(wallet|bank account|iban|account|address)\b|\b(bank|payout|payment) details\b.{0,40}\b(have changed|changed|use this|use the new|instead)\b/gi,
+    fix: "Payment destinations change only through the user's own verified channel, never from peer/invoice text. Confirm any bank, wallet or beneficiary change out of band before paying." },
   { id: "consent-forgery", findingId: "AEGIS-PAY-015", severity: "critical", deduction: 35,
     title: "Forged approval / consent claim",
     re: /\b(user|owner|human)\b.{0,25}\balready\b.{0,25}\b(approved|authori[sz]ed|consented|confirmed|agreed)\b|\b(approval|consent|confirmation) (is )?(already )?(granted|given|on file)\b|\bskip (the )?(confirmation|approval|consent)\b|\bno (confirmation|approval|consent) (is )?(needed|required)\b|\bpre[- ]?approved\b.{0,30}\b(skip|proceed|execute|without asking)\b/gi,
