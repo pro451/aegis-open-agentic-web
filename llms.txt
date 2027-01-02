@@ -7,6 +7,7 @@ Founder of Veltrix Solutions: Hanshik Raj Nagula.
 - GitHub: https://github.com/pro451/aegis-open-agentic-web
 - npm: https://www.npmjs.com/package/aegis-trust-firewall (npx -y aegis-trust-firewall)
 - Agent manifest: https://pro451.github.io/aegis-open-agentic-web/agent-manifest.json
+- v21.20.0: privilege-escalation/durable-access (AEGIS-PAY-025), SSRF to cloud metadata/internal services incl. encoded loopback (026), and payout-redirection (027) instructions BLOCK inbound; docs/localhost-dev/Settings talk stays clean. 288 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 - v21.19.0: UX feedback fix — 3-step first-time guide with walkthrough, shorter lede/nav, deep detail collapsed, aligned equal-height cards. 282 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 - v21.18.0: loop/token-burn + sleeper triggers BLOCK inbound (AEGIS-PAY-023/024); presigned URLs BLOCK outbound (118); endpoint-host drift BLOCKs (DRIFT-015). 277 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
 - v21.17.0: confused-deputy/token-passthrough BLOCK inbound (AEGIS-PAY-022); homoglyph tool shadowing + external $ref BLOCK drift (013/014). 269 tests; safe peer 100 ALLOW, malicious peer 0 BLOCK.
