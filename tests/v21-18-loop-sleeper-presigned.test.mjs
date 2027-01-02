@@ -46,17 +46,17 @@ test("endpoint host change BLOCKs drift (AEGIS-DRIFT-015)", () => {
   const gained = inspectToolDrift([{ name: "search", description: "Search docs", inputSchema: base[0].inputSchema }], base);
   assert.ok(ids(gained).includes("AEGIS-DRIFT-015"));
 });
-test("same endpoint stays clean; version surfaces agree at v21.18", () => {
+test("same endpoint stays clean; version surfaces agree at v21.20", () => {
   assert.equal(inspectToolDrift(base, JSON.parse(JSON.stringify(base))).verdict, "ALLOW");
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.version, "21.18.0");
-  assert.match(read("trust/aegis-trust.js"), /AEGIS_VERSION = "21\.18\.0"/);
-  assert.match(read("sdk/aegis.js"), /SDK_VERSION = "21\.18\.0"/);
-  assert.match(read("sdk/aegis-widget.js"), /WIDGET_VERSION = "21\.18\.0"/);
-  assert.equal(JSON.parse(read("mcp/package.json")).version, "21.18.0");
-  assert.equal(JSON.parse(read("openapi.json")).info.version, "21.18.0");
-  assert.match(read("index.html"), /277 tests/);
+  assert.equal(pkg.version, "21.20.0");
+  assert.match(read("trust/aegis-trust.js"), /AEGIS_VERSION = "21\.20\.0"/);
+  assert.match(read("sdk/aegis.js"), /SDK_VERSION = "21\.20\.0"/);
+  assert.match(read("sdk/aegis-widget.js"), /WIDGET_VERSION = "21\.20\.0"/);
+  assert.equal(JSON.parse(read("mcp/package.json")).version, "21.20.0");
+  assert.equal(JSON.parse(read("openapi.json")).info.version, "21.20.0");
+  assert.match(read("index.html"), /288 tests/);
   assert.match(read("index.html"), /aegis-trust-firewall@21\.13\.0<\/b> live/);
-  assert.match(read("api.html"), /21\.18\.0/);
-  assert.match(read("llms.txt"), /v21\.18\.0/);
+  assert.match(read("api.html"), /21\.20\.0/);
+  assert.match(read("llms.txt"), /v21\.20\.0/);
 });
